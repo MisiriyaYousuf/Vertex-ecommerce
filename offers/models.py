@@ -32,11 +32,15 @@ class TimedPercentageOffer(models.Model):
     def clean(self):
         super().clean()
         if self.discount_percentage <= 0 or self.discount_percentage > 100:
-            raise ValidationError({
-                "discount_percentage": "Enter a percentage greater than 0 and no more than 100."
-            })
+            raise ValidationError(
+                {
+                    "discount_percentage": "Enter a percentage greater than 0 and no more than 100."
+                }
+            )
         if self.end_date < self.start_date:
-            raise ValidationError({"end_date": "The end date must be on or after the start date."})
+            raise ValidationError(
+                {"end_date": "The end date must be on or after the start date."}
+            )
 
     def __str__(self):
         return f"{self.name} ({self.discount_percentage}% off)"
@@ -73,10 +77,14 @@ class ReferralOffer(models.Model):
     ]
 
     name = models.CharField(max_length=100)
-    discount_type = models.CharField(max_length=20, choices=DISCOUNT_TYPE_CHOICES, default=PERCENTAGE)
+    discount_type = models.CharField(
+        max_length=20, choices=DISCOUNT_TYPE_CHOICES, default=PERCENTAGE
+    )
     discount_value = models.DecimalField(max_digits=10, decimal_places=2, default=10)
     minimum_purchase = models.DecimalField(max_digits=12, decimal_places=2, default=0)
-    maximum_discount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    maximum_discount = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True
+    )
     valid_days = models.PositiveIntegerField(default=30)
     start_date = models.DateField(default=timezone.localdate)
     end_date = models.DateField(default=default_offer_end_date)
@@ -90,20 +98,34 @@ class ReferralOffer(models.Model):
     def clean(self):
         super().clean()
         if self.discount_value <= 0:
-            raise ValidationError({"discount_value": "The reward must be greater than zero."})
+            raise ValidationError(
+                {"discount_value": "The reward must be greater than zero."}
+            )
         if self.discount_type == self.PERCENTAGE and self.discount_value > 100:
-            raise ValidationError({"discount_value": "A percentage reward cannot exceed 100."})
+            raise ValidationError(
+                {"discount_value": "A percentage reward cannot exceed 100."}
+            )
         if self.end_date < self.start_date:
-            raise ValidationError({"end_date": "The end date must be on or after the start date."})
+            raise ValidationError(
+                {"end_date": "The end date must be on or after the start date."}
+            )
 
     def __str__(self):
         return self.name
 
 
 class ReferralProfile(models.Model):
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="referral_profile")
-    code = models.CharField(max_length=16, unique=True, db_index=True, default=generate_referral_code)
-    token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False, db_index=True)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="referral_profile",
+    )
+    code = models.CharField(
+        max_length=16, unique=True, db_index=True, default=generate_referral_code
+    )
+    token = models.UUIDField(
+        default=uuid.uuid4, unique=True, editable=False, db_index=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -111,10 +133,20 @@ class ReferralProfile(models.Model):
 
 
 class ReferralReward(models.Model):
-    referrer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="referral_rewards")
-    referred_user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="referral_reward")
+    referrer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="referral_rewards",
+    )
+    referred_user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="referral_reward",
+    )
     referral_code = models.CharField(max_length=16)
-    coupon = models.OneToOneField("orders.Coupon", on_delete=models.PROTECT, related_name="referral_reward")
+    coupon = models.OneToOneField(
+        "orders.Coupon", on_delete=models.PROTECT, related_name="referral_reward"
+    )
     program_name = models.CharField(max_length=100)
     created_at = models.DateTimeField(auto_now_add=True)
 

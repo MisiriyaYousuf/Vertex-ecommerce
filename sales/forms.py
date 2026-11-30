@@ -3,7 +3,6 @@ from django.core.exceptions import ValidationError
 
 
 class SalesReportForm(forms.Form):
-
     REPORT_TYPE_CHOICES = [
         ("daily", "Daily"),
         ("weekly", "Weekly"),
@@ -93,48 +92,29 @@ class SalesReportForm(forms.Form):
         end_date = cleaned_data.get("end_date")
 
         if report_type == "daily":
-
             if not date:
-                raise ValidationError(
-                    "Please select a date for the daily report."
-                )
+                raise ValidationError("Please select a date for the daily report.")
 
         elif report_type == "weekly":
-
             if not date:
-                raise ValidationError(
-                    "Please select a date for the weekly report."
-                )
+                raise ValidationError("Please select a date for the weekly report.")
 
         elif report_type == "monthly":
-
             if not month:
-                raise ValidationError(
-                    "Please select a month for the monthly report."
-                )
+                raise ValidationError("Please select a month for the monthly report.")
 
         elif report_type == "yearly":
-
             if not year:
-                raise ValidationError(
-                    "Please select a year for the yearly report."
-                )
+                raise ValidationError("Please select a year for the yearly report.")
 
         elif report_type == "custom":
-
             if not start_date:
-                raise ValidationError(
-                    "Please select a start date."
-                )
+                raise ValidationError("Please select a start date.")
 
             if not end_date:
-                raise ValidationError(
-                    "Please select an end date."
-                )
+                raise ValidationError("Please select an end date.")
 
             if start_date > end_date:
-                raise ValidationError(
-                    "Start date cannot be later than end date."
-                )
+                raise ValidationError("Start date cannot be later than end date.")
 
         return cleaned_data

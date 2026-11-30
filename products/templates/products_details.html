@@ -1,16 +1,13 @@
 {% extends "user_base.html" %}
-
 {% block title %}
-{% if product %}
-    {{ product.name }}
-{% else %}
-    Product Not Found
-{% endif %}
+    {% if product %}
+        {{ product.name }}
+    {% else %}
+        Product Not Found
+    {% endif %}
 {% endblock %}
-
 {% block content %}
-
-<style>
+    <style>
 
 .product-detail-page {
     padding: 18px 0 40px;
@@ -1215,929 +1212,479 @@
     }
 }
 
-</style>
-
-
-<div class="container product-detail-page">
-
-{% if product %}
-
-
-<nav aria-label="breadcrumb">
-
-    <ol class="breadcrumb product-breadcrumb">
-
-        <li class="breadcrumb-item">
-            <a href="{% url 'users:home' %}">
-                Home
-            </a>
-        </li>
-
-        <li class="breadcrumb-item">
-            <a href="{% url 'products:products' %}">
-                Products
-            </a>
-        </li>
-
-        <li class="breadcrumb-item active">
-            {{ product.name }}
-        </li>
-
-    </ol>
-
-</nav>
-
-
-<div class="card product-main-card">
-
-<div class="product-main-card-body">
-
-<div class="row g-3">
-
-
-<div class="col-lg-5">
-
-<div class="product-gallery">
-
-<div
-    class="product-image-box"
-    id="productImageBox"
->
-
-{% if product.primary_image %}
-
-<img
-    id="mainProductImage"
-    src="{{ product.primary_image.image.url }}"
-    alt="{{ product.name }}"
-    class="product-main-image"
->
-
-<div class="zoom-controls">
-
-<button
-    type="button"
-    class="zoom-btn"
-    onclick="zoomIn()"
->
-    +
-</button>
-
-<button
-    type="button"
-    class="zoom-btn"
-    onclick="zoomOut()"
->
-    −
-</button>
-
-<button
-    type="button"
-    class="zoom-btn"
-    onclick="resetZoom()"
->
-    ↺
-</button>
-
-</div>
-
-<div class="zoom-hint">
-    Move over image to zoom
-</div>
-
-{% else %}
-
-<div class="d-flex align-items-center justify-content-center h-100">
-
-<span class="text-muted small">
-    No Image Available
-</span>
-
-</div>
-
-{% endif %}
-
-</div>
-
-<div
-    class="thumbnail-container"
-    id="productThumbnails"
->
-
-{% if product.primary_image %}
-<img
-    src="{{ product.primary_image.image.url }}"
-    alt="{{ product.name }}"
-    class="product-thumb active"
-    onclick="changeProductImage(this)"
->
-{% endif %}
-
-</div>
-
-</div>
-
-</div>
-
-<div class="col-lg-7">
-
-<div class="product-details">
-
-
-<h1 class="product-title">
-    {{ product.name }}
-</h1>
-
-
-<div class="rating-container">
-
-<span class="rating-stars">
-    ★★★★★
-</span>
-
-<strong class="small">
-    4.8
-</strong>
-
-<span class="rating-count">
-    (24 Reviews)
-</span>
-
-</div>
-
-
-<hr>
-
-<div>
-
-<span
-    id="display-product-price"
-    class="product-price"
->
-    {% if product.pricing and product.pricing.has_discount %}
-        ₹{{ product.pricing.unit_price }}
-    {% elif product.pricing %}
-        ₹{{ product.pricing.unit_price }}
-    {% else %}
-        Unavailable
-    {% endif %}
-</span>
-
-
-<del
-    id="display-old-price"
-    class="old-price"
-    {% if not product.pricing or not product.pricing.has_discount %}
-        style="display:none;"
-    {% endif %}
->
-    {% if product.pricing and product.pricing.has_discount %}
-        ₹{{ product.pricing.original_price }}
-    {% endif %}
-</del>
-
-
-<span
-    id="display-discount-label"
-    class="discount-label"
-    {% if not product.pricing or not product.pricing.has_offer %}
-        style="display:none;"
-    {% endif %}
->
-    Best available offer
-</span>
-
-</div>
-
-<div
-    id="offer-box"
-    class="offer-box"
-    {% if not product.pricing or not product.pricing.has_offer %}
-        style="display:none;"
-    {% endif %}
->
-
-<div class="offer-title">
-    🎉 Special Offer
-</div>
-
-<div class="offer-text">
-    {% if product.pricing and product.pricing.has_offer %}{{ product.pricing.offer_name }} gives you {{ product.pricing.discount_percentage }}% off.{% endif %}
-</div>
-
-</div>
-
-{% if product.description %}
-
-<div class="description-section">
-
-<h6 class="section-heading">
-    Description
-</h6>
-
-<p class="description-text">
-    {{ product.description }}
-</p>
-
-</div>
-
-{% endif %}
-
-<div class="highlights-section">
-
-<h6 class="section-heading">
-    Product Information
-</h6>
-
-<div
-    id="dynamic-highlights"
-    class="row g-2"
->
-
-{% if product.category %}
-
-<div class="col-6 col-md-4">
-
-<div class="highlight-box">
-
-<span class="highlight-label">
-    Category
-</span>
-
-<span class="highlight-value">
-    {{ product.category.name }}
-</span>
-
-</div>
-
-</div>
-
-{% endif %}
-
-{% if product.brand %}
-<div class="col-6 col-md-4">
-<div class="highlight-box">
-<span class="highlight-label">Brand</span>
-<span class="highlight-value">{{ product.brand }}</span>
-</div>
-</div>
-{% endif %}
-
-
-<div class="col-6 col-md-4">
-
-<div class="highlight-box">
-
-<span class="highlight-label">
-    Product Status
-</span>
-
-<span
-    id="highlight-status"
-    class="highlight-value"
->
-    {% if product.is_active %}
-        Available
-    {% else %}
-        Unavailable
-    {% endif %}
-</span>
-
-</div>
-
-</div>
-
-
-</div>
-
-</div>
-
-<div class="stock-box">
-
-{% if not product.is_active %}
-
-<div
-    id="unavailable-box"
-    class="unavailable-box"
->
-
-<strong class="small">
-    Product Unavailable
-</strong>
-
-<p class="small text-muted mb-0 mt-1">
-    This product is currently unavailable.
-</p>
-
-</div>
-
-{% else %}
-
-<div class="selected-variant-row">
-
-<strong class="small">
-    Selected:
-</strong>
-
-<span
-    id="selected-item-label"
-    class="stock-success ms-1 small"
->
-    Select a variant
-</span>
-
-</div>
-
-
-<div class="availability-row mt-2">
-
-    <strong class="small">
-        Availability:
-    </strong>
-
-    <span
-        id="selected-stock-text"
-        class="stock-success ms-1 small"
-    >
-        Select an item
-    </span>
-
-</div>
-
-
-<div class="action-buttons">
-
-<form
-    method="POST"
-    action="{% url 'cart:add_to_cart' %}"
-    class="add-cart-form"
->
-
-{% csrf_token %}
-
-<input
-    type="hidden"
-    name="product_id"
-    value="{{ product.id }}"
->
-
-<input
-    type="hidden"
-    name="variant_id"
-    id="selected-variant-id"
-    value=""
->
-
-<input
-    type="hidden"
-    name="quantity"
-    id="cart-quantity"
-    value="1"
->
-
-<button
-    type="submit"
-    id="add-cart-btn"
-    class="add-cart-btn"
-    disabled
->
-
-<i class="bi bi-cart3"></i>
-
-Add to Cart
-
-</button>
-
-</form>
-
-
-<form
-    method="POST"
-    action="{% url 'cart:add_to_wishlist' %}"
-    class="wishlist-form"
->
-
-{% csrf_token %}
-
-<input
-    type="hidden"
-    name="product_id"
-    value="{{ product.id }}"
->
-
-<input
-    type="hidden"
-    name="variant_id"
-    id="wishlist-variant-id"
-    value=""
->
-
-<button
-    type="submit"
-    class="wishlist-detail-btn{% if is_wishlisted %} is-wishlisted{% endif %}"
-    title="{% if is_wishlisted %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}"
-    aria-label="{% if is_wishlisted %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}"
-    aria-pressed="{% if is_wishlisted %}true{% else %}false{% endif %}"
->
-    {% if is_wishlisted %}♥{% else %}♡{% endif %}
-</button>
-
-</form>
-
-</div>
-
-{% endif %}
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="variant-section">
-
-<h6 class="section-heading">
-    Choose a variant
-</h6>
-
-<p class="text-muted small mb-2">
-    Select an available variant before adding this product to your cart.
-</p>
-
-
-<div class="variant-buttons">
-
-{% for variant in variants %}
-
-<button
-    type="button"
-
-    class="variant-button"
-
-    data-type="variant"
-
-    data-variant-id="{{ variant.id }}"
-
-    data-quantity="{{ variant.quantity|default:0 }}"
-
-    data-active="{% if variant.is_active %}true{% else %}false{% endif %}"
-
-    data-label="{% if variant.color and variant.size %}{{ variant.color|escapejs }} - {{ variant.size|escapejs }}{% elif variant.color %}{{ variant.color|escapejs }}{% elif variant.size %}{{ variant.size|escapejs }}{% else %}Variant {{ forloop.counter }}{% endif %}"
-
-    data-color="{{ variant.color|default:''|escapejs }}"
-
-    data-size="{{ variant.size|default:''|escapejs }}"
-
-    data-code="{{ variant.product_code|default:''|escapejs }}"
-
-    data-price="{{ variant.pricing.unit_price }}"
-
-    data-old-price="{% if variant.pricing.has_discount %}{{ variant.pricing.original_price }}{% endif %}"
-
-    data-discounted="{% if variant.pricing.has_discount %}true{% else %}false{% endif %}"
-
-    data-has-offer="{% if variant.pricing.has_offer %}true{% else %}false{% endif %}"
-
-    data-offer-name="{{ variant.pricing.offer_name|default:''|escapejs }}"
-
-    data-offer-percentage="{{ variant.pricing.discount_percentage|default:'' }}"
-
-    onclick="showVariant(this)"
-
-    aria-pressed="false"
->
-
-{% if variant.color and variant.size %}
-
-    {{ variant.color }} - {{ variant.size }}
-
-{% elif variant.color %}
-
-    {{ variant.color }}
-
-{% elif variant.size %}
-
-    {{ variant.size }}
-
-{% else %}
-
-    Variant {{ forloop.counter }}
-
-{% endif %}
-
-</button>
-
-{% endfor %}
-
-</div>
-
-</div>
-
-</div>
-
-
-<!-- =====================================================
+    </style>
+    <div class="container product-detail-page">
+        {% if product %}
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb product-breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'users:home' %}">Home</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'products:products' %}">Products</a>
+                    </li>
+                    <li class="breadcrumb-item active">{{ product.name }}</li>
+                </ol>
+            </nav>
+            <div class="card product-main-card">
+                <div class="product-main-card-body">
+                    <div class="row g-3">
+                        <div class="col-lg-5">
+                            <div class="product-gallery">
+                                <div class="product-image-box" id="productImageBox">
+                                    {% if product.primary_image %}
+                                        <img
+                                            id="mainProductImage"
+                                            src="{{ product.primary_image.image.url }}"
+                                            alt="{{ product.name }}"
+                                            class="product-main-image"
+                                        >
+                                        <div class="zoom-controls">
+                                            <button
+                                                type="button"
+                                                class="zoom-btn"
+                                                onclick="zoomIn()"
+                                            >+</button>
+                                            <button
+                                                type="button"
+                                                class="zoom-btn"
+                                                onclick="zoomOut()"
+                                            >−</button>
+                                            <button
+                                                type="button"
+                                                class="zoom-btn"
+                                                onclick="resetZoom()"
+                                            >↺</button>
+                                        </div>
+                                        <div class="zoom-hint">Move over image to zoom</div>
+                                    {% else %}
+                                        <div class="d-flex align-items-center justify-content-center h-100">
+                                            <span class="text-muted small">
+                                                No Image Available
+                                            </span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="thumbnail-container" id="productThumbnails">
+                                    {% if product.primary_image %}
+                                        <img
+                                            src="{{ product.primary_image.image.url }}"
+                                            alt="{{ product.name }}"
+                                            class="product-thumb active"
+                                            onclick="changeProductImage(this)"
+                                        >
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-7">
+                            <div class="product-details">
+                                <h1 class="product-title">{{ product.name }}</h1>
+                                <div class="rating-container">
+                                    <span class="rating-stars">★★★★★</span>
+                                    <strong class="small">4.8</strong>
+                                    <span class="rating-count">(24 Reviews)</span>
+                                </div>
+                                <hr>
+                                <div>
+                                    <span id="display-product-price" class="product-price">
+                                        {% if product.pricing and product.pricing.has_discount %}
+                                            ₹{{ product.pricing.unit_price }}
+                                        {% elif product.pricing %}
+                                            ₹{{ product.pricing.unit_price }}
+                                        {% else %}
+                                            Unavailable
+                                        {% endif %}
+                                    </span>
+                                    <del
+                                        id="display-old-price"
+                                        class="old-price"
+                                        {% if not product.pricing or not product.pricing.has_discount %} style="display:none;" {% endif %}
+                                    >
+                                        {% if product.pricing and product.pricing.has_discount %}
+                                            ₹{{ product.pricing.original_price }}
+                                        {% endif %}
+                                    </del>
+                                    <span
+                                        id="display-discount-label"
+                                        class="discount-label"
+                                        {% if not product.pricing or not product.pricing.has_offer %} style="display:none;" {% endif %}
+                                    >Best available offer</span>
+                                </div>
+                                <div
+                                    id="offer-box"
+                                    class="offer-box"
+                                    {% if not product.pricing or not product.pricing.has_offer %} style="display:none;" {% endif %}
+                                >
+                                    <div class="offer-title">🎉 Special Offer</div>
+                                    <div class="offer-text">
+                                        {% if product.pricing and product.pricing.has_offer %}{{ product.pricing.offer_name }} gives you {{ product.pricing.discount_percentage }}% off.{% endif %}
+                                    </div>
+                                </div>
+                                {% if product.description %}
+                                    <div class="description-section">
+                                        <h6 class="section-heading">Description</h6>
+                                        <p class="description-text">{{ product.description }}</p>
+                                    </div>
+                                {% endif %}
+                                <div class="highlights-section">
+                                    <h6 class="section-heading">Product Information</h6>
+                                    <div id="dynamic-highlights" class="row g-2">
+                                        {% if product.category %}
+                                            <div class="col-6 col-md-4">
+                                                <div class="highlight-box">
+                                                    <span class="highlight-label">Category</span>
+                                                    <span class="highlight-value">
+                                                        {{ product.category.name }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        {% if product.brand %}
+                                            <div class="col-6 col-md-4">
+                                                <div class="highlight-box">
+                                                    <span class="highlight-label">Brand</span>
+                                                    <span class="highlight-value">{{ product.brand }}</span>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        <div class="col-6 col-md-4">
+                                            <div class="highlight-box">
+                                                <span class="highlight-label">Product Status</span>
+                                                <span id="highlight-status" class="highlight-value">
+                                                    {% if product.is_active %}
+                                                        Available
+                                                    {% else %}
+                                                        Unavailable
+                                                    {% endif %}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="stock-box">
+                                    {% if not product.is_active %}
+                                        <div id="unavailable-box" class="unavailable-box">
+                                            <strong class="small">Product Unavailable</strong>
+                                            <p class="small text-muted mb-0 mt-1">
+                                                This product is currently unavailable.
+                                            </p>
+                                        </div>
+                                    {% else %}
+                                        <div class="selected-variant-row">
+                                            <strong class="small">Selected:</strong>
+                                            <span
+                                                id="selected-item-label"
+                                                class="stock-success ms-1 small"
+                                            >Select a variant</span>
+                                        </div>
+                                        <div class="availability-row mt-2">
+                                            <strong class="small">Availability:</strong>
+                                            <span
+                                                id="selected-stock-text"
+                                                class="stock-success ms-1 small"
+                                            >Select an item</span>
+                                        </div>
+                                        <div class="action-buttons">
+                                            <form
+                                                method="post"
+                                                action="{% url 'cart:add_to_cart' %}"
+                                                class="add-cart-form"
+                                            >
+                                                {% csrf_token %}
+                                                <input
+                                                    type="hidden"
+                                                    name="product_id"
+                                                    value="{{ product.id }}"
+                                                >
+                                                <input
+                                                    type="hidden"
+                                                    name="variant_id"
+                                                    id="selected-variant-id"
+                                                    value=""
+                                                >
+                                                <input
+                                                    type="hidden"
+                                                    name="quantity"
+                                                    id="cart-quantity"
+                                                    value="1"
+                                                >
+                                                <button
+                                                    type="submit"
+                                                    id="add-cart-btn"
+                                                    class="add-cart-btn"
+                                                    disabled
+                                                >
+                                                    <i class="bi bi-cart3"></i>
+                                                    Add to Cart
+                                                </button>
+                                            </form>
+                                            <form
+                                                method="post"
+                                                action="{% url 'cart:add_to_wishlist' %}"
+                                                class="wishlist-form"
+                                            >
+                                                {% csrf_token %}
+                                                <input
+                                                    type="hidden"
+                                                    name="product_id"
+                                                    value="{{ product.id }}"
+                                                >
+                                                <input
+                                                    type="hidden"
+                                                    name="variant_id"
+                                                    id="wishlist-variant-id"
+                                                    value=""
+                                                >
+                                                <button
+                                                    type="submit"
+                                                    class="wishlist-detail-btn{% if is_wishlisted %} is-wishlisted{% endif %}"
+                                                    title="{% if is_wishlisted %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}"
+                                                    aria-label="{% if is_wishlisted %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}"
+                                                    aria-pressed="{% if is_wishlisted %}true{% else %}false{% endif %}"
+                                                >
+                                                    {% if is_wishlisted %}♥{% else %}♡{% endif %}
+                                                </button>
+                                            </form>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="variant-section">
+                        <h6 class="section-heading">Choose a variant</h6>
+                        <p class="text-muted small mb-2">
+                            Select an available variant before adding this product to your cart.
+                        </p>
+                        <div class="variant-buttons">
+                            {% for variant in variants %}
+                                <button
+                                    type="button"
+                                    class="variant-button"
+                                    data-type="variant"
+                                    data-variant-id="{{ variant.id }}"
+                                    data-quantity="{{ variant.quantity|default:0 }}"
+                                    data-active="{% if variant.is_active %}true{% else %}false{% endif %}"
+                                    data-label="{% if variant.color and variant.size %}{{ variant.color|escapejs }} - {{ variant.size|escapejs }}{% elif variant.color %}{{ variant.color|escapejs }}{% elif variant.size %}{{ variant.size|escapejs }}{% else %}Variant {{ forloop.counter }}{% endif %}"
+                                    data-color="{{ variant.color|default:''|escapejs }}"
+                                    data-size="{{ variant.size|default:''|escapejs }}"
+                                    data-code="{{ variant.product_code|default:''|escapejs }}"
+                                    data-price="{{ variant.pricing.unit_price }}"
+                                    data-old-price="{% if variant.pricing.has_discount %}{{ variant.pricing.original_price }}{% endif %}"
+                                    data-discounted="{% if variant.pricing.has_discount %}true{% else %}false{% endif %}"
+                                    data-has-offer="{% if variant.pricing.has_offer %}true{% else %}false{% endif %}"
+                                    data-offer-name="{{ variant.pricing.offer_name|default:''|escapejs }}"
+                                    data-offer-percentage="{{ variant.pricing.discount_percentage|default:'' }}"
+                                    onclick="showVariant(this)"
+                                    aria-pressed="false"
+                                >
+                                    {% if variant.color and variant.size %}
+                                        {{ variant.color }} - {{ variant.size }}
+                                    {% elif variant.color %}
+                                        {{ variant.color }}
+                                    {% elif variant.size %}
+                                        {{ variant.size }}
+                                    {% else %}
+                                        Variant {{ forloop.counter }}
+                                    {% endif %}
+                                </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <!-- =====================================================
      REVIEWS
      ===================================================== -->
-
-<section class="reviews-section p-4">
-
-<h4 class="section-title">
-    Ratings & Reviews
-</h4>
-
-<div class="row g-3">
-
-<div class="col-md-4">
-
-<div class="review-summary">
-
-<div class="review-score">
-    4.8
-</div>
-
-<div class="rating-stars">
-    ★★★★★
-</div>
-
-<p class="review-count-text mt-2 mb-0">
-    Based on 24 customer reviews
-</p>
-
-<div class="review-breakdown">
-
-<div class="review-breakdown-row">
-    <span>5 ★</span>
-
-    <div class="review-bar">
-        <div
-            class="review-bar-fill"
-            style="width:88%;"
-        ></div>
-    </div>
-
-    <span>88%</span>
-</div>
-
-
-<div class="review-breakdown-row">
-    <span>4 ★</span>
-
-    <div class="review-bar">
-        <div
-            class="review-bar-fill"
-            style="width:8%;"
-        ></div>
-    </div>
-
-    <span>8%</span>
-</div>
-
-
-<div class="review-breakdown-row">
-    <span>3 ★</span>
-
-    <div class="review-bar">
-        <div
-            class="review-bar-fill"
-            style="width:4%;"
-        ></div>
-    </div>
-
-    <span>4%</span>
-</div>
-
-
-<div class="review-breakdown-row">
-    <span>2 ★</span>
-
-    <div class="review-bar">
-        <div
-            class="review-bar-fill"
-            style="width:0%;"
-        ></div>
-    </div>
-
-    <span>0%</span>
-</div>
-
-
-<div class="review-breakdown-row">
-    <span>1 ★</span>
-
-    <div class="review-bar">
-        <div
-            class="review-bar-fill"
-            style="width:0%;"
-        ></div>
-    </div>
-
-    <span>0%</span>
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-
-<div class="col-md-8">
-
-<div class="review-list-card">
-
-<div class="review-item">
-
-<div class="review-user-row">
-
-<div>
-
-<span class="review-user">
-    Arjun Kumar
-</span>
-
-<span class="review-badge ms-2">
-    ★ 5.0
-</span>
-
-</div>
-
-<span class="review-date">
-    2 days ago
-</span>
-
-</div>
-
-<div class="review-text">
-    Excellent quality and the product looks exactly like the pictures.
-    The finishing is very good and delivery was quick.
-</div>
-
-</div>
-
-
-<div class="review-item">
-
-<div class="review-user-row">
-
-<div>
-
-<span class="review-user">
-    Rahul Menon
-</span>
-
-<span class="review-badge ms-2">
-    ★ 5.0
-</span>
-
-</div>
-
-<span class="review-date">
-    1 week ago
-</span>
-
-</div>
-
-<div class="review-text">
-    Really happy with the purchase. The design feels premium
-    and the product quality is better than expected.
-</div>
-
-</div>
-
-
-<div class="review-item">
-
-<div class="review-user-row">
-
-<div>
-
-<span class="review-user">
-    Anjali S
-</span>
-
-<span class="review-badge ms-2">
-    ★ 4.0
-</span>
-
-</div>
-
-<span class="review-date">
-    2 weeks ago
-</span>
-
-</div>
-
-<div class="review-text">
-    Good product with a clean finish. Packaging was also
-    neat and secure. Overall a very good purchase.
-</div>
-
-</div>
-
-
-<div class="review-item">
-
-<div class="review-user-row">
-
-<div>
-
-<span class="review-user">
-    Vishnu Raj
-</span>
-
-<span class="review-badge ms-2">
-    ★ 5.0
-</span>
-
-</div>
-
-<span class="review-date">
-    3 weeks ago
-</span>
-
-</div>
-
-<div class="review-text">
-    Looks stylish and works perfectly.
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-</section>
-
-
-<!-- =====================================================
+                <section class="reviews-section p-4">
+                    <h4 class="section-title">Ratings & Reviews</h4>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="review-summary">
+                                <div class="review-score">4.8</div>
+                                <div class="rating-stars">★★★★★</div>
+                                <p class="review-count-text mt-2 mb-0">
+                                    Based on 24 customer reviews
+                                </p>
+                                <div class="review-breakdown">
+                                    <div class="review-breakdown-row">
+                                        <span>5 ★</span>
+                                        <div class="review-bar">
+                                            <div class="review-bar-fill" style="width:88%;"></div>
+                                        </div>
+                                        <span>88%</span>
+                                    </div>
+                                    <div class="review-breakdown-row">
+                                        <span>4 ★</span>
+                                        <div class="review-bar">
+                                            <div class="review-bar-fill" style="width:8%;"></div>
+                                        </div>
+                                        <span>8%</span>
+                                    </div>
+                                    <div class="review-breakdown-row">
+                                        <span>3 ★</span>
+                                        <div class="review-bar">
+                                            <div class="review-bar-fill" style="width:4%;"></div>
+                                        </div>
+                                        <span>4%</span>
+                                    </div>
+                                    <div class="review-breakdown-row">
+                                        <span>2 ★</span>
+                                        <div class="review-bar">
+                                            <div class="review-bar-fill" style="width:0%;"></div>
+                                        </div>
+                                        <span>0%</span>
+                                    </div>
+                                    <div class="review-breakdown-row">
+                                        <span>1 ★</span>
+                                        <div class="review-bar">
+                                            <div class="review-bar-fill" style="width:0%;"></div>
+                                        </div>
+                                        <span>0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="review-list-card">
+                                <div class="review-item">
+                                    <div class="review-user-row">
+                                        <div>
+                                            <span class="review-user">Arjun Kumar</span>
+                                            <span class="review-badge ms-2">★ 5.0</span>
+                                        </div>
+                                        <span class="review-date">2 days ago</span>
+                                    </div>
+                                    <div class="review-text">
+                                        Excellent quality and the product looks exactly like the pictures.
+                                        The finishing is very good and delivery was quick.
+                                    </div>
+                                </div>
+                                <div class="review-item">
+                                    <div class="review-user-row">
+                                        <div>
+                                            <span class="review-user">Rahul Menon</span>
+                                            <span class="review-badge ms-2">★ 5.0</span>
+                                        </div>
+                                        <span class="review-date">1 week ago</span>
+                                    </div>
+                                    <div class="review-text">
+                                        Really happy with the purchase. The design feels premium
+                                        and the product quality is better than expected.
+                                    </div>
+                                </div>
+                                <div class="review-item">
+                                    <div class="review-user-row">
+                                        <div>
+                                            <span class="review-user">Anjali S</span>
+                                            <span class="review-badge ms-2">★ 4.0</span>
+                                        </div>
+                                        <span class="review-date">2 weeks ago</span>
+                                    </div>
+                                    <div class="review-text">
+                                        Good product with a clean finish. Packaging was also
+                                        neat and secure. Overall a very good purchase.
+                                    </div>
+                                </div>
+                                <div class="review-item">
+                                    <div class="review-user-row">
+                                        <div>
+                                            <span class="review-user">Vishnu Raj</span>
+                                            <span class="review-badge ms-2">★ 5.0</span>
+                                        </div>
+                                        <span class="review-date">3 weeks ago</span>
+                                    </div>
+                                    <div class="review-text">
+                                        Looks stylish and works perfectly.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- =====================================================
      RELATED PRODUCTS
      ===================================================== -->
-
-<section class="related-section p-4">
-
-<h4 class="section-title">
-    Related Products
-</h4>
-
-<div class="row related-grid">
-
-{% for related_product in related_products %}
-
-<div class="col-6 col-md-4 col-lg-3">
-
-<div class="card related-card">
-
-<a
-    href="{% url 'products:products_details' related_product.name %}"
-    class="text-decoration-none"
->
-
-{% if related_product.primary_image %}
-
-<img
-    src="{{ related_product.primary_image.image.url }}"
-    alt="{{ related_product.name }}"
-    class="related-image"
->
-
-{% else %}
-
-<div class="related-image-placeholder d-flex align-items-center justify-content-center">
-
-<span class="text-muted small">
-    No Image
-</span>
-
-</div>
-
-{% endif %}
-
-</a>
-
-
-<div class="card-body">
-
-{% if related_product.category %}
-
-<div class="related-category">
-    {{ related_product.category.name }}
-</div>
-
-{% endif %}
-
-<div class="related-title">
-    {{ related_product.name }}
-</div>
-
-<div class="d-flex align-items-center gap-1 mb-1">
-
-<span class="related-rating">
-    ★★★★★
-</span>
-
-<small class="text-muted">
-    4.7
-</small>
-
-</div>
-
-
-<div class="mb-2">
-
-{% if related_product.pricing and related_product.pricing.has_discount %}
-
-<span class="related-price">
-    ₹{{ related_product.pricing.unit_price }}
-</span>
-
-<del class="text-muted small ms-1">
-    ₹{{ related_product.pricing.original_price }}
-</del>
-
-{% elif related_product.pricing %}
-
-<span class="related-price">
-    ₹{{ related_product.pricing.unit_price }}
-</span>
-
-{% else %}
-
-    Unavailable
-
-{% endif %}
-
-</div>
-
-
-<div class="d-flex gap-2">
-
-<a
-    href="{% url 'products:products_details' related_product.name %}"
-    class="btn btn-outline-dark btn-sm flex-fill"
->
-    View Product
-</a>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-{% empty %}
-
-<div class="col-12">
-
-<div class="text-muted small">
-    No related products available.
-</div>
-
-</div>
-
-{% endfor %}
-
-</div>
-
-</section>
-
-
-{% else %}
-
-
-<div class="text-center py-5">
-
-<div class="mb-3">
-
-<i class="bi bi-exclamation-circle fs-1 text-danger"></i>
-
-</div>
-
-<h3 class="fw-bold">
-    Product Not Found
-</h3>
-
-<p class="text-muted">
-    {{ message|default:"The product you are looking for does not exist or is no longer available." }}
-</p>
-
-
-
-</div>
-
-{% endif %}
-
-</div>
-
-
-<script>
+                <section class="related-section p-4">
+                    <h4 class="section-title">Related Products</h4>
+                    <div class="row related-grid">
+                        {% for related_product in related_products %}
+                            <div class="col-6 col-md-4 col-lg-3">
+                                <div class="card related-card">
+                                    <a
+                                        href="{% url 'products:products_details' related_product.name %}"
+                                        class="text-decoration-none"
+                                    >
+                                        {% if related_product.primary_image %}
+                                            <img
+                                                src="{{ related_product.primary_image.image.url }}"
+                                                alt="{{ related_product.name }}"
+                                                class="related-image"
+                                            >
+                                        {% else %}
+                                            <div
+                                                class="related-image-placeholder d-flex align-items-center justify-content-center"
+                                            >
+                                                <span class="text-muted small">No Image</span>
+                                            </div>
+                                        {% endif %}
+                                    </a>
+                                    <div class="card-body">
+                                        {% if related_product.category %}
+                                            <div class="related-category">
+                                                {{ related_product.category.name }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="related-title">{{ related_product.name }}</div>
+                                        <div class="d-flex align-items-center gap-1 mb-1">
+                                            <span class="related-rating">★★★★★</span>
+                                            <small class="text-muted">4.7</small>
+                                        </div>
+                                        <div class="mb-2">
+                                            {% if related_product.pricing and related_product.pricing.has_discount %}
+                                                <span class="related-price">
+                                                    ₹{{ related_product.pricing.unit_price }}
+                                                </span>
+                                                <del class="text-muted small ms-1">
+                                                    ₹{{ related_product.pricing.original_price }}
+                                                </del>
+                                            {% elif related_product.pricing %}
+                                                <span class="related-price">
+                                                    ₹{{ related_product.pricing.unit_price }}
+                                                </span>
+                                            {% else %}
+                                                Unavailable
+                                            {% endif %}
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <a
+                                                href="{% url 'products:products_details' related_product.name %}"
+                                                class="btn btn-outline-dark btn-sm flex-fill"
+                                            >View Product</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="col-12">
+                                <div class="text-muted small">No related products available.</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+        {% else %}
+            <div class="text-center py-5">
+                <div class="mb-3">
+                    <i class="bi bi-exclamation-circle fs-1 text-danger"></i>
+                </div>
+                <h3 class="fw-bold">Product Not Found</h3>
+                <p class="text-muted">
+                    {{ message|default:"The product you are looking for does not exist or is no longer available." }}
+                </p>
+            </div>
+        {% endif %}
+    </div>
+    <script>
 
 const MAX_CART_QUANTITY = 5;
 
@@ -3686,9 +3233,8 @@ document.addEventListener(
     }
 );
 
-</script>
-
-<script>
+    </script>
+    <script>
 document.querySelectorAll(".wishlist-form").forEach((form) => {
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -3726,5 +3272,5 @@ document.querySelectorAll(".wishlist-form").forEach((form) => {
         }
     });
 });
-</script>
+    </script>
 {% endblock %}

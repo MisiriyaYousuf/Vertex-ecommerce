@@ -1,8 +1,7 @@
 {% extends "user_base.html" %}
-
+{% load static %}
 {% block content %}
-
-<style>
+    <style>
 
     .order-failure-card {
         width: 100%;
@@ -422,85 +421,42 @@
         }
     }
 
-</style>
-
-<div class="order-failure-page">
-
-<div class="order-failure-card">
-
-
-    <!-- =====================================================
+    </style>
+    <div class="order-failure-page">
+        <div class="order-failure-card">
+            <!-- =====================================================
          FAILURE ICON
          ===================================================== -->
-
-    <div class="failure-illustration">
-
-        <div class="failure-circle">
-            ×
-        </div>
-
-    </div>
-
-
-    <!-- =====================================================
+            <div class="failure-illustration">
+                <div class="failure-circle">×</div>
+            </div>
+            <!-- =====================================================
          TITLE
          ===================================================== -->
-
-    <h1>
-        Order Failed
-    </h1>
-
-
-    <!-- =====================================================
+            <h1>Order Failed</h1>
+            <!-- =====================================================
          MAIN MESSAGE
          ===================================================== -->
-
-    <p class="failure-message">
-
-        We couldn't complete your payment.
-
-    </p>
-
-
-    <!-- =====================================================
+            <p class="failure-message">We couldn't complete your payment.</p>
+            <!-- =====================================================
          DESCRIPTION
          ===================================================== -->
-
-    <p class="failure-submessage">
-
-        Your payment was not successful, so the order has not
-        been completed. You can try the payment again or return
-        to your order details.
-
-    </p>
-
-
-    <!-- =====================================================
+            <p class="failure-submessage">
+                Your payment was not successful, so the order has not
+                been completed. You can try the payment again or return
+                to your order details.
+            </p>
+            <!-- =====================================================
          ACTION BUTTONS
          ===================================================== -->
-
-    <div class="failure-actions">
-
-        <a
-            href="{% url 'orders:razorpay_payment' %}"
-            class="retry-payment-btn"
-        >
-            Retry Payment
-        </a>
-
-
-        <a
-            href="{% url 'orders:view_order' %}"
-            class="order-details-btn"
-        >
-            View Order Details
-        </a>
-
+            <div class="failure-actions">
+                <a href="{% url 'orders:razorpay_payment' %}" class="retry-payment-btn">
+                    Retry Payment
+                </a>
+                <a href="{% url 'orders:view_order' %}" class="order-details-btn">
+                    View Order Details
+                </a>
+            </div>
+        </div>
     </div>
-
-
-</div>
-
-</div>
-
 {% endblock %}

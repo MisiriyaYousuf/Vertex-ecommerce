@@ -4,11 +4,10 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     # The combined migration creates Coupon and CouponUsage. Keep this
     # historical migration as a no-op after it to avoid creating Coupon twice.
     dependencies = [
-        ('orders', '0006_coupon_couponusage'),
+        ("orders", "0006_coupon_couponusage"),
     ]
 
     operations = []

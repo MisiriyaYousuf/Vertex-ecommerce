@@ -2,9 +2,8 @@
 {% block title %}Refund Requests - Admin Panel{% endblock %}
 {% block navbar_icon %}rotate-left{% endblock %}
 {% block navbar_title %}Refund Requests{% endblock %}
-
 {% block content %}
-<style>
+    <style>
 .refund-page { padding:18px 24px 40px; color:#263442; }
 .refund-header { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:22px; }
 .refund-eyebrow { display:inline-flex; align-items:center; gap:7px; margin-bottom:6px; color:#315170; font-size:10px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase; }
@@ -33,35 +32,45 @@
 @media(max-width:991.98px) { .refund-page { padding:16px 15px 30px; } .request-card { grid-template-columns:1fr; } .request-actions { flex-wrap:wrap; } }
 @media(max-width:767.98px) { .refund-page { padding:14px 10px 25px; } .refund-header { align-items:flex-start; flex-direction:column; } .refund-header h2 { font-size:21px; } .refund-header p { font-size:12px; } .refund-count { align-self:flex-start; } .request-meta { grid-template-columns:1fr 1fr; } .request-actions form { flex-wrap:wrap; } }
 @media(max-width:480px) { .refund-page { padding:12px 10px 25px; } .refund-header h2 { font-size:19px; } .request-card { gap:13px; padding:14px; } .request-meta { grid-template-columns:1fr; } .request-actions form { width:100%; } .request-actions input { flex:1; min-width:0; width:auto; } .request-action-btn { flex:1; } }
-</style>
-
-<main class="container-fluid refund-page">
-    <div class="refund-header">
-        <div><div class="refund-eyebrow"><i class="fas fa-rotate-left"></i> ORDER MANAGEMENT</div><h2>Refund Requests</h2><p>Review return requests, restock approved items, and credit eligible paid amounts to customer wallets.</p></div>
-        <div class="refund-count"><i class="fas fa-inbox"></i>{{ return_requests|length }} Pending Requests</div>
-    </div>
-
-    <section class="request-section">
-        <div class="request-section-heading"><div class="request-section-icon"><i class="fas fa-box-open"></i></div><div><h3>Return Requests</h3><span>Approve or reject customer return requests</span></div></div>
-        {% for return_request in return_requests %}
-            <article class="request-card">
+    </style>
+    <main class="container-fluid refund-page">
+        <div class="refund-header">
+            <div>
+                <div class="refund-eyebrow"><i class="fas fa-rotate-left"></i> ORDER MANAGEMENT</div>
+                <h2>Refund Requests</h2>
+                <p>Review return requests, restock approved items, and credit eligible paid amounts to customer wallets.</p>
+            </div>
+            <div class="refund-count"><i class="fas fa-inbox"></i>{{ return_requests|length }} Pending Requests</div>
+        </div>
+        <section class="request-section">
+            <div class="request-section-heading">
+                <div class="request-section-icon">
+                    <i class="fas fa-box-open"></i>
+                </div>
                 <div>
-                    <div class="request-product">{{ return_request.order_item.product_name }}</div>
-                    <div class="request-meta">
-                        <div><strong>Order</strong>#{{ return_request.order_item.order_id }}</div>
-                        <div><strong>Customer</strong>{{ return_request.order_item.order.user.get_full_name|default:return_request.order_item.order.user.username }}</div>
-                        <div><strong>Wallet Refund</strong>₹{{ return_request.refund_amount|floatformat:2 }}</div>
-                        <div><strong>Quantity</strong>{{ return_request.order_item.quantity }}</div>
-                        <div><strong>Requested</strong>{{ return_request.requested_at|date:"d M Y, H:i" }}</div>
+                    <h3>Return Requests</h3>
+                    <span>Approve or reject customer return requests</span>
+                </div>
+            </div>
+            {% for return_request in return_requests %}
+                <article class="request-card">
+                    <div>
+                        <div class="request-product">{{ return_request.order_item.product_name }}</div>
+                        <div class="request-meta">
+                            <div><strong>Order</strong>#{{ return_request.order_item.order_id }}</div>
+                            <div><strong>Customer</strong>{{ return_request.order_item.order.user.get_full_name|default:return_request.order_item.order.user.username }}</div>
+                            <div><strong>Wallet Refund</strong>₹{{ return_request.refund_amount|floatformat:2 }}</div>
+                            <div><strong>Quantity</strong>{{ return_request.order_item.quantity }}</div>
+                            <div><strong>Requested</strong>{{ return_request.requested_at|date:"d M Y, H:i" }}</div>
+                        </div>
+                        <p class="reason"><strong>Reason:</strong> {{ return_request.reason }}</p>
                     </div>
-                    <p class="reason"><strong>Reason:</strong> {{ return_request.reason }}</p>
-                </div>
-                <div class="request-actions">
-                    <form method="post" action="{% url 'customadmin:review_refund_request' %}">{% csrf_token %}<input type="hidden" name="request_type" value="return"><input type="hidden" name="request_id" value="{{ return_request.id }}"><input type="hidden" name="review_action" value="approve"><button class="request-action-btn" type="submit"><i class="fas fa-check"></i> Approve &amp; Refund</button></form>
-                    <form method="post" action="{% url 'customadmin:review_refund_request' %}">{% csrf_token %}<input type="hidden" name="request_type" value="return"><input type="hidden" name="request_id" value="{{ return_request.id }}"><input type="hidden" name="review_action" value="reject"><input name="review_note" aria-label="Rejection note" placeholder="Rejection note"><button class="request-action-btn request-action-outline" type="submit"><i class="fas fa-times"></i> Reject</button></form>
-                </div>
-            </article>
-        {% empty %}<div class="request-empty">No return requests are waiting for review.</div>{% endfor %}
+                    <div class="request-actions">
+                        <form method="post" action="{% url 'customadmin:review_refund_request' %}">{% csrf_token %}<input type="hidden" name="request_type" value="return"><input type="hidden" name="request_id" value="{{ return_request.id }}"><input type="hidden" name="review_action" value="approve"><button class="request-action-btn" type="submit"><i class="fas fa-check"></i> Approve &amp; Refund</button></form>
+                        <form method="post" action="{% url 'customadmin:review_refund_request' %}">{% csrf_token %}<input type="hidden" name="request_type" value="return"><input type="hidden" name="request_id" value="{{ return_request.id }}"><input type="hidden" name="review_action" value="reject"><input name="review_note" aria-label="Rejection note" placeholder="Rejection note"><button class="request-action-btn request-action-outline" type="submit"><i class="fas fa-times"></i> Reject</button></form>
+                    </div>
+                </article>
+{% empty %}<div class="request-empty">No return requests are waiting for review.</div>{% endfor %}
     </section>
-</main>
+    </main>
 {% endblock %}

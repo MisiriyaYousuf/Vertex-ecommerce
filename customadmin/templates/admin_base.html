@@ -1,15 +1,21 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Admin Panel{% endblock %}</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css">
-    <link rel="stylesheet" href="{% static 'css/admin_base.css' %}">
-    {% block extra_css %}{% endblock %}
-    <style>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}Admin Panel{% endblock %}</title>
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+        >
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css"
+        >
+        <link rel="stylesheet" href="{% static 'css/admin_base.css' %}">
+        {% block extra_css %}{% endblock %}
+        <style>
 
         body {
             display: flex;
@@ -200,175 +206,206 @@
                 display: block;
             }
         }
-    </style>
-    {% block extra_head %}{% endblock %}
-</head>
-<body>
-
-    <div class="sidebar" id="sidebar">
-        <a href="{% url 'customadmin:dashboard' %}" class="brand">
-            <i class="fas fa-crown me-2"></i>Admin Panel
-        </a>
-        <hr>
-
-        <a href="{% url 'customadmin:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
-            <i class="fas fa-chart-pie"></i>Dashboard
-        </a>
-
-        <a href="{% url 'customadmin:user_management' %}" class="{% if request.resolver_match.url_name == 'user_management' %}active{% endif %}">
-            <i class="fas fa-users"></i>User Management
-        </a>
-
-        <a href="#" data-bs-toggle="collapse" data-bs-target="#productManagementMenu" 
-           class="{% if request.resolver_match.url_name in 'list_product,add_product,edit_product' %}active{% endif %}">
-            <i class="fas fa-box"></i>Product Management
-        </a>
-        <div class="collapse {% if request.resolver_match.url_name in 'list_product,add_product,edit_product' %}show{% endif %}" id="productManagementMenu">
-            <a href="{% url 'customadmin:list_product' %}" class="{% if request.resolver_match.url_name == 'list_product' %}active{% endif %}">
-                <i class="fas fa-list"></i>List Products
+        </style>
+        {% block extra_head %}{% endblock %}
+    </head>
+    <body>
+        <div class="sidebar" id="sidebar">
+            <a href="{% url 'customadmin:dashboard' %}" class="brand">
+                <i class="fas fa-crown me-2"></i>Admin Panel
             </a>
-            <a href="{% url 'customadmin:add_product' %}" class="{% if request.resolver_match.url_name == 'add_product' %}active{% endif %}">
-                <i class="fas fa-plus-circle"></i>Add Product
+            <hr>
+            <a
+                href="{% url 'customadmin:dashboard' %}"
+                class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+            >
+                <i class="fas fa-chart-pie"></i>Dashboard
             </a>
-        </div>
-
-        <a href="#" data-bs-toggle="collapse" data-bs-target="#couponManagementMenu"
-           class="{% if request.resolver_match.url_name in 'coupon_management,coupon_list,edit_coupon' %}active{% endif %}">
-            <i class="fas fa-ticket-alt"></i>Coupon Management
-        </a>
-        <div class="collapse {% if request.resolver_match.url_name in 'coupon_management,coupon_list,edit_coupon' %}show{% endif %}" id="couponManagementMenu">
-            <a href="{% url 'customadmin:coupon_management' %}" class="{% if request.resolver_match.url_name == 'coupon_management' %}active{% endif %}">
-                <i class="fas fa-plus-circle"></i>Add Coupon
+            <a
+                href="{% url 'customadmin:user_management' %}"
+                class="{% if request.resolver_match.url_name == 'user_management' %}active{% endif %}"
+            >
+                <i class="fas fa-users"></i>User Management
             </a>
-            <a href="{% url 'customadmin:coupon_list' %}" class="{% if request.resolver_match.url_name == 'coupon_list' %}active{% endif %}">
-                <i class="fas fa-list"></i>List Coupons
+            <a
+                href="#"
+                data-bs-toggle="collapse"
+                data-bs-target="#productManagementMenu"
+                class="{% if request.resolver_match.url_name in 'list_product,add_product,edit_product' %}active{% endif %}"
+            >
+                <i class="fas fa-box"></i>Product Management
             </a>
-        </div>
-
-        <a href="#" data-bs-toggle="collapse" data-bs-target="#offerManagementMenu"
-           class="{% if request.resolver_match.url_name in 'offer_management,offer_list,edit_offer' %}active{% endif %}">
-            <i class="fas fa-tags"></i>Offer Management
-        </a>
-        <div class="collapse {% if request.resolver_match.url_name in 'offer_management,offer_list,edit_offer' %}show{% endif %}" id="offerManagementMenu">
-            <a href="{% url 'customadmin:offer_management' %}" class="{% if request.resolver_match.url_name == 'offer_management' %}active{% endif %}">
-                <i class="fas fa-plus-circle"></i>Add Offers
-            </a>
-            <a href="{% url 'customadmin:offer_list' %}" class="{% if request.resolver_match.url_name == 'offer_list' %}active{% endif %}">
-                <i class="fas fa-list"></i>List Offers
-            </a>
-        </div>
-
-        <a href="#" data-bs-toggle="collapse" data-bs-target="#categoryManagementMenu"
-           class="{% if request.resolver_match.url_name in 'category_management,add_category,edit_category' %}active{% endif %}">
-            <i class="fas fa-layer-group"></i>Category Management
-        </a>
-        <div class="collapse {% if request.resolver_match.url_name in 'category_management,add_category,edit_category' %}show{% endif %}" id="categoryManagementMenu">
-            <a href="{% url 'customadmin:add_category' %}" class="{% if request.resolver_match.url_name == 'add_category' %}active{% endif %}">
-                <i class="fas fa-plus-circle"></i>Add Category
-            </a>
-            <a href="{% url 'customadmin:category_management' %}" class="{% if request.resolver_match.url_name in 'category_management,edit_category' %}active{% endif %}">
-                <i class="fas fa-list"></i>List Categories
-            </a>
-        </div>
-
-        <a
-            href="{% url 'customadmin:order_management' %}"
-            class="nav-link"
-        >
-            <i class="fas fa-shopping-cart"></i>
-            <span>Order Management</span>
-        </a>
-
-         <a
-            href="{% url 'sales:sales_report' %}"
-            class="nav-link"
-        >
-            <i class="fas fa-chart-line"></i>
-            <span>Sales Report</span>
-        </a>
-
-        <a
-            href="{% url 'customadmin:refund_request_management' %}"
-            class="nav-link {% if request.resolver_match.url_name == 'refund_request_management' %}active{% endif %}"
-        >
-            <i class="fas fa-rotate-left"></i>
-            <span>Refund Requests</span>
-        </a>
-
-        <a
-            href="{% url 'customadmin:inventory_management' %}"
-            class="nav-link"
-        >
-            <i class="fas fa-boxes-stacked"></i>
-            <span>Inventory</span>
-        </a>
-
-        <a href="{% url 'customadmin:wallet_management' %}">
-            <i class="fas fa-wallet"></i>
-            <span>Wallet Management</span>
-        </a>
-        
-        <hr>
-        <a href="{% url 'customadmin:logout' %}">
-            <i class="fas fa-sign-out-alt"></i>Logout
-        </a>
-    </div>
-
-    <div class="content">
-        <div class="main-card">
-
-            <nav class="navbar navbar-expand-lg admin-navbar">
-                <div class="container-fluid">
-    
-                    <button class="sidebar-toggle" onclick="toggleSidebar()">
-                        <i class="fas fa-bars"></i>
-                    </button>
-
-                    <span class="navbar-brand">
-                        <i class="fas fa-{% block navbar_icon %}cog{% endblock %}"></i>
-                        {% block navbar_title %}Admin Panel{% endblock %}
-                    </span>
-
-                    <div class="collapse navbar-collapse" id="navbarNav">
-                        <ul class="navbar-nav ms-auto">
-                            {% if user.is_authenticated %}
-                            <li class="nav-item">
-                                <span class="nav-link">
-                                    <i class="fas fa-user-circle me-1"></i>
-                                    {{ user.username }}
-                                </span>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'customadmin:logout' %}">
-                                    <i class="fas fa-power-off"></i> Logout
-                                </a>
-                            </li>
-                            {% endif %}
-                        </ul>
-                    </div>
-                </div>
-            </nav>
-
-            <div class="page-content">
-                {% if messages %}
-                    {% for message in messages %}
-                        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
-                            {{ message }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                        </div>
-                    {% endfor %}
-                {% endif %}
-
-                {% block content %}
-                {% endblock %}
+            <div
+                class="collapse {% if request.resolver_match.url_name in 'list_product,add_product,edit_product' %}show{% endif %}"
+                id="productManagementMenu"
+            >
+                <a
+                    href="{% url 'customadmin:list_product' %}"
+                    class="{% if request.resolver_match.url_name == 'list_product' %}active{% endif %}"
+                >
+                    <i class="fas fa-list"></i>List Products
+                </a>
+                <a
+                    href="{% url 'customadmin:add_product' %}"
+                    class="{% if request.resolver_match.url_name == 'add_product' %}active{% endif %}"
+                >
+                    <i class="fas fa-plus-circle"></i>Add Product
+                </a>
             </div>
-
+            <a
+                href="#"
+                data-bs-toggle="collapse"
+                data-bs-target="#couponManagementMenu"
+                class="{% if request.resolver_match.url_name in 'coupon_management,coupon_list,edit_coupon' %}active{% endif %}"
+            >
+                <i class="fas fa-ticket-alt"></i>Coupon Management
+            </a>
+            <div
+                class="collapse {% if request.resolver_match.url_name in 'coupon_management,coupon_list,edit_coupon' %}show{% endif %}"
+                id="couponManagementMenu"
+            >
+                <a
+                    href="{% url 'customadmin:coupon_management' %}"
+                    class="{% if request.resolver_match.url_name == 'coupon_management' %}active{% endif %}"
+                >
+                    <i class="fas fa-plus-circle"></i>Add Coupon
+                </a>
+                <a
+                    href="{% url 'customadmin:coupon_list' %}"
+                    class="{% if request.resolver_match.url_name == 'coupon_list' %}active{% endif %}"
+                >
+                    <i class="fas fa-list"></i>List Coupons
+                </a>
+            </div>
+            <a
+                href="#"
+                data-bs-toggle="collapse"
+                data-bs-target="#offerManagementMenu"
+                class="{% if request.resolver_match.url_name in 'offer_management,offer_list,edit_offer' %}active{% endif %}"
+            >
+                <i class="fas fa-tags"></i>Offer Management
+            </a>
+            <div
+                class="collapse {% if request.resolver_match.url_name in 'offer_management,offer_list,edit_offer' %}show{% endif %}"
+                id="offerManagementMenu"
+            >
+                <a
+                    href="{% url 'customadmin:offer_management' %}"
+                    class="{% if request.resolver_match.url_name == 'offer_management' %}active{% endif %}"
+                >
+                    <i class="fas fa-plus-circle"></i>Add Offers
+                </a>
+                <a
+                    href="{% url 'customadmin:offer_list' %}"
+                    class="{% if request.resolver_match.url_name == 'offer_list' %}active{% endif %}"
+                >
+                    <i class="fas fa-list"></i>List Offers
+                </a>
+            </div>
+            <a
+                href="#"
+                data-bs-toggle="collapse"
+                data-bs-target="#categoryManagementMenu"
+                class="{% if request.resolver_match.url_name in 'category_management,add_category,edit_category' %}active{% endif %}"
+            >
+                <i class="fas fa-layer-group"></i>Category Management
+            </a>
+            <div
+                class="collapse {% if request.resolver_match.url_name in 'category_management,add_category,edit_category' %}show{% endif %}"
+                id="categoryManagementMenu"
+            >
+                <a
+                    href="{% url 'customadmin:add_category' %}"
+                    class="{% if request.resolver_match.url_name == 'add_category' %}active{% endif %}"
+                >
+                    <i class="fas fa-plus-circle"></i>Add Category
+                </a>
+                <a
+                    href="{% url 'customadmin:category_management' %}"
+                    class="{% if request.resolver_match.url_name in 'category_management,edit_category' %}active{% endif %}"
+                >
+                    <i class="fas fa-list"></i>List Categories
+                </a>
+            </div>
+            <a href="{% url 'customadmin:order_management' %}" class="nav-link">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Order Management</span>
+            </a>
+            <a href="{% url 'sales:sales_report' %}" class="nav-link">
+                <i class="fas fa-chart-line"></i>
+                <span>Sales Report</span>
+            </a>
+            <a
+                href="{% url 'customadmin:refund_request_management' %}"
+                class="nav-link {% if request.resolver_match.url_name == 'refund_request_management' %}active{% endif %}"
+            >
+                <i class="fas fa-rotate-left"></i>
+                <span>Refund Requests</span>
+            </a>
+            <a href="{% url 'customadmin:inventory_management' %}" class="nav-link">
+                <i class="fas fa-boxes-stacked"></i>
+                <span>Inventory</span>
+            </a>
+            <a href="{% url 'customadmin:wallet_management' %}">
+                <i class="fas fa-wallet"></i>
+                <span>Wallet Management</span>
+            </a>
+            <hr>
+            <a href="{% url 'customadmin:logout' %}">
+                <i class="fas fa-sign-out-alt"></i>Logout
+            </a>
         </div>
-    </div>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
-
-    <style>
+        <div class="content">
+            <div class="main-card">
+                <nav class="navbar navbar-expand-lg admin-navbar">
+                    <div class="container-fluid">
+                        <button class="sidebar-toggle" onclick="toggleSidebar()">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <span class="navbar-brand">
+                            <i class="fas fa-{% block navbar_icon %}cog{% endblock %}"></i>
+                            {% block navbar_title %}Admin Panel{% endblock %}
+                        </span>
+                        <div class="collapse navbar-collapse" id="navbarNav">
+                            <ul class="navbar-nav ms-auto">
+                                {% if user.is_authenticated %}
+                                    <li class="nav-item">
+                                        <span class="nav-link">
+                                            <i class="fas fa-user-circle me-1"></i>
+                                            {{ user.username }}
+                                        </span>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="{% url 'customadmin:logout' %}">
+                                            <i class="fas fa-power-off"></i> Logout
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+                <div class="page-content">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div
+                                class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show"
+                                role="alert"
+                            >
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert">
+                                </button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    {% block content %}{% endblock %}
+                </div>
+            </div>
+        </div>
+        <script
+            src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"
+        ></script>
+        <style>
         :root {
             --admin-primary: #315170;
             --admin-primary-hover: #263f58;
@@ -507,9 +544,8 @@
         @media (max-width: 576px) {
             .page-content { padding: 12px; }
         }
-    </style>
-    
-    <script>
+        </style>
+        <script>
     
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
@@ -536,8 +572,7 @@
                 sidebar.style.display = 'block';
             }
         });
-    </script>
-
-    {% block extra_js %}{% endblock %}
-</body>
+        </script>
+        {% block extra_js %}{% endblock %}
+    </body>
 </html>

@@ -1,13 +1,10 @@
 {% extends "user_base.html" %}
 {% load static %}
-
 {% block title %}
     Order Successful
 {% endblock %}
-
 {% block content %}
-
-<style>
+    <style>
 
 /* =========================================================
    ORDER SUCCESS PAGE
@@ -174,18 +171,13 @@
 
     text-align: left;
 
-    background:
-        rgba(45, 27, 61, 0.32);
+    background: #eaf1f6;
 
-    border:
-        1px solid
-        rgba(255, 255, 255, 0.12);
+    border: 1px solid #b9cbd9;
 
     border-radius: 12px;
 
-    box-shadow:
-        inset 0 1px 0
-        rgba(255, 255, 255, 0.04);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 
@@ -201,8 +193,7 @@
 
     gap: 15px;
 
-    color:
-        rgba(255, 255, 255, 0.58);
+    color: #526b80;
 
     font-size: 12px;
 }
@@ -215,8 +206,7 @@
 
 .order-info strong {
 
-    color:
-        rgba(255, 255, 255, 0.90);
+    color: #263f58;
 
     font-weight: 600;
 
@@ -371,128 +361,49 @@
 
 }
 
-</style>
-
-
-<div class="container order-success-page">
-
-    <div class="success-card">
-
-        <!-- Success Icon -->
-
-        <div class="success-icon">
-            ✓
-        </div>
-
-
-        <!-- Heading -->
-
-        <h1>
-            Order Placed Successfully!
-        </h1>
-
-
-        <!-- Message -->
-
-        <p class="success-message">
-
-            Thank you for your purchase.
-            Your order has been placed successfully
-            and is now being processed.
-
-        </p>
-
-
-        <!-- Order Details -->
-
-        <div class="order-info">
-
-            <p>
-
-                <span>
-                    Order ID
-                </span>
-
-                <strong>
-                    {{ order.id }}
-                </strong>
-
+    </style>
+    <div class="container order-success-page">
+        <div class="success-card">
+            <!-- Success Icon -->
+            <div class="success-icon">✓</div>
+            <!-- Heading -->
+            <h1>Order Placed Successfully!</h1>
+            <!-- Message -->
+            <p class="success-message">
+                Thank you for your purchase.
+                Your order has been placed successfully
+                and is now being processed.
             </p>
-
-             <p>
-                <span>Billed Date &amp; Time</span>
-
-                <strong>
-                    {{ billed_datetime|date:"d M Y, h:i A" }}
-                </strong>
-            </p>
-
-            <p>
-
-                <span>
-                    Payment
-                </span>
-
-                <strong>
-                    {{ order.get_payment_method_display }}
-                </strong>
-
-            </p>
-
-
-            <p>
-
-                <span>
-                    Total
-                </span>
-
-                <strong>
-                    ₹{{ order.total_amount }}
-                </strong>
-
-            </p>
-
-
-            {% if order.delivery_date %}
-
+            <!-- Order Details -->
+            <div class="order-info">
                 <p>
-
-                    <span>
-                        Expected Delivery
-                    </span>
-
-                    <strong>
-                        {{ order.delivery_date|date:"d M Y" }}
-                    </strong>
-
+                    <span>Order ID</span>
+                    <strong>{{ order.id }}</strong>
                 </p>
-
-            {% endif %}
-
+                <p>
+                    <span>Billed Date &amp; Time</span>
+                    <strong>{{ order.created_at|date:"d M Y, h:i A" }}</strong>
+                </p>
+                <p>
+                    <span>Payment</span>
+                    <strong>{{ order.get_payment_method_display }}</strong>
+                </p>
+                <p>
+                    <span>Total</span>
+                    <strong>₹{{ order.total_amount }}</strong>
+                </p>
+                {% if order.delivery_date %}
+                    <p>
+                        <span>Expected Delivery</span>
+                        <strong>{{ order.delivery_date|date:"d M Y" }}</strong>
+                    </p>
+                {% endif %}
+            </div>
+            <a href="{% url 'products:products' %}" class="view-orders-btn invoice-btn">
+                continue shopping
+            </a>
+            <a href="{% url 'orders:order_list' %}" class="view-orders-btn">View Orders</a>
+            <div class="success-status">Your order is now being processed.</div>
         </div>
-
-    
-        <a
-        href="{% url 'products:products' %}"
-        class="view-orders-btn invoice-btn"
-        >
-            continue shopping
-        </a>
-
-        <a
-            href="{% url 'orders:order_list' %}"
-            class="view-orders-btn"
-        >
-            View Orders
-        </a>
-
-        <div class="success-status">
-            Your order is now being processed.
-        </div>
-
     </div>
-
-</div>
-
 {% endblock %}
-
