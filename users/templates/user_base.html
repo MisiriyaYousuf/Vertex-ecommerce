@@ -1,79 +1,44 @@
 {% load static %}
-
 <!DOCTYPE html>
-
 <html lang="en">
-
-<head>
-
-<meta charset="UTF-8">
-
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0">
-
-<meta name="description"
-      content="Vertex - Premium men's wristwatches">
-
-<meta name="author"
-      content="Vertex">
-
-<link rel="icon"
-      href="{% static 'images/fevicon/fevicon.png' %}"
-      type="image/gif">
-
-<title>
-    {% block title %}Vertex{% endblock %}
-</title>
-
-
-<!-- =====================================================
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Vertex - Premium men's wristwatches">
+        <meta name="author" content="Vertex">
+        <link rel="icon" href="{% static 'images/fevicon/fevicon.png' %}" type="image/gif">
+        <title>{% block title %}Vertex{% endblock %}</title>
+        <!-- =====================================================
      BOOTSTRAP 5
 ====================================================== -->
-
-<link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css"
-    rel="stylesheet">
-
-
-<!-- =====================================================
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+        >
+        <!-- =====================================================
      GOOGLE FONT
 ====================================================== -->
-
-<link
-    href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet">
-
-
-<!-- =====================================================
+        <link
+            href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+        >
+        <!-- =====================================================
      FONT AWESOME
 ====================================================== -->
-
-<link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-
-
-<!-- =====================================================
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+        >
+        <!-- =====================================================
      PROJECT CSS
 ====================================================== -->
-
-<link
-    href="{% static 'css/style.css' %}"
-    rel="stylesheet">
-
-<link
-    href="{% static 'css/responsive.css' %}"
-    rel="stylesheet">
-
-
-{% block extra_css %}{% endblock %}
-
-
-<!-- =====================================================
+        <link href="{% static 'css/style.css' %}" rel="stylesheet">
+        <link href="{% static 'css/responsive.css' %}" rel="stylesheet">
+        {% block extra_css %}{% endblock %}
+        <!-- =====================================================
      GLOBAL VERTEX CSS
 ====================================================== -->
-
-<style>
+        <style>
 
     :root {
 
@@ -1523,16 +1488,11 @@ body {
 
 body {
     background:
-        linear-gradient(
-            135deg,
-            rgba(45, 27, 61, 0.48),
-            rgba(45, 27, 61, 0.34),
-            rgba(20, 12, 30, 0.50)
-        ),
+        linear-gradient(rgba(244,246,249,.42), rgba(244,246,249,.42)),
         url("{% static 'images/hero.png' %}")
         center center / cover fixed no-repeat;
 
-    background-color: #263f58;
+    background-color: #f4f6f9;
 }
 
 
@@ -1554,15 +1514,14 @@ body {
    ========================================================= */
 
 .navbar-main {
-    background: rgba(45, 27, 61, 0.58) !important;
+    background: #315170 !important;
 
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 1px solid #587795;
 
-    box-shadow:
-        0 8px 25px rgba(20, 12, 30, 0.18);
+    box-shadow: 0 3px 15px rgba(38, 63, 88, .18);
 
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
 }
 
 
@@ -1571,12 +1530,12 @@ body {
    ========================================================= */
 
 .sub-navbar {
-    background: rgba(45, 27, 61, 0.28) !important;
+    background: #315170 !important;
 
-    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    border-bottom: 1px solid #587795;
 
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
 }
 
 .sub-navbar .nav-link {
@@ -1775,11 +1734,11 @@ body {
     }
 
     .navbar-main {
-        background: rgba(45, 27, 61, 0.68) !important;
+        background: #315170 !important;
     }
 
     .sub-navbar {
-        background: rgba(45, 27, 61, 0.38) !important;
+        background: #315170 !important;
     }
 
     .product-card {
@@ -1788,11 +1747,58 @@ body {
     }
 }
 
-</style>
-
-<!-- Apply the customer palette before the browser paints page content.
+        </style>
+        <!-- Apply the customer palette before the browser paints page content.
      The final shared theme rules remain below for the full component styling. -->
-<style>
+        <style>
+    /* Apply the product listing palette before its page template paints. */
+    body.products-page-body {
+        background: url("{% static 'images/hero.png' %}") center center / cover fixed no-repeat !important;
+        background-color: #315170 !important;
+    }
+    body.products-page-body .main-content { background: transparent !important; }
+    body.products-page-body .main-content .products-page {
+        border: 1px solid #b9cbd9 !important;
+        border-radius: 18px !important;
+        background: #eaf1f6 !important;
+        box-shadow: 0 12px 32px rgba(38,63,88,.18) !important;
+    }
+    body.products-page-body .main-content .products-header :is(h2,p) {
+        color: #315170 !important;
+        text-shadow: none !important;
+    }
+    body.products-page-body .main-content :is(.search-card,.filter-card) {
+        border: 1px solid #b9cbd9 !important;
+        border-radius: 12px !important;
+        background: #315170 !important;
+        color: #fff !important;
+        box-shadow: 0 5px 16px rgba(38,63,88,.08) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+    body.products-page-body .main-content :is(.search-title,.filter-title,.filter-field label) {
+        color: #fff !important;
+    }
+    body.products-page-body .main-content .product-card {
+        border: 1px solid #315170 !important;
+        border-radius: 14px !important;
+        background: #315170 !important;
+        color: #fff !important;
+        box-shadow: 0 8px 20px rgba(38,63,88,.18) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+    body.products-page-body .main-content .product-card :is(.product-card-body,.product-card-footer) {
+        background: #315170 !important;
+        color: #fff !important;
+    }
+    body.products-page-body .main-content .product-card :is(.product-category,.product-brand,.product-name,.product-name a,.product-description,.variant-label,.current-price,.old-price,.product-offer-name) {
+        color: #fff !important;
+    }
+    body.products-page-body .main-content .product-image-wrapper {
+        background: #fff !important;
+    }
+
     body.customer-blue-page,
     body.cart-page-body,
     body.checkout-page-body,
@@ -1873,656 +1879,356 @@ body {
         -webkit-backdrop-filter: blur(8px) !important;
         backdrop-filter: blur(8px) !important;
     }
-</style>
-
-</head>
-
-<body class="{% if request.path == '/home/' %}home-page{% elif request.resolver_match.url_name == 'products' %}products-page-body{% elif request.resolver_match.url_name == 'products_details' %}product-detail-page-body{% elif request.resolver_match.url_name == 'checkout' %}checkout-page-body customer-blue-page{% elif request.resolver_match.url_name == 'cart' or request.path == '/cart/cart_view/' %}cart-page-body customer-blue-page{% elif request.resolver_match.url_name == 'wishlist_view' or request.resolver_match.url_name == 'user_profile' or request.resolver_match.url_name == 'edit_profile' or request.path == '/wallet/' or request.resolver_match.url_name == 'order_list' %}customer-blue-page{% endif %}">
-
-<!-- =====================================================
+        </style>
+    </head>
+    <body
+        class="{% if request.path == '/home/' %}home-page{% elif request.resolver_match.url_name == 'products' %}products-page-body{% elif request.resolver_match.url_name == 'products_details' %}product-detail-page-body{% elif request.resolver_match.url_name == 'checkout' %}checkout-page-body customer-blue-page{% elif request.resolver_match.url_name == 'cart' or request.path == '/cart/cart_view/' %}cart-page-body customer-blue-page{% elif request.resolver_match.url_name == 'wishlist_view' or request.resolver_match.url_name == 'user_profile' or request.resolver_match.url_name == 'edit_profile' or request.path == '/wallet/' or request.resolver_match.url_name == 'order_list' or request.resolver_match.url_name == 'cancellation_success' %}customer-blue-page{% endif %}"
+    >
+        <!-- =====================================================
      HEADER
 ====================================================== -->
-
-<header class="header_section">
-<!-- =================================================
+        <header class="header_section">
+            <!-- =================================================
      MAIN NAVBAR
 ================================================== -->
-
-<nav class="navbar navbar-expand-lg navbar-main">
-
-    <div class="container-fluid">
-
-
-        <!-- LOGO -->
-
-        <a
-            class="navbar-brand"
-            href="{% url 'users:home' %}">
-
-            <span class="navbar-brand-icon">
-
-                <i class="fas fa-clock"></i>
-
-            </span>
-
-            <span>Vertex</span>
-
-        </a>
-
-
-        <!-- =================================================
+            <nav class="navbar navbar-expand-lg navbar-main">
+                <div class="container-fluid">
+                    <!-- LOGO -->
+                    <a class="navbar-brand" href="{% url 'users:home' %}">
+                        <span class="navbar-brand-icon">
+                            <i class="fas fa-clock"></i>
+                        </span>
+                        <span>Vertex</span>
+                    </a>
+                    <!-- =================================================
              DJANGO MESSAGES
         ================================================== -->
-
-        {% if messages %}
-
-            <div class="error-messages">
-
-                {% for message in messages %}
-
-                    <h6 class="alert alert-{{ message.tags }}">
-
-                        {{ message }}
-
-                    </h6>
-
-                {% endfor %}
-
-            </div>
-
-        {% endif %}
-
-
-        <!-- MOBILE TOGGLE -->
-
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarSupportedContent"
-            aria-controls="navbarSupportedContent"
-            aria-expanded="false"
-            aria-label="Toggle navigation">
-
-            <span
-                class="navbar-toggler-icon"
-                style="filter: invert(1);">
-            </span>
-
-        </button>
-
-
-        <!-- =================================================
+                    {% if messages %}
+                        <div class="error-messages">
+                            {% for message in messages %}
+                                <h6 class="alert alert-{{ message.tags }}">{{ message }}</h6>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <!-- MOBILE TOGGLE -->
+                    <button
+                        class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#navbarSupportedContent"
+                        aria-controls="navbarSupportedContent"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation"
+                    >
+                        <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
+                    </button>
+                    <!-- =================================================
              NAVIGATION
         ================================================== -->
-
-        <div
-            class="collapse navbar-collapse"
-            id="navbarSupportedContent">
-
-            <ul class="navbar-nav ms-auto">
-
-
-                <!-- HOME -->
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
-                        href="{% url 'users:home' %}">
-
-                        <i class="fas fa-home"></i>
-
-                        <span>Home</span>
-
-                    </a>
-
-                </li>
-
-
-                <!-- PRODUCTS -->
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link {% if request.resolver_match.url_name == 'products' %}active{% endif %}"
-                        href="{% url 'products:products' %}">
-
-                        <i class="fas fa-box-open"></i>
-
-                        <span>Products</span>
-
-                    </a>
-
-                </li>
-
-                <!-- =================================================
+                    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                        <ul class="navbar-nav ms-auto">
+                            <!-- HOME -->
+                            <li class="nav-item">
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                                    href="{% url 'users:home' %}"
+                                >
+                                    <i class="fas fa-home"></i>
+                                    <span>Home</span>
+                                </a>
+                            </li>
+                            <!-- PRODUCTS -->
+                            <li class="nav-item">
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'products' %}active{% endif %}"
+                                    href="{% url 'products:products' %}"
+                                >
+                                    <i class="fas fa-box-open"></i>
+                                    <span>Products</span>
+                                </a>
+                            </li>
+                            <!-- =================================================
                     CART
                 ================================================== -->
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link cart-link {% if request.resolver_match.url_name == 'cart' %}active{% endif %}"
-                        href="{% url 'cart:cart' %}">
-
-                        <i class="fas fa-shopping-cart"></i>
-
-                        <span>Cart</span>
-
-                        <span
-                            class="badge-cart"
-                            id="cartCount">
-
+                            <li class="nav-item">
+                                <a
+                                    class="nav-link cart-link {% if request.resolver_match.url_name == 'cart' %}active{% endif %}"
+                                    href="{% url 'cart:cart' %}"
+                                >
+                                    <i class="fas fa-shopping-cart"></i>
+                                    <span>Cart</span>
+                                    <span class="badge-cart" id="cartCount">
+                                        {% if user.is_authenticated %}
+                                            {{ user.cart_items.count }}
+                                        {% else %}
+                                            0
+                                        {% endif %}
+                                    </span>
+                                </a>
+                            </li>
                             {% if user.is_authenticated %}
-                                {{ user.cart_items.count }}
+                                <!-- PROFILE -->
+                                <li class="nav-item dropdown ms-lg-1">
+                                    <a
+                                        class="nav-link profile-toggle"
+                                        href="#"
+                                        id="profileDropdown"
+                                        role="button"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false"
+                                    >
+                                        {% if user.profile.profile_image %}
+                                            <img
+                                                src="{{ user.profile.profile_image.url }}"
+                                                alt="Profile"
+                                                class="profile-image-small"
+                                            >
+                                        {% else %}
+                                            <span class="profile-default-icon">
+                                                <i class="fas fa-user"></i>
+                                            </span>
+                                        {% endif %}
+                                        <span class="profile-name d-none d-lg-inline">
+                                            Hello, {{ user.first_name|default:user.username|lower }}
+                                        </span>
+                                        <i class="fas fa-chevron-down profile-chevron">
+                                        </i>
+                                    </a>
+                                    <!-- PROFILE DROPDOWN -->
+                                    <ul
+                                        class="dropdown-menu dropdown-menu-end profile-dropdown"
+                                        aria-labelledby="profileDropdown"
+                                    >
+                                        <!-- PROFILE -->
+                                        <li>
+                                            <a
+                                                class="dropdown-item"
+                                                href="{% url 'users:user_profile' %}"
+                                            >
+                                                <i class="fas fa-user"></i>
+                                                <span>My Profile</span>
+                                            </a>
+                                        </li>
+                                        <!-- WALLET -->
+                                        <li>
+                                            <a class="dropdown-item" href="{% url 'wallet:home' %}">
+                                                <i class="fas fa-wallet"></i>
+                                                <span>My Wallet</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <hr class="dropdown-divider">
+                                        </li>
+                                        <!-- WISHLIST -->
+                                        <li>
+                                            <a
+                                                class="dropdown-item"
+                                                href="{% url 'cart:wishlist_view' %}"
+                                            >
+                                                <i class="fas fa-heart"></i>
+                                                <span>My Wishlist</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <hr class="dropdown-divider">
+                                        </li>
+                                        <!-- ORDERS -->
+                                        <li>
+                                            <a
+                                                class="dropdown-item"
+                                                href="{% url 'orders:order_list' %}"
+                                            >
+                                                <i class="fas fa-box"></i>
+                                                <span>My Orders</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a
+                                                class="dropdown-item"
+                                                href="{% url 'offers:referral_dashboard' %}"
+                                            >
+                                                <i class="fas fa-gift"></i>
+                                                <span>My Referrals</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <hr class="dropdown-divider">
+                                        </li>
+                                        <!-- LOGOUT -->
+                                        <li>
+                                            <form method="post" action="{% url 'users:logout' %}">
+                                                {% csrf_token %}
+                                                <button
+                                                    type="submit"
+                                                    class="dropdown-item logout-item"
+                                                >
+                                                    <i class="fas fa-sign-out-alt"></i>
+                                                    <span>Sign Out</span>
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </li>
                             {% else %}
-                                0
+                                <!-- SIGN IN -->
+                                <li class="nav-item ms-lg-1">
+                                    <a class="nav-link signin-btn" href="{% url 'users:signin' %}">
+                                        <i class="fas fa-sign-in-alt"></i>
+                                        <span>Sign In</span>
+                                    </a>
+                                </li>
                             {% endif %}
-
-                        </span>
-
-                    </a>
-
-                </li>
-
-
-                {% if user.is_authenticated %}
-
-
-                    <!-- PROFILE -->
-
-                    <li class="nav-item dropdown ms-lg-1">
-
-                        <a
-                            class="nav-link profile-toggle"
-                            href="#"
-                            id="profileDropdown"
-                            role="button"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false">
-
-
-                            {% if user.profile.profile_image %}
-
-                                <img
-                                    src="{{ user.profile.profile_image.url }}"
-                                    alt="Profile"
-                                    class="profile-image-small">
-
-                            {% else %}
-
-                                <span
-                                    class="profile-default-icon">
-
-                                    <i class="fas fa-user"></i>
-
-                                </span>
-
-                            {% endif %}
-
-
-                            <span
-                                class="profile-name d-none d-lg-inline">
-
-                                Hello, {{ user.first_name|default:user.username|lower }}
-
-                            </span>
-
-
-                            <i
-                                class="fas fa-chevron-down profile-chevron">
-                            </i>
-
-                        </a>
-
-
-                        <!-- PROFILE DROPDOWN -->
-
-                        <ul
-                            class="dropdown-menu dropdown-menu-end profile-dropdown"
-                            aria-labelledby="profileDropdown">
-
-
-                            <!-- PROFILE -->
-
-                            <li>
-
-                                <a
-                                    class="dropdown-item"
-                                    href="{% url 'users:user_profile' %}">
-
-                                    <i class="fas fa-user"></i>
-
-                                    <span>My Profile</span>
-
-                                </a>
-
-                            </li>
-
-
-                            <!-- WALLET -->
-
-                            <li>
-
-                                <a
-                                    class="dropdown-item"
-                                    href="{% url 'wallet:home' %}">
-
-                                    <i class="fas fa-wallet"></i>
-
-                                    <span>My Wallet</span>
-
-                                </a>
-
-                            </li>
-
-
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
-
-
-                            <!-- WISHLIST -->
-
-                            <li>
-
-                                <a
-                                    class="dropdown-item"
-                                    href="{% url 'cart:wishlist_view' %}">
-
-                                    <i class="fas fa-heart"></i>
-
-                                    <span>My Wishlist</span>
-
-                                </a>
-
-                            </li>
-
-
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
-
-
-                            <!-- ORDERS -->
-
-                            <li>
-
-                                <a
-                                    class="dropdown-item"
-                                    href="{% url 'orders:order_list' %}">
-
-                                    <i class="fas fa-box"></i>
-
-                                    <span>My Orders</span>
-
-                                </a>
-
-                            </li>
-
-
-                            <li>
-
-                                <a
-                                    class="dropdown-item"
-                                    href="{% url 'offers:referral_dashboard' %}">
-
-                                    <i class="fas fa-gift"></i>
-
-                                    <span>My Referrals</span>
-
-                                </a>
-
-                            </li>
-
-
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
-
-
-                            <!-- LOGOUT -->
-
-                            <li>
-
-                                <form
-                                    method="POST"
-                                    action="{% url 'users:logout' %}">
-
-                                    {% csrf_token %}
-
-                                    <button
-                                        type="submit"
-                                        class="dropdown-item logout-item">
-
-                                        <i class="fas fa-sign-out-alt"></i>
-
-                                        <span>Sign Out</span>
-
-                                    </button>
-
-                                </form>
-
-                            </li>
-
                         </ul>
-
-                    </li>
-
-
-                {% else %}
-
-
-                    <!-- SIGN IN -->
-
-                    <li class="nav-item ms-lg-1">
-
-                        <a
-                            class="nav-link signin-btn"
-                            href="{% url 'users:signin' %}">
-
-                            <i class="fas fa-sign-in-alt"></i>
-
-                            <span>Sign In</span>
-
-                        </a>
-
-                    </li>
-
-
-                {% endif %}
-
-            </ul>
-
-        </div>
-
-    </div>
-
-</nav>
-
-
-
-<!-- =================================================
+                    </div>
+                </div>
+            </nav>
+            <!-- =================================================
      CATEGORY NAVBAR
 ================================================== -->
-
-<nav class="sub-navbar">
-
-    <div class="container-fluid">
-
-        <ul class="navbar-nav">
-
-
-            <li class="nav-item">
-
-                <a
-                    class="nav-link"
-                    href="{% url 'products:products' %}?category_name=Casual%20Watches">
-
-                    <i class="fas fa-clock"></i>
-
-                    <span>Casual Watches</span>
-
-                </a>
-
-            </li>
-
-
-            <li class="nav-item">
-
-                <a
-                    class="nav-link"
-                    href="{% url 'products:products' %}?category_name=Formal%20Watches">
-
-                    <i class="fas fa-user-tie"></i>
-
-                    <span>Formal Watches</span>
-
-                </a>
-
-            </li>
-
-
-            <li class="nav-item">
-
-                <a
-                    class="nav-link"
-                    href="{% url 'products:products' %}?category_name=Premium%20Watches">
-
-                    <i class="fas fa-gem"></i>
-
-                    <span>Premium Watches</span>
-
-                </a>
-
-            </li>
-
-
-            <li class="nav-item">
-
-                <a
-                    class="nav-link"
-                    href="{% url 'products:products' %}?category_name=Limited%20Editions">
-
-                    <i class="fas fa-star"></i>
-
-                    <span>Limited Editions</span>
-
-                </a>
-
-            </li>
-
-
-        </ul>
-
-    </div>
-
-</nav>
-
-
-</header>
-
-<!-- =====================================================
+            <nav class="sub-navbar">
+                <div class="container-fluid">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a
+                                class="nav-link"
+                                href="{% url 'products:products' %}?category_name=Casual%20Watches"
+                            >
+                                <i class="fas fa-clock"></i>
+                                <span>Casual Watches</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a
+                                class="nav-link"
+                                href="{% url 'products:products' %}?category_name=Formal%20Watches"
+                            >
+                                <i class="fas fa-user-tie"></i>
+                                <span>Formal Watches</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a
+                                class="nav-link"
+                                href="{% url 'products:products' %}?category_name=Premium%20Watches"
+                            >
+                                <i class="fas fa-gem"></i>
+                                <span>Premium Watches</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a
+                                class="nav-link"
+                                href="{% url 'products:products' %}?category_name=Limited%20Editions"
+                            >
+                                <i class="fas fa-star"></i>
+                                <span>Limited Editions</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </header>
+        <!-- =====================================================
      MAIN CONTENT
 ====================================================== -->
-
-<main class="main-content">
-
-{% block content %}
-
-{% endblock %}
-
-
-</main>
-
-<!-- =====================================================
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+        <!-- =====================================================
      FOOTER
 ====================================================== -->
-
-<footer class="footer">
-<div class="container">
-
-    <div class="row">
-
-
-        <!-- ABOUT -->
-
-        <div class="col-lg-4 col-md-6 mb-4 mb-lg-0">
-
-            <h5>
-
-                <i class="fas fa-clock me-2"></i>
-
-                About Vertex
-
-            </h5>
-
-            <p>
-
-                
-                 collection offers a wide range of prestigious, high-precision timepieces, from Professional to Classic models to suit any wrist.
-
-            </p>
-
-        </div>
-
-
-        <!-- CONTACT -->
-
-        <div class="col-lg-4 col-md-6 mb-4 mb-lg-0">
-
-            <h5>
-
-                <i class="fas fa-envelope me-2"></i>
-
-                Contact
-
-            </h5>
-
-            <p>
-
-                <i class="fas fa-envelope me-2"></i>
-
-                vertex@gmail.com
-
-            </p>
-
-            <p>
-
-                <i class="fas fa-phone me-2"></i>
-
-                +123 456 7890
-
-            </p>
-
-
-            <div class="social-icons mt-3">
-
-                <a href="#" aria-label="Instagram">
-
-                    <i class="fab fa-instagram"></i>
-
-                </a>
-
-                <a href="#" aria-label="Facebook">
-
-                    <i class="fab fa-facebook-f"></i>
-
-                </a>
-
-                <a href="#" aria-label="Twitter">
-
-                    <i class="fab fa-twitter"></i>
-
-                </a>
-
-                <a href="#" aria-label="YouTube">
-
-                    <i class="fab fa-youtube"></i>
-
-                </a>
-
-            </div>
-
-        </div>
-
-
-        <!-- NEWSLETTER -->
-
-        <div class="col-lg-4 col-md-12">
-
-            <h5>
-
-                <i class="fas fa-newspaper me-2"></i>
-
-                Newsletter
-
-            </h5>
-
-            <p>
-
-                Subscribe for updates on new arrivals,
-                exclusive offers and latest collections.
-
-            </p>
-
-
-            <form id="newsletterForm">
-
-                <div class="input-group">
-
-                    <input
-                        type="email"
-                        class="form-control newsletter-input"
-                        placeholder="Enter your email"
-                        aria-label="Email address"
-                        required>
-
-                    <button
-                        class="btn btn-primary"
-                        type="submit">
-
-                        Subscribe
-
-                    </button>
-
+        <footer class="footer">
+            <div class="container">
+                <div class="row">
+                    <!-- ABOUT -->
+                    <div class="col-lg-4 col-md-6 mb-4 mb-lg-0">
+                        <h5>
+                            <i class="fas fa-clock me-2"></i>
+                            About Vertex
+                        </h5>
+                        <p>
+                            collection offers a wide range of prestigious, high-precision timepieces, from Professional to Classic models to suit any wrist.
+                        </p>
+                    </div>
+                    <!-- CONTACT -->
+                    <div class="col-lg-4 col-md-6 mb-4 mb-lg-0">
+                        <h5>
+                            <i class="fas fa-envelope me-2"></i>
+                            Contact
+                        </h5>
+                        <p>
+                            <i class="fas fa-envelope me-2"></i>
+                            vertex@gmail.com
+                        </p>
+                        <p>
+                            <i class="fas fa-phone me-2"></i>
+                            +123 456 7890
+                        </p>
+                        <div class="social-icons mt-3">
+                            <a href="#" aria-label="Instagram">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="#" aria-label="Facebook">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="#" aria-label="Twitter">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" aria-label="YouTube">
+                                <i class="fab fa-youtube"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <!-- NEWSLETTER -->
+                    <div class="col-lg-4 col-md-12">
+                        <h5>
+                            <i class="fas fa-newspaper me-2"></i>
+                            Newsletter
+                        </h5>
+                        <p>
+                            Subscribe for updates on new arrivals,
+                            exclusive offers and latest collections.
+                        </p>
+                        <form id="newsletterForm">
+                            <div class="input-group">
+                                <input
+                                    type="email"
+                                    class="form-control newsletter-input"
+                                    placeholder="Enter your email"
+                                    aria-label="Email address"
+                                    required
+                                >
+                                <button class="btn btn-primary" type="submit">Subscribe</button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
-
-            </form>
-
-        </div>
-
-    </div>
-
-
-    <hr>
-
-
-    <div class="text-center">
-
-        <p class="mb-0">
-
-            &copy;
-
-            <span id="displayYear"></span>
-
-            Vertex. All Rights Reserved.
-
-        </p>
-
-    </div>
-
-</div>
-
-
-</footer>
-
-<!-- =====================================================
+                <hr>
+                <div class="text-center">
+                    <p class="mb-0">
+                        &copy;
+                        <span id="displayYear"></span>
+                        Vertex. All Rights Reserved.
+                    </p>
+                </div>
+            </div>
+        </footer>
+        <!-- =====================================================
      TOAST CONTAINER
 ====================================================== -->
-
-<div id="toastContainer"></div>
-
-<!-- =====================================================
+        <div id="toastContainer"></div>
+        <!-- =====================================================
      BOOTSTRAP 5 JAVASCRIPT
 ====================================================== -->
-
-<script
-    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js">
-</script>
-
-<!-- =====================================================
+        <script
+            src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
+        ></script>
+        <!-- =====================================================
      CUSTOM JS
 ====================================================== -->
-
-<script
-    src="{% static 'js/custom.js' %}">
-</script>
-
-{% block extra_js %}{% endblock %}
-
-<style>
+        <script src="{% static 'js/custom.js' %}"></script>
+        {% block extra_js %}{% endblock %}
+        <style>
     /* Shared customer pages follow the same blue and white palette as admin. */
     body {
         background:
@@ -3733,19 +3439,51 @@ body {
     body:has(.order-detail-page) .main-content { background: transparent !important; }
     body.customer-blue-page .main-content .status,
     body.customer-blue-page .main-content .badge { color: inherit; }
+    body.customer-blue-page .main-content .success-page {
+        color: #263f58 !important;
+    }
+    body.customer-blue-page .main-content .success-card {
+        border: 1px solid #b9cbd9 !important;
+        background: #eaf1f6 !important;
+        color: #263f58 !important;
+        box-shadow: 0 10px 28px rgba(38,63,88,.12) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+    body.customer-blue-page .main-content .success-card :is(h1,p) {
+        color: #263f58 !important;
+    }
+    body.customer-blue-page .main-content .success-card .success-icon {
+        border-color: #b9cbd9 !important;
+        background: #dce8f1 !important;
+        color: #315170 !important;
+    }
+    body.customer-blue-page .main-content .success-card .order-number {
+        border-color: #c5d4e0 !important;
+        background: #fff !important;
+        color: #315170 !important;
+    }
+    body.customer-blue-page .main-content .success-card .view-orders-btn {
+        border-color: #315170 !important;
+        background: #315170 !important;
+        color: #fff !important;
+    }
+    body.customer-blue-page .main-content .success-card .view-orders-btn:hover {
+        border-color: #263f58 !important;
+        background: #263f58 !important;
+        color: #fff !important;
+    }
     @media (max-width: 767px) {
         body.customer-blue-page .main-content :is(.cart-page,.wishlist-page,.profile-page,.edit-profile-section,.wallet-page,.orders-page) {
             margin: 16px 12px 32px;
             padding: 16px !important;
         }
     }
-</style>
-
-<!-- =====================================================
+        </style>
+        <!-- =====================================================
      GLOBAL JAVASCRIPT
 ====================================================== -->
-
-<script>
+        <script>
 
 
     /* =====================================================
@@ -4066,8 +3804,6 @@ body {
         }
     );
 
-</script>
-
-</body>
-
+        </script>
+    </body>
 </html>

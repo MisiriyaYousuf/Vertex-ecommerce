@@ -1,11 +1,9 @@
-{% extends 'admin_base.html' %}
-
+{% extends "admin_base.html" %}
 {% block title %}Wallet Transaction Details - Admin Panel{% endblock %}
 {% block navbar_icon %}wallet{% endblock %}
 {% block navbar_title %}Transaction Details{% endblock %}
-
 {% block extra_css %}
-<style>
+    <style>
 .transaction-detail-page { max-width:1100px; padding:18px 24px 40px; color:#263442; }
 .transaction-header { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:24px; }
 .transaction-header-copy { min-width:0; }
@@ -38,53 +36,106 @@
 @media(max-width:991.98px) { .transaction-detail-page { padding:16px 15px 30px; } .transaction-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:767.98px) { .transaction-detail-page { padding:14px 10px 25px; } .transaction-header { align-items:flex-start; flex-direction:column; } .transaction-header h2 { font-size:21px; } .transaction-back { width:100%; } .transaction-card-heading { padding:14px 15px; } .transaction-item { padding:13px 15px; } }
 @media(max-width:480px) { .transaction-detail-page { padding:12px 10px 25px; } .transaction-header h2 { font-size:19px; } .transaction-summary { grid-template-columns:1fr 1fr; gap:9px; } .summary-card { padding:13px; } .summary-value.amount { font-size:17px; } .transaction-grid { grid-template-columns:1fr; } .transaction-item:nth-last-child(-n+2) { border-bottom:1px solid #edf0f3; } .transaction-item:last-child { border-bottom:0; } }
-</style>
+    </style>
 {% endblock %}
-
 {% block content %}
-<div class="container-fluid transaction-detail-page">
-    <div class="transaction-header">
-        <div class="transaction-header-copy">
-            <div class="transaction-eyebrow"><i class="fas fa-wallet"></i> WALLET MANAGEMENT</div>
-            <h2>Transaction #{{ transaction.id }}</h2>
-            <p>Complete information about this wallet transaction.</p>
+    <div class="container-fluid transaction-detail-page">
+        <div class="transaction-header">
+            <div class="transaction-header-copy">
+                <div class="transaction-eyebrow"><i class="fas fa-wallet"></i> WALLET MANAGEMENT</div>
+                <h2>Transaction #{{ transaction.id }}</h2>
+                <p>Complete information about this wallet transaction.</p>
+            </div>
+            <a
+                href="{% url 'customadmin:wallet_management' %}"
+                class="transaction-back"
+            ><i class="fas fa-arrow-left"></i> Back to Wallet Transactions</a>
         </div>
-        <a href="{% url 'customadmin:wallet_management' %}" class="transaction-back"><i class="fas fa-arrow-left"></i> Back to Wallet Transactions</a>
-    </div>
-
-    <div class="transaction-summary">
-        <div class="summary-card"><span class="summary-label">Transaction Amount</span><div class="summary-value amount">₹{{ transaction.amount|floatformat:2 }}</div></div>
-        <div class="summary-card"><span class="summary-label">Transaction Type</span><div class="summary-value">{{ transaction.get_transaction_type_display }}</div></div>
-        <div class="summary-card"><span class="summary-label">Transaction Date</span><div class="summary-value">{{ transaction.created_at|date:"d M Y" }}<br><small class="text-muted">{{ transaction.created_at|time:"h:i A" }}</small></div></div>
-        <div class="summary-card"><span class="summary-label">Balance After</span><div class="summary-value">₹{{ transaction.balance_after|floatformat:2 }}</div></div>
-    </div>
-
-    <section class="transaction-card">
-        <div class="transaction-card-heading"><div class="transaction-heading-icon"><i class="fas fa-user"></i></div><div><h3>Customer Details</h3><p>Wallet owner information</p></div></div>
-        <div class="transaction-grid">
-            <div class="transaction-item"><span class="transaction-label">User ID</span><div class="transaction-value">{{ user_details.user_id }}</div></div>
-            <div class="transaction-item"><span class="transaction-label">Name</span><div class="transaction-value">{{ user_details.name }}</div></div>
-            <div class="transaction-item"><span class="transaction-label">Username</span><div class="transaction-value">{{ user_details.username }}</div></div>
-            <div class="transaction-item"><span class="transaction-label">Email</span><div class="transaction-value">{{ user_details.email|default:"Not available" }}</div></div>
+        <div class="transaction-summary">
+            <div class="summary-card">
+                <span class="summary-label">Transaction Amount</span>
+                <div class="summary-value amount">₹{{ transaction.amount|floatformat:2 }}</div>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">Transaction Type</span>
+                <div class="summary-value">{{ transaction.get_transaction_type_display }}</div>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">Transaction Date</span>
+                <div class="summary-value">
+                    {{ transaction.created_at|date:"d M Y" }}
+                    <br>
+                    <small class="text-muted">{{ transaction.created_at|time:"h:i A" }}</small>
+                </div>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">Balance After</span>
+                <div class="summary-value">₹{{ transaction.balance_after|floatformat:2 }}</div>
+            </div>
         </div>
-    </section>
-
-    <section class="transaction-card">
-        <div class="transaction-card-heading"><div class="transaction-heading-icon"><i class="fas fa-receipt"></i></div><div><h3>Transaction Information</h3><p>Source and related purchase details</p></div></div>
-        <div class="transaction-grid">
-            <div class="transaction-item"><span class="transaction-label">Transaction ID</span><div class="transaction-value">#{{ transaction.id }}</div></div>
-            <div class="transaction-item"><span class="transaction-label">Type</span><div class="transaction-value"><span class="transaction-type-badge"><i class="fas fa-exchange-alt"></i>{{ transaction.get_transaction_type_display }}</span></div></div>
-            <div class="transaction-item"><span class="transaction-label">Source of Transaction</span><div class="transaction-value">{{ source }}</div></div>
-            <div class="transaction-item"><span class="transaction-label">Description</span><div class="transaction-value">{{ transaction.description|default:"No description available" }}</div></div>
-            <div class="transaction-item"><span class="transaction-label">Related Order</span><div class="transaction-value">{% if related_order %}Order #{{ related_order.id }}{% else %}No linked order available{% endif %}</div></div>
-            {% if transaction.order_item %}<div class="transaction-item"><span class="transaction-label">Order Item</span><div class="transaction-value">Item #{{ transaction.order_item.id }}{% if transaction.order_item.product %} — {{ transaction.order_item.product }}{% endif %}</div></div>{% endif %}
+        <section class="transaction-card">
+            <div class="transaction-card-heading">
+                <div class="transaction-heading-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div>
+                    <h3>Customer Details</h3>
+                    <p>Wallet owner information</p>
+                </div>
+            </div>
+            <div class="transaction-grid">
+                <div class="transaction-item">
+                    <span class="transaction-label">User ID</span>
+                    <div class="transaction-value">{{ user_details.user_id }}</div>
+                </div>
+                <div class="transaction-item">
+                    <span class="transaction-label">Name</span>
+                    <div class="transaction-value">{{ user_details.name }}</div>
+                </div>
+                <div class="transaction-item">
+                    <span class="transaction-label">Username</span>
+                    <div class="transaction-value">{{ user_details.username }}</div>
+                </div>
+                <div class="transaction-item">
+                    <span class="transaction-label">Email</span>
+                    <div class="transaction-value">{{ user_details.email|default:"Not available" }}</div>
+                </div>
+            </div>
+        </section>
+        <section class="transaction-card">
+            <div class="transaction-card-heading">
+                <div class="transaction-heading-icon">
+                    <i class="fas fa-receipt"></i>
+                </div>
+                <div>
+                    <h3>Transaction Information</h3>
+                    <p>Source and related purchase details</p>
+                </div>
+            </div>
+            <div class="transaction-grid">
+                <div class="transaction-item">
+                    <span class="transaction-label">Transaction ID</span>
+                    <div class="transaction-value">#{{ transaction.id }}</div>
+                </div>
+                <div class="transaction-item">
+                    <span class="transaction-label">Type</span>
+                    <div class="transaction-value"><span class="transaction-type-badge"><i class="fas fa-exchange-alt"></i>{{ transaction.get_transaction_type_display }}</span></div>
+                </div>
+                <div class="transaction-item">
+                    <span class="transaction-label">Source of Transaction</span>
+                    <div class="transaction-value">{{ source }}</div>
+                </div>
+                <div class="transaction-item">
+                    <span class="transaction-label">Description</span>
+                    <div class="transaction-value">{{ transaction.description|default:"No description available" }}</div>
+                </div>
+                <div class="transaction-item"><span class="transaction-label">Related Order</span><div class="transaction-value">{% if related_order %}Order #{{ related_order.id }}{% else %}No linked order available{% endif %}</div></div>
+                {% if transaction.order_item %}<div class="transaction-item"><span class="transaction-label">Order Item</span><div class="transaction-value">Item #{{ transaction.order_item.id }}{% if transaction.order_item.product %} — {{ transaction.order_item.product }}{% endif %}</div></div>{% endif %}
+            </div>
+        </section>
+        <div class="transaction-actions">
+            {% if show_order_button %}<form method="post" action="{% url 'customadmin:admin_order_detail' %}">{% csrf_token %}<input type="hidden" name="order_id" value="{{ related_order.id }}"><button type="submit" class="transaction-action primary"><i class="fas fa-eye"></i> View Related Order #{{ related_order.id }}</button></form>{% endif %}
         </div>
-    </section>
-
-    <div class="transaction-actions">
-        {% if show_order_button %}<form method="post" action="{% url 'customadmin:admin_order_detail' %}">{% csrf_token %}<input type="hidden" name="order_id" value="{{ related_order.id }}"><button type="submit" class="transaction-action primary"><i class="fas fa-eye"></i> View Related Order #{{ related_order.id }}</button></form>{% endif %}
+        {% if transaction.transaction_type == "CANCEL_REFUND" or transaction.transaction_type == "RETURN_REFUND" %}{% if not related_order %}<p class="transaction-note">This refund has no available linked order, so the order detail button cannot be displayed.</p>{% endif %}{% endif %}
     </div>
-
-    {% if transaction.transaction_type == "CANCEL_REFUND" or transaction.transaction_type == "RETURN_REFUND" %}{% if not related_order %}<p class="transaction-note">This refund has no available linked order, so the order detail button cannot be displayed.</p>{% endif %}{% endif %}
-</div>
 {% endblock %}

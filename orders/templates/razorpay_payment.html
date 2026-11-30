@@ -1,10 +1,8 @@
 {% extends "user_base.html" %}
 {% load static %}
-
 {% block title %}Secure Payment | Vertex{% endblock %}
-
 {% block extra_css %}
-<style>
+    <style>
 
         body:has(.payment-page) {
             background: url("{% static 'images/hero.png' %}") center center / cover fixed no-repeat !important;
@@ -218,74 +216,26 @@
 
     </style>
 {% endblock %}
-
 {% block content %}
-
-<div class="payment-page">
-
-
-<div class="payment-container">
-
-    <h1>
-        Secure Payment
-    </h1>
-
-
-    <p>
-        You are being redirected to
-        Razorpay's secure payment checkout.
-    </p>
-
-
-    <button
-        id="payButton"
-        type="button"
-    >
-        Pay with Razorpay
-    </button>
-
-
-    <div id="paymentStatus">
-        Ready for secure payment.
+    <div class="payment-page">
+        <div class="payment-container">
+            <h1>Secure Payment</h1>
+            <p>
+                You are being redirected to
+                Razorpay's secure payment checkout.
+            </p>
+            <button id="payButton" type="button">Pay with Razorpay</button>
+            <div id="paymentStatus">Ready for secure payment.</div>
+            <div id="paymentError"></div>
+            <button id="retryButton" type="button">Try Payment Again</button>
+            <p class="secure-text">🔒 Secured by Razorpay</p>
+        </div>
     </div>
-
-
-    <div id="paymentError"></div>
-
-
-    <button
-        id="retryButton"
-        type="button"
-    >
-        Try Payment Again
-    </button>
-
-
-    <p class="secure-text">
-        🔒 Secured by Razorpay
-    </p>
-
-</div>
-
-</div>
-
-
-<form
-    id="csrfForm"
-    style="display:none;"
->
-
-    {% csrf_token %}
-
-</form>
-
-
-<script
-    src="https://checkout.razorpay.com/v1/checkout.js"
-></script>
-
-
-<script>
+    <form id="csrfForm" style="display:none;">
+        {% csrf_token %}
+    </form>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
 
 "use strict";
 
@@ -982,7 +932,5 @@ retryButton.addEventListener(
     }
 );
 
-</script>
-
-
+    </script>
 {% endblock %}

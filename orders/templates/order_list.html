@@ -1,10 +1,7 @@
 {% extends "user_base.html" %}
-
 {% block title %}My Orders{% endblock %}
-
 {% block content %}
-
-<style>
+    <style>
     .orders-page {
         width: min(1100px, 94%);
         margin: 35px auto 60px;
@@ -631,342 +628,191 @@ body:has(.orders-page) .main-content .pagination-page.active {
 }
 
 
-</style>
-
-
-<div class="orders-page">
-
-    <!-- =========================
+    </style>
+    <div class="orders-page">
+        <!-- =========================
          HEADER
     ========================== -->
-
-    <div class="orders-header">
-
-        <div class="orders-heading">
-            <h2>My Orders</h2>
-            <p>Track your recent purchases and order status.</p>
+        <div class="orders-header">
+            <div class="orders-heading">
+                <h2>My Orders</h2>
+                <p>Track your recent purchases and order status.</p>
+            </div>
+            <form method="get" class="order-search">
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ search }}"
+                    placeholder="Search by order ID or product..."
+                >
+                <button type="submit" class="search-btn">Search</button>
+            </form>
         </div>
-
-        <form method="GET" class="order-search">
-            <input
-                type="text"
-                name="search"
-                value="{{ search }}"
-                placeholder="Search by order ID or product..."
-            >
-
-            <button type="submit" class="search-btn">
-                Search
-            </button>
-        </form>
-
-    </div>
-
-
-    <!-- =========================
+        <!-- =========================
          ORDERS
     ========================== -->
-
-    {% if orders %}
-
-        {% for order in orders %}
-
-            <div class="order-card">
-
-                <!-- ORDER HEADER -->
-
-                <div class="order-top">
-
-                    <div class="order-meta">
-
-                        <div class="meta-item">
-                            <span class="meta-label">
-                                Order ID
-                            </span>
-
-                            <span class="meta-value">
-                                #{{ order.id }}
-                            </span>
+        {% if orders %}
+            {% for order in orders %}
+                <div class="order-card">
+                    <!-- ORDER HEADER -->
+                    <div class="order-top">
+                        <div class="order-meta">
+                            <div class="meta-item">
+                                <span class="meta-label">Order ID</span>
+                                <span class="meta-value">#{{ order.id }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Order Placed</span>
+                                <span class="meta-value">
+                                    {{ order.created_at|date:"d M Y, h:i A" }}
+                                </span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Items</span>
+                                <span class="meta-value">{{ order.items.count }}</span>
+                            </div>
                         </div>
-
-                        <div class="meta-item">
-                            <span class="meta-label">
-                                Order Placed
-                            </span>
-
-                            <span class="meta-value">
-                                {{ order.created_at|date:"d M Y, h:i A" }}
-                            </span>
-                        </div>
-
-                        <div class="meta-item">
-                            <span class="meta-label">
-                                Items
-                            </span>
-
-                            <span class="meta-value">
-                                {{ order.items.count }}
-                            </span>
-                        </div>
-
                     </div>
-
-                </div>
-
-
-                <!-- PRODUCTS -->
-
-                {% for item in order.items.all %}
-
-                    <div class="order-item">
-
-                        <!-- IMAGE -->
-
+                    <!-- PRODUCTS -->
+                    {% for item in order.items.all %}
+                        <div class="order-item">
+                            <!-- IMAGE -->
                             <div class="product-thumb">
-
                                 {% if item.display_image %}
-
                                     <img
                                         src="{{ item.display_image.image.url }}"
                                         alt="{{ item.product_name }}"
                                     >
-
                                 {% else %}
-
-                                    <span class="no-image">
-                                        No Image
+                                    <span class="no-image">No Image</span>
+                                {% endif %}
+                            </div>
+                            <!-- PRODUCT INFO -->
+                            <div class="product-info">
+                                <h3 class="product-name">{{ item.product_name }}</h3>
+                                {% if item.product.description %}
+                                    <p class="product-description">
+                                        {{ item.product.description }}
+                                    </p>
+                                {% else %}
+                                    <p class="product-description">
+                                        Product purchased from our store.
+                                    </p>
+                                {% endif %}
+                                <div class="product-details">
+                                    <!-- QUANTITY -->
+                                    <span>
+                                        Qty:
+                                        <strong>{{ item.quantity }}</strong>
                                     </span>
-
-                                {% endif %}
-
+                                    <!-- ORIGINAL UNIT PRICE -->
+                                    <span>
+                                        Unit Price:
+                                        <strong>₹{{ item.price }}</strong>
+                                    </span>
+                                    <!-- PRODUCT DISCOUNT -->
+                                    {% if item.discount > 0 %}
+                                        <span>
+                                            Product Discount:
+                                            <strong>₹{{ item.discount }}</strong>
+                                        </span>
+                                    {% endif %}
+                                </div>
                             </div>
-
-
-                        <!-- PRODUCT INFO -->
-
-                        <div class="product-info">
-
-                            <h3 class="product-name">
-                                {{ item.product_name }}
-                            </h3>
-
-                            {% if item.product.description %}
-                                <p class="product-description">
-                                    {{ item.product.description }}
-                                </p>
-                            {% else %}
-                                <p class="product-description">
-                                    Product purchased from our store.
-                                </p>
-                            {% endif %}
-
-                            <div class="product-details">
-
-                                <!-- QUANTITY -->
-                                <span>
-                                    Qty:
-                                    <strong>{{ item.quantity }}</strong>
-                                </span>
-
-                                <!-- ORIGINAL UNIT PRICE -->
-                                <span>
-                                    Unit Price:
-                                    <strong>₹{{ item.price }}</strong>
-                                </span>
-
-                                <!-- PRODUCT DISCOUNT -->
-                                {% if item.discount > 0 %}
-                                <span>
-                                    Product Discount:
-                                    <strong> ₹{{ item.discount }}</strong>
-                                </span>
-                                {% endif %}
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- STATUS / PRICE -->
-                        
+                            <!-- STATUS / PRICE -->
                             <div class="item-right">
-
                                 {% if item.display_status == "Pending" %}
-                                    <span class="status status-pending">
-                                        Pending
-                                    </span>
-
+                                    <span class="status status-pending">Pending</span>
                                 {% elif item.display_status == "Processing" %}
-                                    <span class="status status-processing">
-                                        Processing
-                                    </span>
-
+                                    <span class="status status-processing">Processing</span>
                                 {% elif item.display_status == "Confirmed" %}
-                                    <span class="status status-processing">
-                                        Confirmed
-                                    </span>
-
+                                    <span class="status status-processing">Confirmed</span>
                                 {% elif item.display_status == "Shipped" %}
-                                    <span class="status status-shipped">
-                                        Shipped
-                                    </span>
-
+                                    <span class="status status-shipped">Shipped</span>
                                 {% elif item.display_status == "Out for Delivery" %}
-                                    <span class="status status-out">
-                                        Out for Delivery
-                                    </span>
-
+                                    <span class="status status-out">Out for Delivery</span>
                                 {% elif item.display_status == "Delivered" %}
-                                    <span class="status status-delivered">
-                                        Delivered
-                                    </span>
-
+                                    <span class="status status-delivered">Delivered</span>
                                 {% elif item.display_status == "Cancelled" %}
-                                    <span class="status status-cancelled">
-                                        Cancelled
-                                    </span>
-
+                                    <span class="status status-cancelled">Cancelled</span>
                                 {% elif item.display_status == "Returned" %}
-                                    <span class="status status-returned">
-                                        Returned
-                                    </span>
-
+                                    <span class="status status-returned">Returned</span>
                                 {% else %}
                                     <span class="status">
                                         {{ item.display_status|default:"Unknown" }}
                                     </span>
                                 {% endif %}
-
                             </div>
-
-
-                    </div>
-
-                {% endfor %}
-
-
-                <!-- ORDER FOOTER -->
-
-                <div class="order-footer">
-                    
-
-                    <div class="order-total">
-                         {% if order.coupon_discount %}
+                        </div>
+                    {% endfor %}
+                    <!-- ORDER FOOTER -->
+                    <div class="order-footer">
+                        <div class="order-total">
+                            {% if order.coupon_discount %}
                                 <span>
                                     Coupon Discount:
-                                    <strong> ₹{{ order.coupon_discount }}</strong>
+                                    <strong>₹{{ order.coupon_discount }}</strong>
                                 </span>
-                        {% endif %}
-                        <br>
-                        Paid:
-                        <strong>₹{{ order.total_amount }}</strong>
+                            {% endif %}
+                            <br>
+                            Paid:
+                            <strong>₹{{ order.total_amount }}</strong>
+                        </div>
+                        <div class="order-actions">
+                            <a
+                                href="{% url 'orders:view_order_detail' order.id %}"
+                                class="order-btn"
+                            >View Order</a>
+                            <a href="{% url 'products:products' %}" class="order-btn">Buy Again</a>
+                        </div>
                     </div>
-
-                    <div class="order-actions">
-
-                       <a href="{% url 'orders:view_order_detail' order.id %}" class="order-btn">
-                            View Order
-                        </a>
-                        <a
-                            href="{% url 'products:products' %}"
-                            class="order-btn"
-                        >
-                            Buy Again
-                        </a>
-
-                    </div>
-
                 </div>
-
+            {% endfor %}
+        {% else %}
+            <div class="empty-orders">
+                <h3>No Orders Found</h3>
+                {% if search %}
+                    <p>No orders matched "{{ search }}".</p>
+                {% else %}
+                    <p>You haven't placed any orders yet.</p>
+                {% endif %}
             </div>
-
-        {% endfor %}
-
-    {% else %}
-
-        <div class="empty-orders">
-            <h3>No Orders Found</h3>
-
-            {% if search %}
-                <p>
-                    No orders matched "{{ search }}".
-                </p>
-            {% else %}
-                <p>
-                    You haven't placed any orders yet.
-                </p>
-            {% endif %}
-        </div>
-
-    {% endif %}
-
-    <!-- =========================
+        {% endif %}
+        <!-- =========================
          PAGINATION
     ========================== -->
-
-    {% if orders.paginator.num_pages > 1 %}
-
-        <div class="pagination">
-
-            {% if orders.has_previous %}
-                <a
-                    href="?page={{ orders.previous_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}"
-                    class="pagination-btn"
-                >
-                    Previous
-                </a>
-            {% else %}
-                <span class="pagination-btn disabled">
-                    Previous
-                </span>
-            {% endif %}
-
-
-            <div class="pagination-pages">
-
-                {% for num in orders.paginator.page_range %}
-
-                    {% if orders.number == num %}
-
-                        <span class="pagination-page active">
-                            {{ num }}
-                        </span>
-
-                    {% else %}
-
-                        <a
-                            href="?page={{ num }}{% if search %}&search={{ search|urlencode }}{% endif %}"
-                            class="pagination-page"
-                        >
-                            {{ num }}
-                        </a>
-
-                    {% endif %}
-
-                {% endfor %}
-
+        {% if orders.paginator.num_pages > 1 %}
+            <div class="pagination">
+                {% if orders.has_previous %}
+                    <a
+                        href="?page={{ orders.previous_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}"
+                        class="pagination-btn"
+                    >Previous</a>
+                {% else %}
+                    <span class="pagination-btn disabled">Previous</span>
+                {% endif %}
+                <div class="pagination-pages">
+                    {% for num in orders.paginator.page_range %}
+                        {% if orders.number == num %}
+                            <span class="pagination-page active">{{ num }}</span>
+                        {% else %}
+                            <a
+                                href="?page={{ num }}{% if search %}&search={{ search|urlencode }}{% endif %}"
+                                class="pagination-page"
+                            >{{ num }}</a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% if orders.has_next %}
+                    <a
+                        href="?page={{ orders.next_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}"
+                        class="pagination-btn"
+                    >Next</a>
+                {% else %}
+                    <span class="pagination-btn disabled">Next</span>
+                {% endif %}
             </div>
-
-
-            {% if orders.has_next %}
-                <a
-                    href="?page={{ orders.next_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}"
-                    class="pagination-btn"
-                >
-                    Next
-                </a>
-            {% else %}
-                <span class="pagination-btn disabled">
-                    Next
-                </span>
-            {% endif %}
-
-        </div>
-
-    {% endif %}
-
-</div>
-
-</div>
-
+        {% endif %}
+    </div>
+    </div>
 {% endblock %}
