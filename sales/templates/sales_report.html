@@ -1,19 +1,15 @@
 {% extends "admin_base.html" %}
 {% block title %}
-Sales Report
+    Sales Report
 {% endblock %}
-
 {% block navbar_icon %}
-chart-line
+    chart-line
 {% endblock %}
-
 {% block navbar_title %}
-Sales Report
+    Sales Report
 {% endblock %}
-
 {% block extra_css %}
-
-<style>
+    <style>
 
     /* =========================================
        SALES REPORT
@@ -497,450 +493,211 @@ Sales Report
     .report-table tbody tr:hover { background:#fbfcfd; }
     @media(max-width:767.98px) { .sales-header h2 { font-size:21px; } .filter-card { padding:15px; } .download-buttons .btn { padding:7px 11px; } }
 
-</style>
-
+    </style>
 {% endblock %}
-
-
 {% block content %}
-
-<div class="sales-header">
-
-    <h2>
-        <i class="fas fa-chart-line me-2"></i>
-        Sales Report
-    </h2>
-
-    <p class="text-muted">
-        Generate and download sales reports
-        based on your selected date range.
-    </p>
-
-</div>
-
-
-<!-- FILTER -->
-
-<div class="filter-card">
-
-    <form method="get">
-
-        <div class="row g-3">
-
-            <div class="col-md-3">
-
-                <label class="form-label">
-                    Report Type
-                </label>
-
-                {{ form.report_type }}
-
+    <div class="sales-header">
+        <h2>
+            <i class="fas fa-chart-line me-2"></i>
+            Sales Report
+        </h2>
+        <p class="text-muted">
+            Generate and download sales reports
+            based on your selected date range.
+        </p>
+    </div>
+    <!-- FILTER -->
+    <div class="filter-card">
+        <form method="get">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Report Type</label>
+                    {{ form.report_type }}
+                </div>
+                <div class="col-md-3" id="date_field">
+                    <label class="form-label">Date</label>
+                    {{ form.date }}
+                </div>
+                <div class="col-md-3" id="month_field">
+                    <label class="form-label">Month</label>
+                    {{ form.month }}
+                </div>
+                <div class="col-md-3" id="year_field">
+                    <label class="form-label">Year</label>
+                    {{ form.year }}
+                </div>
+                <div class="col-md-3 custom-date-fields" id="start_date_field">
+                    <label class="form-label">Start Date</label>
+                    {{ form.start_date }}
+                </div>
+                <div class="col-md-3 custom-date-fields" id="end_date_field">
+                    <label class="form-label">End Date</label>
+                    {{ form.end_date }}
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-filter me-1"></i>
+                        Generate
+                    </button>
+                </div>
             </div>
-
-
-            <div class="col-md-3" id="date_field">
-
-                <label class="form-label">
-                    Date
-                </label>
-
-                {{ form.date }}
-
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger mt-3">{{ form.non_field_errors }}</div>
+            {% endif %}
+        </form>
+    </div>
+    {% if report_generated %}
+        <!-- REPORT INFORMATION -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h4>{{ report_title }}</h4>
+                <span class="text-muted">
+                    {{ start_date }}
+                    -
+                    {{ end_date }}
+                </span>
             </div>
-
-
-            <div class="col-md-3" id="month_field">
-
-                <label class="form-label">
-                    Month
-                </label>
-
-                {{ form.month }}
-
-            </div>
-
-
-            <div class="col-md-3" id="year_field">
-
-                <label class="form-label">
-                    Year
-                </label>
-
-                {{ form.year }}
-
-            </div>
-
-
-            <div
-                class="col-md-3 custom-date-fields"
-                id="start_date_field"
-            >
-
-                <label class="form-label">
-                    Start Date
-                </label>
-
-                {{ form.start_date }}
-
-            </div>
-
-
-            <div
-                class="col-md-3 custom-date-fields"
-                id="end_date_field"
-            >
-
-                <label class="form-label">
-                    End Date
-                </label>
-
-                {{ form.end_date }}
-
-            </div>
-
-
-            <div class="col-md-2 d-flex align-items-end">
-
-                <button
-                    type="submit"
-                    class="btn btn-primary w-100"
+            <div class="download-buttons">
+                <a
+                    href="{% url 'sales:sales_report_pdf' %}?{{ request.GET.urlencode }}"
+                    class="btn btn-danger"
                 >
-
-                    <i class="fas fa-filter me-1"></i>
-
-                    Generate
-
-                </button>
-
+                    <i class="fas fa-file-pdf me-1"></i>
+                    PDF
+                </a>
+                <a
+                    href="{% url 'sales:sales_report_excel' %}?{{ request.GET.urlencode }}"
+                    class="btn btn-success"
+                >
+                    <i class="fas fa-file-excel me-1"></i>
+                    Excel
+                </a>
             </div>
-
         </div>
-
-
-        {% if form.non_field_errors %}
-
-            <div class="alert alert-danger mt-3">
-
-                {{ form.non_field_errors }}
-
+        <!-- SUMMARY CARDS -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="summary-card">
+                    <div class="summary-label">Total Sales Count</div>
+                    <div class="summary-value">{{ sales_count }}</div>
+                </div>
             </div>
-
-        {% endif %}
-
-    </form>
-
-</div>
-
-
-{% if report_generated %}
-
-
-<!-- REPORT INFORMATION -->
-
-<div class="d-flex justify-content-between align-items-center mb-3">
-
-    <div>
-
-        <h4>
-            {{ report_title }}
-        </h4>
-
-        <span class="text-muted">
-
-            {{ start_date }}
-            -
-            {{ end_date }}
-
-        </span>
-
-    </div>
-
-
-    <div class="download-buttons">
-
-        <a
-            href="{% url 'sales:sales_report_pdf' %}?{{ request.GET.urlencode }}"
-            class="btn btn-danger"
-        >
-
-            <i class="fas fa-file-pdf me-1"></i>
-
-            PDF
-
-        </a>
-
-
-        <a
-            href="{% url 'sales:sales_report_excel' %}?{{ request.GET.urlencode }}"
-            class="btn btn-success"
-        >
-
-            <i class="fas fa-file-excel me-1"></i>
-
-            Excel
-
-        </a>
-
-    </div>
-
-</div>
-
-
-<!-- SUMMARY CARDS -->
-
-<div class="row g-3 mb-4">
-
-    <div class="col-md-4">
-
-        <div class="summary-card">
-
-            <div class="summary-label">
-                Total Sales Count
+            <div class="col-md-4">
+                <div class="summary-card">
+                    <div class="summary-label">Total Order Amount</div>
+                    <div class="summary-value">₹ {{ order_amount|floatformat:2 }}</div>
+                </div>
             </div>
-
-            <div class="summary-value">
-                {{ sales_count }}
+            <div class="col-md-4">
+                <div class="summary-card">
+                    <div class="summary-label">Product Discount</div>
+                    <div class="summary-value">₹ {{ product_discount|floatformat:2 }}</div>
+                </div>
             </div>
-
+            <div class="col-md-4">
+                <div class="summary-card">
+                    <div class="summary-label">Coupon Discount</div>
+                    <div class="summary-value">₹ {{ coupon_discount|floatformat:2 }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="summary-card">
+                    <div class="summary-label">Total Discount</div>
+                    <div class="summary-value">₹ {{ overall_discount|floatformat:2 }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="summary-card">
+                    <div class="summary-label">Net Sales</div>
+                    <div class="summary-value">₹ {{ net_sales|floatformat:2 }}</div>
+                </div>
+            </div>
         </div>
-
-    </div>
-
-
-    <div class="col-md-4">
-
-        <div class="summary-card">
-
-            <div class="summary-label">
-                Total Order Amount
+        <!-- ORDERS -->
+        <div class="report-table">
+            <div class="p-3">
+                <h5 class="mb-0">Orders</h5>
             </div>
-
-            <div class="summary-value">
-                ₹ {{ order_amount|floatformat:2 }}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th class="text-end">Product Discount</th>
+                            <th>Coupon code</th>
+                            <th class="text-end">Coupon Discount</th>
+                            <th class="text-end">Final Order Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                            <tr>
+                                <!-- ORDER -->
+                                <td>
+                                    <span class="order-id">#{{ order.id }}</span>
+                                </td>
+                                <!-- CUSTOMER -->
+                                <td>{{ order.user.username }}</td>
+                                <!-- DATE -->
+                                <td>{{ order.created_at|date:"d M Y" }}</td>
+                                <!-- PAYMENT -->
+                                <td>{{ order.payment_method }}</td>
+                                <!-- STATUS -->
+                                <td>
+                                    <span class="status-badge status-{{ order.status|lower|cut:' ' }}">
+                                        {{ order.status }}
+                                    </span>
+                                </td>
+                                <!-- PRODUCT DISCOUNT -->
+                                <td class="text-end discount-value">
+                                    {% if order.discount > 0 %}
+                                        - ₹{{ order.discount|floatformat:2 }}
+                                    {% else %}
+                                        ₹0.00
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if order.coupon_usage %}
+                                        <span class="coupon-value">
+                                            {{ order.coupon_usage.coupon.code }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted">No coupon</span>
+                                    {% endif %}
+                                </td>
+                                <!-- COUPON DISCOUNT -->
+                                <td class="text-end coupon-value">
+                                    {% if order.coupon_discount > 0 %}
+                                        - ₹{{ order.coupon_discount|floatformat:2 }}
+                                    {% else %}
+                                        ₹0.00
+                                    {% endif %}
+                                </td>
+                                <!-- FINAL AMOUNT CUSTOMER PAYS -->
+                                <td class="text-end final-amount">
+                                    ₹{{ order.total_amount|floatformat:2 }}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="9" class="text-center py-4">
+                                    No sales found for
+                                    the selected period.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
-
         </div>
-
-    </div>
-
-
-    <div class="col-md-4">
-
-        <div class="summary-card">
-
-            <div class="summary-label">
-                Product Discount
-            </div>
-
-            <div class="summary-value">
-                ₹ {{ product_discount|floatformat:2 }}
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <div class="col-md-4">
-
-        <div class="summary-card">
-
-            <div class="summary-label">
-                Coupon Discount
-            </div>
-
-            <div class="summary-value">
-                ₹ {{ coupon_discount|floatformat:2 }}
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <div class="col-md-4">
-
-        <div class="summary-card">
-
-            <div class="summary-label">
-                Total Discount
-            </div>
-
-            <div class="summary-value">
-                ₹ {{ overall_discount|floatformat:2 }}
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <div class="col-md-4">
-
-        <div class="summary-card">
-
-            <div class="summary-label">
-                Net Sales
-            </div>
-
-            <div class="summary-value">
-                ₹ {{ net_sales|floatformat:2 }}
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- ORDERS -->
-
-<div class="report-table">
-
-    <div class="p-3">
-
-        <h5 class="mb-0">
-            Orders
-        </h5>
-
-    </div>
-
-    <div class="table-responsive">
-
-        <table class="table table-hover align-middle">
-
-            <thead>
-                <tr>
-                    <th>Order</th>
-                    <th>Customer</th>
-                    <th>Date</th>
-                    <th>Payment</th>
-                    <th>Status</th>
-
-                    <th class="text-end">
-                        Product Discount
-                    </th>
-
-                    <th>
-                        Coupon code
-                    </th>
-
-                    <th class="text-end">
-                        Coupon Discount
-                    </th>
-
-                    <th class="text-end">
-                        Final Order Amount
-                    </th>
-                </tr>
-            </thead>
-
-
-            <tbody>
-
-                {% for order in orders %}
-                <tr>
-
-                <!-- ORDER -->
-                <td>
-                    <span class="order-id">
-                        #{{ order.id }}
-                    </span>
-                </td>
-
-                <!-- CUSTOMER -->
-                <td>
-                    {{ order.user.username }}
-                </td>
-
-                <!-- DATE -->
-                <td>
-                    {{ order.created_at|date:"d M Y" }}
-                </td>
-
-                <!-- PAYMENT -->
-                <td>
-                    {{ order.payment_method }}
-                </td>
-
-                <!-- STATUS -->
-                <td>
-                    <span class="status-badge status-{{ order.status|lower|cut:' ' }}">
-                        {{ order.status }}
-                    </span>
-                </td>
-
-                <!-- PRODUCT DISCOUNT -->
-                <td class="text-end discount-value">
-                    {% if order.discount > 0 %}
-                        - ₹{{ order.discount|floatformat:2 }}
-                    {% else %}
-                        ₹0.00
-                    {% endif %}
-                </td>
-                
-                <td>
-                    {% if order.coupon_usage %}
-                        <span class="coupon-value">
-                            {{ order.coupon_usage.coupon.code }}
-                        </span>
-                    {% else %}
-                        <span class="text-muted">No coupon</span>
-                    {% endif %}
-                </td>
-
-                <!-- COUPON DISCOUNT -->
-                <td class="text-end coupon-value">
-                    {% if order.coupon_discount > 0 %}
-                        - ₹{{ order.coupon_discount|floatformat:2 }}
-                    {% else %}
-                        ₹0.00
-                    {% endif %}
-                </td>
-
-                <!-- FINAL AMOUNT CUSTOMER PAYS -->
-                <td class="text-end final-amount">
-                    ₹{{ order.total_amount|floatformat:2 }}
-                </td>
-
-            </tr>
-
-                {% empty %}
-
-                <tr>
-
-                    <td
-                        colspan="9"
-                        class="text-center py-4"
-                    >
-
-                        No sales found for
-                        the selected period.
-
-                    </td>
-
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-</div>
-
-
-{% endif %}
-
+    {% endif %}
 {% endblock %}
-
-
 {% block extra_js %}
-
-<script>
+    <script>
 
     function updateReportFields() {
 
@@ -1041,6 +798,5 @@ Sales Report
         updateReportFields
     );
 
-</script>
-
+    </script>
 {% endblock %}

@@ -10,7 +10,10 @@ def approve_returns(modeladmin, request, queryset):
         try:
             success, message = approve_return_request(return_request.pk, request.user)
         except Exception as exc:
-            success, message = False, f"Could not process request #{return_request.pk}: {exc}"
+            success, message = (
+                False,
+                f"Could not process request #{return_request.pk}: {exc}",
+            )
         getattr(messages, "success" if success else "error")(request, message)
 
 
@@ -23,7 +26,14 @@ def reject_returns(modeladmin, request, queryset):
 
 @admin.register(ReturnRequest)
 class ReturnRequestAdmin(admin.ModelAdmin):
-    list_display = ("id", "order_item", "status", "requested_at", "reviewed_by", "reviewed_at")
+    list_display = (
+        "id",
+        "order_item",
+        "status",
+        "requested_at",
+        "reviewed_by",
+        "reviewed_at",
+    )
     list_filter = ("status", "requested_at")
     search_fields = ("order_item__order__id", "order_item__product_name", "reason")
     readonly_fields = ("status", "requested_at", "reviewed_at", "reviewed_by")
@@ -39,7 +49,15 @@ class WalletAdmin(admin.ModelAdmin):
 
 @admin.register(WalletTransaction)
 class WalletTransactionAdmin(admin.ModelAdmin):
-    list_display = ("id", "wallet", "transaction_type", "amount", "balance_after", "order", "created_at")
+    list_display = (
+        "id",
+        "wallet",
+        "transaction_type",
+        "amount",
+        "balance_after",
+        "order",
+        "created_at",
+    )
     list_filter = ("transaction_type", "created_at")
     search_fields = ("wallet__user__username", "description", "order__id")
     readonly_fields = tuple(field.name for field in WalletTransaction._meta.fields)

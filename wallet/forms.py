@@ -10,4 +10,6 @@ class ReturnRequestForm(forms.Form):
         ("Received different size or color", "Received different size or color"),
         ("Changed my mind", "Changed my mind"),
     ]
-    return_reason = forms.ChoiceField(choices=[("", "Select a reason"), *RETURN_REASONS])
+    return_reason = forms.ChoiceField(
+        choices=[("", "Select a reason"), *RETURN_REASONS]
+    )

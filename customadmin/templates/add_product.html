@@ -1,24 +1,15 @@
 {% extends "admin_base.html" %}
-
 {% block title %}Add Product{% endblock %}
-
 {% block content %}
-
-<!-- =========================================================
+    <!-- =========================================================
      CROPPER.JS
 ========================================================= -->
-
-<link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css"
->
-
-<script
-    src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js">
-</script>
-
-
-<style>
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css"
+    >
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+    <style>
 
 /* =========================================================
    PRODUCT FORM PAGE
@@ -1319,842 +1310,410 @@
     }
 }
 
-</style>
-
-
-<div class="product-form-page">
-
-    <div class="product-form-wrapper">
-
-        <div class="product-card">
-
-
-            <!-- =================================================
+    </style>
+    <div class="product-form-page">
+        <div class="product-form-wrapper">
+            <div class="product-card">
+                <!-- =================================================
                  HEADER
             ================================================= -->
-
-            <div class="product-header">
-
-                <div class="header-left">
-
-                    <div class="header-icon">
-                        <i class="fas fa-box-open"></i>
+                <div class="product-header">
+                    <div class="header-left">
+                        <div class="header-icon">
+                            <i class="fas fa-box-open"></i>
+                        </div>
+                        <div>
+                            <span class="form-eyebrow">PRODUCT MANAGEMENT</span>
+                            <h3>Add New Product</h3>
+                            <p>
+                                Add product information, stock,
+                                images and purchasable variants.
+                            </p>
+                        </div>
                     </div>
-
-                    <div>
-
-                        <span class="form-eyebrow">
-                            PRODUCT MANAGEMENT
-                        </span>
-
-                        <h3>
-                            Add New Product
-                        </h3>
-
-                        <p>
-                            Add product information, stock,
-                            images and purchasable variants.
-                        </p>
-
-                    </div>
-
+                    <a
+                        href="{% url 'customadmin:list_product' %}"
+                        class="product-list-link"
+                    ><i class="fas fa-list"></i> List Products</a>
                 </div>
-
-                <a href="{% url 'customadmin:list_product' %}" class="product-list-link"><i class="fas fa-list"></i> List Products</a>
-
-            </div>
-
-
-            <!-- =================================================
+                <!-- =================================================
                  FORM BODY
             ================================================= -->
-
-            <div class="product-form-body">
-
-                <form
-                    method="POST"
-                    enctype="multipart/form-data"
-                    id="productForm"
-                >
-
-                    {% csrf_token %}
-
-
-                    {% if form.non_field_errors %}
-
-                        <div class="form-error-box">
-
-                            {% for error in form.non_field_errors %}
-
-                                <div>
-                                    {{ error }}
-                                </div>
-
-                            {% endfor %}
-
-                        </div>
-
-                    {% endif %}
-
-
-                    <!-- =================================================
+                <div class="product-form-body">
+                    <form method="post" enctype="multipart/form-data" id="productForm">
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="form-error-box">
+                                {% for error in form.non_field_errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <!-- =================================================
                          SECTION 01 — PRODUCT INFORMATION
                     ================================================= -->
-
-                    <div class="section-heading">
-
-                        <div class="section-number">
-                            01
+                        <div class="section-heading">
+                            <div class="section-number">01</div>
+                            <div>
+                                <h5>Product Information</h5>
+                                <p>
+                                    Enter the information for the base
+                                    purchasable product.
+                                </p>
+                            </div>
                         </div>
-
-                        <div>
-
-                            <h5>
-                                Product Information
-                            </h5>
-
-                            <p>
-                                Enter the information for the base
-                                purchasable product.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="row g-3">
-
-
-                        <!-- BRAND -->
-
-                        <div class="col-md-6">
-                            <label class="form-label">Brand</label>
-                            {{ form.brand }}
-                            {% if form.brand.errors %}
-                                <div class="text-danger small mt-1">{% for error in form.brand.errors %}<div>{{ error }}</div>{% endfor %}</div>
-                            {% endif %}
-                        </div>
-
-                        <!-- CATEGORY -->
-
-                        <div class="col-md-6">
-
-                            <label class="form-label">
-                                Category
-                                <span>*</span>
-                            </label>
-
-                            {{ form.category }}
-
-                            {% if form.category.errors %}
-
-                                <div class="text-danger small mt-1">
-
-                                    {% for error in form.category.errors %}
-                                        <div>{{ error }}</div>
-                                    {% endfor %}
-
-                                </div>
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <!-- NAME -->
-
-                        <div class="col-md-6">
-
-                            <label class="form-label">
-                                Watch Name
-                                <span>*</span>
-                            </label>
-
-                            {{ form.name }}
-
-                            {% if form.name.errors %}
-
-                                <div class="text-danger small mt-1">
-
-                                    {% for error in form.name.errors %}
-                                        <div>{{ error }}</div>
-                                    {% endfor %}
-
-                                </div>
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <!-- DESCRIPTION -->
-
-                        <div class="col-12">
-
-                            <label class="form-label">
-                                Description
-                                <span>*</span>
-                            </label>
-
-                            {{ form.description }}
-
-                            {% if form.description.errors %}
-
-                                <div class="text-danger small mt-1">
-
-                                    {% for error in form.description.errors %}
-                                        <div>{{ error }}</div>
-                                    {% endfor %}
-
-                                </div>
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <!-- UPDATED: VARIANT-ONLY FIELDS REMOVED FROM PRODUCT FORM.
+                        <div class="row g-3">
+                            <!-- BRAND -->
+                            <div class="col-md-6">
+                                <label class="form-label">Brand</label>
+                                {{ form.brand }}
+                                {% if form.brand.errors %}
+                                    <div class="text-danger small mt-1">{% for error in form.brand.errors %}<div>{{ error }}</div>{% endfor %}</div>
+                                {% endif %}
+                            </div>
+                            <!-- CATEGORY -->
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Category
+                                    <span>*</span>
+                                </label>
+                                {{ form.category }}
+                                {% if form.category.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in form.category.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <!-- NAME -->
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Watch Name
+                                    <span>*</span>
+                                </label>
+                                {{ form.name }}
+                                {% if form.name.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in form.name.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <!-- DESCRIPTION -->
+                            <div class="col-12">
+                                <label class="form-label">
+                                    Description
+                                    <span>*</span>
+                                </label>
+                                {{ form.description }}
+                                {% if form.description.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in form.description.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <!-- UPDATED: VARIANT-ONLY FIELDS REMOVED FROM PRODUCT FORM.
                              Sale price, discount price, color, size, product code and
                              quantity are entered separately in Product Variants below. -->
-
-                    </div>
-
-
-                    <!-- PRODUCT STATUS -->
-
-                    <div class="status-box mt-3">
-
-                        <div class="form-check">
-
-                            {{ form.is_active }}
-
-                            <label class="form-check-label">
-                                Active Product
-                            </label>
-
                         </div>
-
-
-                        <div class="form-check">
-
-                            {{ form.featured }}
-
-                            <label class="form-check-label">
-                                Featured Product
-                            </label>
-
+                        <!-- PRODUCT STATUS -->
+                        <div class="status-box mt-3">
+                            <div class="form-check">
+                                {{ form.is_active }}
+                                <label class="form-check-label">Active Product</label>
+                            </div>
+                            <div class="form-check">
+                                {{ form.featured }}
+                                <label class="form-check-label">Featured Product</label>
+                            </div>
                         </div>
-
-                    </div>
-
-
-                    <hr class="section-divider">
-
-
-                    <!-- =================================================
+                        <hr class="section-divider">
+                        <!-- =================================================
                          SECTION 02 — PRODUCT IMAGES
                     ================================================= -->
-
-                    <div class="section-heading">
-
-                        <div class="section-number">
-                            02
-                        </div>
-
-                        <div>
-
-                            <h5>
-                                Product Images
-                            </h5>
-
-                            <p>Upload the main image used in the product list.</p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="image-info-box">
-
-                        <strong>Image structure:</strong>
-
-                        Only the Main image is needed for the base product. Upload Front, Main, Side and Back images for each variant below.
-
-                        Each image can be cropped before saving.
-
-                    </div>
-
-
-                    <div class="image-upload-grid">
-
-
-                        <!-- MAIN -->
-
-                        <div class="image-upload-card">
-
-                            <div class="image-type-label">
-
-                                <strong>
-                                    Main Image
-                                </strong>
-
-                                <span>
-                                    *
-                                </span>
-
+                        <div class="section-heading">
+                            <div class="section-number">02</div>
+                            <div>
+                                <h5>Product Images</h5>
+                                <p>Upload the main image used in the product list.</p>
                             </div>
-
-                            <input
-                                type="file"
-                                id="productImageMain"
-                                name="product_image_main"
-                                class="image-upload-input product-image-input"
-                                accept="image/jpeg,image/png,image/webp"
-                                required
-                            >
-
-                            <p class="image-upload-help">
-                                Primary product image.
-                            </p>
-
                         </div>
-
-                    </div>
-
-
-                    <!-- PRODUCT IMAGE PREVIEWS -->
-
-                    <div
-                        id="productImagePreview"
-                        class="image-preview-container"
-                    ></div>
-
-
-                    <hr class="section-divider">
-
-
-                    <!-- =================================================
+                        <div class="image-info-box">
+                            <strong>Image structure:</strong>
+                            Only the Main image is needed for the base product. Upload Front, Main, Side and Back images for each variant below.
+                            Each image can be cropped before saving.
+                        </div>
+                        <div class="image-upload-grid">
+                            <!-- MAIN -->
+                            <div class="image-upload-card">
+                                <div class="image-type-label">
+                                    <strong>Main Image</strong>
+                                    <span>*</span>
+                                </div>
+                                <input
+                                    type="file"
+                                    id="productImageMain"
+                                    name="product_image_main"
+                                    class="image-upload-input product-image-input"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    required
+                                >
+                                <p class="image-upload-help">Primary product image.</p>
+                            </div>
+                        </div>
+                        <!-- PRODUCT IMAGE PREVIEWS -->
+                        <div id="productImagePreview" class="image-preview-container"></div>
+                        <hr class="section-divider">
+                        <!-- =================================================
                          SECTION 03 — VARIANTS
                     ================================================= -->
-
-                    <div class="section-heading variant-heading">
-
-                        <div class="section-number">
-                            03
+                        <div class="section-heading variant-heading">
+                            <div class="section-number">03</div>
+                            <div>
+                                <h5>
+                                    Product Variants
+                                    <small>(Minimum 2 required)</small>
+                                </h5>
+                                <p>
+                                    Add at least two variants for every product. Each variant
+                                    can have its own color, size, price, stock and images.
+                                </p>
+                            </div>
+                            <button type="button" id="addVariant" class="btn add-variant-btn">
+                                <span>+</span>
+                                Add Variant
+                            </button>
                         </div>
-
-                        <div>
-
-                           <h5>
-                                Product Variants
-                                <small>(Minimum 2 required)</small>
-                            </h5>
-
-                            <p>
-                                Add at least two variants for every product. Each variant
-                                can have its own color, size, price, stock and images.
-                            </p>
-                        </div>
-
-
-                        <button
-                            type="button"
-                            id="addVariant"
-                            class="btn add-variant-btn"
-                        >
-
-                            <span>+</span>
-
-                            Add Variant
-
-                        </button>
-
-                    </div>
-
-
-                    <div id="variantContainer"></div>
-
-
-                    <!-- =================================================
+                        <div id="variantContainer"></div>
+                        <!-- =================================================
                          FORM ACTIONS
                     ================================================= -->
-
-                    <div class="form-actions">
-
-                        <a
-                            href="javascript:history.back()"
-                            class="btn cancel-btn"
-                        >
-                            Cancel
-                        </a>
-
-
-                        <button
-                            type="submit"
-                            class="btn save-btn"
-                            id="saveProductBtn"
-                        >
-
-                            <i class="fas fa-check me-1"></i>
-
-                            Save Product
-
-                        </button>
-
-                    </div>
-
-
-                </form>
-
+                        <div class="form-actions">
+                            <a href="javascript:history.back()" class="btn cancel-btn">Cancel</a>
+                            <button type="submit" class="btn save-btn" id="saveProductBtn">
+                                <i class="fas fa-check me-1"></i>
+                                Save Product
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
-
         </div>
-
     </div>
-
-</div>
-
-
-
-<!-- =========================================================
+    <!-- =========================================================
      VARIANT TEMPLATE
 ========================================================= -->
-
-<template id="variantTemplate">
-
-    <div class="variant-card">
-
-        <div class="variant-card-header">
-
-            <div>
-
-                <span class="variant-label">
-                    VARIANT
-                </span>
-
-                <h6 class="variant-title">
-                    Product Variant
-                </h6>
-
+    <template id="variantTemplate">
+        <div class="variant-card">
+            <div class="variant-card-header">
+                <div>
+                    <span class="variant-label">VARIANT</span>
+                    <h6 class="variant-title">Product Variant</h6>
+                </div>
+                <button type="button" class="remove-variant" title="Remove variant">×</button>
             </div>
-
-
-            <button
-                type="button"
-                class="remove-variant"
-                title="Remove variant"
-            >
-                ×
-            </button>
-
-        </div>
-
-
-        <div class="variant-card-body">
-
-            <input
-                type="hidden"
-                name="variant_index"
-                class="variant-index"
-            >
-
-
-            <div class="row g-3">
-
-
-                <!-- SALE PRICE -->
-
-                <div class="col-md-6">
-
-                    <label class="modern-label">
-
-                        Sale Price
-
-                        <span>*</span>
-
-                    </label>
-
-                    <input
-                        type="number"
-                        name="variant_sale_price"
-                        class="form-control variant-sale-price"
-                        placeholder="Example: 75000"
-                        min="0.01"
-                        step="0.01"
-                        required
-                    >
-
+            <div class="variant-card-body">
+                <input type="hidden" name="variant_index" class="variant-index">
+                <div class="row g-3">
+                    <!-- SALE PRICE -->
+                    <div class="col-md-6">
+                        <label class="modern-label">
+                            Sale Price
+                            <span>*</span>
+                        </label>
+                        <input
+                            type="number"
+                            name="variant_sale_price"
+                            class="form-control variant-sale-price"
+                            placeholder="Example: 75000"
+                            min="0.01"
+                            step="0.01"
+                            required
+                        >
+                    </div>
+                    <!-- DISCOUNT PRICE -->
+                    <div class="col-md-6">
+                        <label class="modern-label">Discount Price</label>
+                        <input
+                            type="number"
+                            name="variant_discount_price"
+                            class="form-control variant-discount-price"
+                            placeholder="Example: 69999"
+                            min="0.01"
+                            step="0.01"
+                        >
+                    </div>
+                    <!-- COLOR -->
+                    <div class="col-md-3">
+                        <label class="modern-label">
+                            Color
+                            <span>*</span>
+                        </label>
+                        <input
+                            type="text"
+                            name="variant_color"
+                            class="form-control variant-color"
+                            placeholder="Example: Black"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+                    <!-- SIZE -->
+                    <div class="col-md-3">
+                        <label class="modern-label">
+                            Watch Size
+                            <span>*</span>
+                        </label>
+                        <input
+                            type="text"
+                            name="variant_size"
+                            class="form-control variant-size"
+                            placeholder="Example: 42 mm"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+                    <!-- PRODUCT CODE -->
+                    <div class="col-md-3">
+                        <label class="modern-label">
+                            Product Code
+                            <span>*</span>
+                        </label>
+                        <input
+                            type="text"
+                            name="variant_product_code"
+                            class="form-control variant-product-code"
+                            placeholder="Example: RLX-BLK-42"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+                    <!-- QUANTITY -->
+                    <div class="col-md-3">
+                        <label class="modern-label">
+                            Quantity
+                            <span>*</span>
+                        </label>
+                        <input
+                            type="number"
+                            name="variant_quantity"
+                            class="form-control variant-quantity"
+                            placeholder="0"
+                            min="0"
+                            step="1"
+                            required
+                        >
+                    </div>
                 </div>
-
-
-                <!-- DISCOUNT PRICE -->
-
-                <div class="col-md-6">
-
-                    <label class="modern-label">
-
-                        Discount Price
-
-                    </label>
-
-                    <input
-                        type="number"
-                        name="variant_discount_price"
-                        class="form-control variant-discount-price"
-                        placeholder="Example: 69999"
-                        min="0.01"
-                        step="0.01"
-                    >
-
+                <!-- VARIANT STATUS -->
+                <div class="status-box mt-3">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input variant-active" checked>
+                        <label class="form-check-label">Active Variant</label>
+                    </div>
                 </div>
-
-
-                <!-- COLOR -->
-
-                <div class="col-md-3">
-
-                    <label class="modern-label">
-
-                        Color
-
-                        <span>*</span>
-
-                    </label>
-
-                    <input
-                        type="text"
-                        name="variant_color"
-                        class="form-control variant-color"
-                        placeholder="Example: Black"
-                        maxlength="100"
-                        required
-                    >
-
-                </div>
-
-
-                <!-- SIZE -->
-
-                <div class="col-md-3">
-
-                    <label class="modern-label">
-
-                        Watch Size
-
-                        <span>*</span>
-
-                    </label>
-
-                    <input
-                        type="text"
-                        name="variant_size"
-                        class="form-control variant-size"
-                        placeholder="Example: 42 mm"
-                        maxlength="100"
-                        required
-                    >
-
-                </div>
-
-
-                <!-- PRODUCT CODE -->
-
-                <div class="col-md-3">
-
-                    <label class="modern-label">
-
-                        Product Code
-
-                        <span>*</span>
-
-                    </label>
-
-                    <input
-                        type="text"
-                        name="variant_product_code"
-                        class="form-control variant-product-code"
-                        placeholder="Example: RLX-BLK-42"
-                        maxlength="100"
-                        required
-                    >
-
-                </div>
-
-
-                <!-- QUANTITY -->
-
-                <div class="col-md-3">
-
-                    <label class="modern-label">
-
-                        Quantity
-
-                        <span>*</span>
-
-                    </label>
-
-                    <input
-                        type="number"
-                        name="variant_quantity"
-                        class="form-control variant-quantity"
-                        placeholder="0"
-                        min="0"
-                        step="1"
-                        required
-                    >
-
-                </div>
-
-            </div>
-
-
-            <!-- VARIANT STATUS -->
-
-            <div class="status-box mt-3">
-
-                <div class="form-check">
-
-                    <input
-                        type="checkbox"
-                        class="form-check-input variant-active"
-                        checked
-                    >
-
-                    <label class="form-check-label">
-                        Active Variant
-                    </label>
-
-                </div>
-
-            </div>
-
-
-            <!-- =================================================
+                <!-- =================================================
                  VARIANT IMAGES
             ================================================= -->
-
-            <div class="variant-image-heading">
-
-                Variant Images (Front, Main, Side and Back required)
-
-                <span>*</span>
-
+                <div class="variant-image-heading">
+                    Variant Images (Front, Main, Side and Back required)
+                    <span>*</span>
+                </div>
+                <div class="variant-image-grid">
+                    <!-- MAIN -->
+                    <div class="variant-image-card">
+                        <label>
+                            Main Image
+                            <span>*</span>
+                        </label>
+                        <input
+                            type="file"
+                            class="variant-image-input"
+                            data-image-type="main"
+                            accept="image/jpeg,image/png,image/webp"
+                        >
+                    </div>
+                    <!-- FRONT -->
+                    <div class="variant-image-card">
+                        <label>
+                            Front Image
+                            <span>*</span>
+                        </label>
+                        <input
+                            type="file"
+                            class="variant-image-input"
+                            data-image-type="front"
+                            accept="image/jpeg,image/png,image/webp"
+                        >
+                    </div>
+                    <!-- SIDE -->
+                    <div class="variant-image-card">
+                        <label>
+                            Side Image
+                            <span>*</span>
+                        </label>
+                        <input
+                            type="file"
+                            class="variant-image-input"
+                            data-image-type="side"
+                            accept="image/jpeg,image/png,image/webp"
+                        >
+                    </div>
+                    <!-- BACK -->
+                    <div class="variant-image-card">
+                        <label>
+                            Back Image
+                            <span>*</span>
+                        </label>
+                        <input
+                            type="file"
+                            class="variant-image-input"
+                            data-image-type="back"
+                            accept="image/jpeg,image/png,image/webp"
+                        >
+                    </div>
+                </div>
+                <!-- VARIANT IMAGE PREVIEW -->
+                <div class="variant-image-preview image-preview-container"></div>
             </div>
-
-
-            <div class="variant-image-grid">
-
-
-                <!-- MAIN -->
-
-                <div class="variant-image-card">
-
-                    <label>
-                        Main Image
-                        <span>*</span>
-                    </label>
-
-                    <input
-                        type="file"
-                        class="variant-image-input"
-                        data-image-type="main"
-                        accept="image/jpeg,image/png,image/webp"
-                    >
-
-                </div>
-
-
-                <!-- FRONT -->
-
-                <div class="variant-image-card">
-
-                    <label>
-                        Front Image
-                        <span>*</span>
-                    </label>
-
-                    <input
-                        type="file"
-                        class="variant-image-input"
-                        data-image-type="front"
-                        accept="image/jpeg,image/png,image/webp"
-                    >
-
-                </div>
-
-
-                <!-- SIDE -->
-
-                <div class="variant-image-card">
-
-                    <label>
-                        Side Image
-                        <span>*</span>
-                    </label>
-
-                    <input
-                        type="file"
-                        class="variant-image-input"
-                        data-image-type="side"
-                        accept="image/jpeg,image/png,image/webp"
-                    >
-
-                </div>
-
-
-                <!-- BACK -->
-
-                <div class="variant-image-card">
-
-                    <label>
-                        Back Image
-                        <span>*</span>
-                    </label>
-
-                    <input
-                        type="file"
-                        class="variant-image-input"
-                        data-image-type="back"
-                        accept="image/jpeg,image/png,image/webp"
-                    >
-
-                </div>
-
-            </div>
-
-
-            <!-- VARIANT IMAGE PREVIEW -->
-
-            <div class="variant-image-preview image-preview-container"></div>
-
         </div>
-
-    </div>
-
-</template>
-
-
-
-<!-- =========================================================
+    </template>
+    <!-- =========================================================
      IMAGE CROPPER MODAL
 ========================================================= -->
-
-<div
-    id="cropModal"
-    class="crop-modal"
->
-
-    <div class="crop-modal-dialog">
-
-
-        <div class="crop-modal-header">
-
-            <h5
-                id="cropModalTitle"
-                class="crop-modal-title"
-            >
-                Crop Image
-            </h5>
-
-            <button
-                type="button"
-                id="cropClose"
-                class="crop-modal-close"
-            >
-                ×
-            </button>
-
-        </div>
-
-
-        <div class="crop-modal-body">
-
-            <div class="crop-image-wrapper">
-
-                <img
-                    id="cropImage"
-                    src=""
-                    alt="Crop image"
-                >
-
+    <div id="cropModal" class="crop-modal">
+        <div class="crop-modal-dialog">
+            <div class="crop-modal-header">
+                <h5 id="cropModalTitle" class="crop-modal-title">Crop Image</h5>
+                <button type="button" id="cropClose" class="crop-modal-close">×</button>
             </div>
-
-
-            <div class="crop-controls">
-
-                <button
-                    type="button"
-                    class="crop-control-btn"
-                    id="cropRotateLeft"
-                >
-                    ↶ Rotate Left
-                </button>
-
-                <button
-                    type="button"
-                    class="crop-control-btn"
-                    id="cropRotateRight"
-                >
-                    ↷ Rotate Right
-                </button>
-
-                <button
-                    type="button"
-                    class="crop-control-btn"
-                    id="cropZoomIn"
-                >
-                    + Zoom
-                </button>
-
-                <button
-                    type="button"
-                    class="crop-control-btn"
-                    id="cropZoomOut"
-                >
-                    − Zoom
-                </button>
-
-                <button
-                    type="button"
-                    class="crop-control-btn"
-                    id="cropReset"
-                >
-                    Reset
-                </button>
-
+            <div class="crop-modal-body">
+                <div class="crop-image-wrapper">
+                    <img id="cropImage" src="" alt="Crop image">
+                </div>
+                <div class="crop-controls">
+                    <button type="button" class="crop-control-btn" id="cropRotateLeft">
+                        ↶ Rotate Left
+                    </button>
+                    <button type="button" class="crop-control-btn" id="cropRotateRight">
+                        ↷ Rotate Right
+                    </button>
+                    <button type="button" class="crop-control-btn" id="cropZoomIn">+ Zoom</button>
+                    <button type="button" class="crop-control-btn" id="cropZoomOut">− Zoom</button>
+                    <button type="button" class="crop-control-btn" id="cropReset">Reset</button>
+                </div>
             </div>
-
+            <div class="crop-modal-footer">
+                <button type="button" id="cropCancel" class="crop-cancel-btn">Cancel</button>
+                <button type="button" id="cropApply" class="crop-apply-btn">Apply Crop</button>
+            </div>
         </div>
-
-
-        <div class="crop-modal-footer">
-
-            <button
-                type="button"
-                id="cropCancel"
-                class="crop-cancel-btn"
-            >
-                Cancel
-            </button>
-
-            <button
-                type="button"
-                id="cropApply"
-                class="crop-apply-btn"
-            >
-                Apply Crop
-            </button>
-
-        </div>
-
     </div>
-
-</div>
-
-
-
-<script>
+    <script>
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -3629,7 +3188,5 @@ function renderProductImages() {
 
 });
 
-</script>
-
+    </script>
 {% endblock %}
-

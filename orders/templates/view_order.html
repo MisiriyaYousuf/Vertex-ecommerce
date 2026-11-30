@@ -1,8 +1,6 @@
 {% extends "user_base.html" %}
-
 {% block content %}
-
-<style>
+    <style>
     
     /* =====================================
     VERTEX GLASSMORPHIC ORDER BUTTONS
@@ -868,201 +866,225 @@
             display: none;
         }
     }
-</style>
-
-
-<div class="order-detail-page">
-
-    <!-- HEADER -->
-    <div class="order-header">
-
-        <div>
-            <h1>Order Details</h1>
-            
-        </div>
-        <div>
-            <form
-                method="POST"
-                action="{% url 'orders:download_invoice' %}"
-                class="invoice-form"
-            >
-                {% csrf_token %}
-
-                <input
-                    type="hidden"
-                    name="order_id"
-                    value="{{ order.id }}"
+    /* Match checkout's solid blue and white palette without glass effects. */
+    body:has(.order-detail-page) .main-content .order-detail-page {
+        color: #263f58 !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page .glass-card {
+        border: 1px solid #c5d4e0 !important;
+        border-radius: 12px !important;
+        background: #fff !important;
+        color: #263f58 !important;
+        box-shadow: 0 5px 16px rgba(38,63,88,.08) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page .products-card {
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page :is(.glass-card.address-card,.glass-card.total-card) {
+        border: 1px solid #c5d4e0 !important;
+        background: #eaf1f6 !important;
+        color: #263f58 !important;
+        box-shadow: none !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page .order-header h1 { color: #fff !important; }
+    body:has(.order-detail-page) .main-content .order-detail-page .products-card > .section-title { color: #fff !important; }
+    body:has(.order-detail-page) .main-content .order-detail-page :is(.section-title,.summary-label,.summary-value,.product-name,.product-id,.product-description,.detail-label,.detail-value,.tracking-label,.address-text,.total-row,.total-row strong) {
+        color: #263f58 !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page :is(.summary-box,.detail-box,.product-card,.cancelled-track,.returned-track) {
+        border: 1px solid #c5d4e0 !important;
+        border-radius: 9px !important;
+        background: #eaf1f6 !important;
+        color: #263f58 !important;
+        box-shadow: none !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page :is(.summary-label,.summary-value) {
+        border: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
+        box-shadow: none !important;
+        color: #263f58 !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page .products-card {
+        padding: 1rem !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page .products-card .product-card {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 1rem !important;
+        box-sizing: border-box !important;
+        overflow: visible !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page .products-card .product-card,
+    body:has(.order-detail-page) .main-content .order-detail-page .products-card .product-card:hover,
+    body:has(.order-detail-page) .main-content .order-detail-page .products-card .product-card:focus-within {
+        transform: none !important;
+        transition: none !important;
+        box-shadow: none !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page :is(.product-layout,.product-images,.product-info,.tracking-wrapper,.tracking-steps,.tracking-step,.address-card,.total-card,.order-cancel-section) {
+        border-color: #c5d4e0 !important;
+        border-radius: 9px !important;
+        background: #eaf1f6 !important;
+        color: #263f58 !important;
+        box-shadow: none !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page .tracking-line {
+        background: #9bbbd3 !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page .tracking-wrapper {
+        padding-top: 1rem !important;
+        padding-bottom: 1rem !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page .tracking-dot {
+        border: 2px solid #9bbbd3 !important;
+        background: #fff !important;
+        color: #315170 !important;
+        box-shadow: none !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page .tracking-step.completed .tracking-dot,
+    body:has(.order-detail-page) .main-content .order-detail-page .tracking-step.current .tracking-dot {
+        border-color: #315170 !important;
+        background: #315170 !important;
+        color: #fff !important;
+        box-shadow: none !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page .tracking-label,
+    body:has(.order-detail-page) .main-content .order-detail-page .tracking-step :is(.tracking-label,.tracking-label *) {
+        color: #315170 !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page :is(.main-image-box,.sub-image) {
+        border-color: #c5d4e0 !important;
+        background: #fff !important;
+        box-shadow: none !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page .status-badge {
+        border: 1px solid #b9cbd9 !important;
+        background: #dce8f1 !important;
+        color: #315170 !important;
+        box-shadow: none !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page :is(.back-btn,.view-orders-btn,.invoice-btn,.order-btn) {
+        border: 1px solid #315170 !important;
+        border-radius: 8px !important;
+        background: #dce8f1 !important;
+        color: #315170 !important;
+        -webkit-text-fill-color: #315170 !important;
+        text-decoration: none !important;
+        box-shadow: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page :is(.back-btn,.view-orders-btn,.invoice-btn,.order-btn):hover {
+        border-color: #789dbb !important;
+        background: #c9dceb !important;
+        color: #244766 !important;
+        -webkit-text-fill-color: #244766 !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page :is(.back-btn,.view-orders-btn,.invoice-btn,.order-btn) :is(i,svg) { color: inherit !important; fill: currentColor !important; }
+    body:has(.order-detail-page) .main-content .order-detail-page * {
+        background-image: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+    </style>
+    <div class="order-detail-page">
+        <!-- HEADER -->
+        <div class="order-header">
+            <div>
+                <h1>Order Details</h1>
+            </div>
+            <div>
+                <form
+                    method="post"
+                    action="{% url 'orders:download_invoice' %}"
+                    class="invoice-form"
                 >
-
-                <button
-                    type="submit"
-                    class="view-orders-btn invoice-btn"
-                >
-                    <i class="fas fa-file-pdf"></i>
-                    Download Invoice
-                </button>
-            </form>
+                    {% csrf_token %}
+                    <input type="hidden" name="order_id" value="{{ order.id }}">
+                    <button type="submit" class="view-orders-btn invoice-btn">
+                        <i class="fas fa-file-pdf"></i>
+                        Download Invoice
+                    </button>
+                </form>
+            </div>
         </div>
-
-    
-
-    </div>
-
-
-    <!-- ORDER SUMMARY -->
-    <div class="glass-card order-summary">
-
-        <h2 class="section-title">
-            Order Information
-        </h2>
-
-        <div class="summary-grid">
-
-            <div class="summary-box">
-                <span class="summary-label">
-                    Order ID
-                </span>
-
-                <span class="summary-value">
-                   {{ order.id }}
-                </span>
+        <!-- ORDER SUMMARY -->
+        <div class="glass-card order-summary">
+            <h2 class="section-title">Order Information</h2>
+            <div class="summary-grid">
+                <div class="summary-box">
+                    <span class="summary-label">Order ID</span>
+                    <span class="summary-value">{{ order.id }}</span>
+                </div>
+                <div class="summary-box">
+                    <span class="summary-label">Order Placed</span>
+                    <span class="summary-value">
+                        {{ placed_datetime|date:"d M Y" }}
+                        <br>
+                        {{ placed_datetime|date:"h:i A" }}
+                    </span>
+                </div>
+                <div class="summary-box">
+                    <span class="summary-label">Payment Method</span>
+                    <span class="summary-value">{{ order.get_payment_method_display }}</span>
+                </div>
+                <div class="summary-box">
+                    <span class="summary-label">Order Status</span>
+                    {% if order.status == "Pending" %}
+                        <span class="status-badge status-pending">Pending</span>
+                    {% elif order.status == "Shipped" %}
+                        <span class="status-badge status-shipped">Shipped</span>
+                    {% elif order.status == "Out for Delivery" %}
+                        <span class="status-badge status-out">Out for Delivery</span>
+                    {% elif order.status == "Delivered" %}
+                        <span class="status-badge status-delivered">Delivered</span>
+                    {% elif order.status == "Cancelled" %}
+                        <span class="status-badge status-cancelled">Cancelled</span>
+                    {% else %}
+                        <span class="status-badge">{{ order.status }}</span>
+                    {% endif %}
+                </div>
             </div>
-
-
-            <div class="summary-box">
-
-                <span class="summary-label">
-                    Order Placed
-                </span>
-
-                <span class="summary-value">
-                    {{ placed_datetime|date:"d M Y" }}
-                    <br>
-                    {{ placed_datetime|date:"h:i A" }}
-                </span>
-
-            </div>
-
-
-            <div class="summary-box">
-
-                <span class="summary-label">
-                    Payment Method
-                </span>
-
-                <span class="summary-value">
-                    {{ order.get_payment_method_display }}
-                </span>
-
-            </div>
-
-
-            <div class="summary-box">
-
-                <span class="summary-label">
-                    Order Status
-                </span>
-
-                {% if order.status == "Pending" %}
-
-                    <span class="status-badge status-pending">
-                        Pending
-                    </span>
-
-                {% elif order.status == "Shipped" %}
-
-                    <span class="status-badge status-shipped">
-                        Shipped
-                    </span>
-
-                {% elif order.status == "Out for Delivery" %}
-
-                    <span class="status-badge status-out">
-                        Out for Delivery
-                    </span>
-
-                {% elif order.status == "Delivered" %}
-
-                    <span class="status-badge status-delivered">
-                        Delivered
-                    </span>
-
-                {% elif order.status == "Cancelled" %}
-
-                    <span class="status-badge status-cancelled">
-                        Cancelled
-                    </span>
-
-                {% else %}
-
-                    <span class="status-badge">
-                        {{ order.status }}
-                    </span>
-
-                {% endif %}
-
-            </div>
-
         </div>
-
-    </div>
-   
-    <!-- PRODUCTS -->
-    <div class="glass-card products-card">
-
-        <h2 class="section-title">
-            Products in this Order
-        </h2>
-
-
-        {% for item in order.items.all %}
-
-            <div class="product-card">
-
-                <div class="product-layout">
-
-                  <!-- PRODUCT IMAGES -->
-
+        <!-- PRODUCTS -->
+        <div class="glass-card products-card">
+            <h2 class="section-title">Products in this Order</h2>
+            {% for item in order.items.all %}
+                <div class="product-card">
+                    <div class="product-layout">
+                        <!-- PRODUCT IMAGES -->
                         <div class="product-images">
-
                             <div class="main-image-box">
-
                                 {% if item.main_display_image %}
-
                                     <img
                                         id="main-image-{{ item.id }}"
                                         class="main-product-image"
                                         src="{{ item.main_display_image.image.url }}"
                                         alt="{{ item.product_name }}"
                                     >
-
                                 {% else %}
-
-                                    <div style="
-                                        width:100%;
-                                        height:100%;
-                                        display:flex;
-                                        align-items:center;
-                                        justify-content:center;
-                                        color:rgba(255,255,255,0.35);
-                                        font-size:12px;
-                                    ">
-                                        No Image
-                                    </div>
-
+                                    <div
+                                        style="width:100%;
+                                               height:100%;
+                                               display:flex;
+                                               align-items:center;
+                                               justify-content:center;
+                                               color:rgba(255,255,255,0.35);
+                                               font-size:12px"
+                                    >No Image</div>
                                 {% endif %}
-
                             </div>
-
-
                             <!-- SUB IMAGES -->
-
                             {% if item.display_images %}
-
                                 <div class="sub-images">
-
                                     {% for image in item.display_images %}
-
                                         <img
                                             class="sub-image"
                                             src="{{ image.image.url }}"
@@ -1072,602 +1094,238 @@
                                                 '{{ image.image.url }}'
                                             )"
                                         >
-
                                     {% endfor %}
-
                                 </div>
-
                             {% endif %}
-
                         </div>
-
-
-                    <!-- PRODUCT INFORMATION -->
-                    <div class="product-info">
-
-                        <div class="product-top">
-
-                            <div>
-
-                                <h3 class="product-name">
-                                    {{ item.product_name }}
-                                </h3>
-
-                                <div class="product-id">
-                                    Product ID: {{ item.product.id }}
+                        <!-- PRODUCT INFORMATION -->
+                        <div class="product-info">
+                            <div class="product-top">
+                                <div>
+                                    <h3 class="product-name">{{ item.product_name }}</h3>
+                                    <div class="product-id">Product ID: {{ item.product.id }}</div>
                                 </div>
-
+                                <!-- ITEM STATUS -->
+                                <div>
+                                    {% if item.display_status == "Pending" %}
+                                        <span class="status-badge status-pending">Pending</span>
+                                    {% elif item.display_status == "Shipped" %}
+                                        <span class="status-badge status-shipped">Shipped</span>
+                                    {% elif item.display_status == "Out for Delivery" %}
+                                        <span class="status-badge status-out">
+                                            Out for Delivery
+                                        </span>
+                                    {% elif item.display_status == "Delivered" %}
+                                        <span class="status-badge status-delivered">
+                                            Delivered
+                                        </span>
+                                    {% elif item.display_status == "Cancelled" %}
+                                        <span class="status-badge status-cancelled">
+                                            Cancelled
+                                        </span>
+                                    {% elif item.display_status == "Returned" %}
+                                        <span class="status-badge status-returned">Returned</span>
+                                    {% endif %}
+                                </div>
                             </div>
-
-
-                            <!-- ITEM STATUS -->
-                            <div>
-
-                                {% if item.display_status == "Pending" %}
-
-                                    <span class="status-badge status-pending">
-                                        Pending
-                                    </span>
-
-                                {% elif item.display_status == "Shipped" %}
-
-                                    <span class="status-badge status-shipped">
-                                        Shipped
-                                    </span>
-
-                                {% elif item.display_status == "Out for Delivery" %}
-
-                                    <span class="status-badge status-out">
-                                        Out for Delivery
-                                    </span>
-
-                                {% elif item.display_status == "Delivered" %}
-
-                                    <span class="status-badge status-delivered">
-                                        Delivered
-                                    </span>
-
-                                {% elif item.display_status == "Cancelled" %}
-
-                                    <span class="status-badge status-cancelled">
-                                        Cancelled
-                                    </span>
-
-                                {% elif item.display_status == "Returned" %}
-
-                                    <span class="status-badge status-returned">
-                                        Returned
-                                    </span>
-
+                            <!-- DESCRIPTION -->
+                            <div class="product-description">
+                                {% if item.product.description %}
+                                    {{ item.product.description }}
+                                {% else %}
+                                    No description available.
                                 {% endif %}
-
                             </div>
-
+                            <!-- PRODUCT DETAILS -->
+                            <div class="product-details-grid">
+                                <div class="detail-box">
+                                    <span class="detail-label">Size</span>
+                                    <span class="detail-value">
+                                        {% if item.display_size %}
+                                            {{ item.display_size }}
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                <div class="detail-box">
+                                    <span class="detail-label">Color</span>
+                                    <span class="detail-value">
+                                        {% if item.display_color %}
+                                            {{ item.display_color }}
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                <div class="detail-box">
+                                    <span class="detail-label">Quantity</span>
+                                    <span class="detail-value">{{ item.quantity }}</span>
+                                </div>
+                                <div class="detail-box">
+                                    <span class="detail-label">Item Total</span>
+                                    <span class="detail-value">₹{{ item.item_total }}</span>
+                                </div>
+                            </div>
                         </div>
-
-
-                        <!-- DESCRIPTION -->
-                        <div class="product-description">
-
-                            {% if item.product.description %}
-
-                                {{ item.product.description }}
-
-                            {% else %}
-
-                                No description available.
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <!-- PRODUCT DETAILS -->
-                        <div class="product-details-grid">
-
-                           <div class="detail-box">
-
-                                <span class="detail-label">
-                                    Size
-                                </span>
-
-                                <span class="detail-value">
-
-                                    {% if item.display_size %}
-                                        {{ item.display_size }}
-                                    {% else %}
-                                        —
-                                    {% endif %}
-
-                                </span>
-
-                            </div>
-
-
-                            <div class="detail-box">
-
-                                <span class="detail-label">
-                                    Color
-                                </span>
-
-                                <span class="detail-value">
-
-                                    {% if item.display_color %}
-                                        {{ item.display_color }}
-                                    {% else %}
-                                        —
-                                    {% endif %}
-
-                                </span>
-
-                            </div>
-
-
-                            <div class="detail-box">
-
-                                <span class="detail-label">
-                                    Quantity
-                                </span>
-
-                                <span class="detail-value">
-                                    {{ item.quantity }}
-                                </span>
-
-                            </div>
-
-
-                            <div class="detail-box">
-
-                                <span class="detail-label">
-                                    Item Total
-                                </span>
-
-                                <span class="detail-value">
-                                    ₹{{ item.item_total }}
-                                </span>
-
-                            </div>
-
-                        </div>
-
                     </div>
-
                 </div>
-
-            </div>
-
-        {% empty %}
-
-            <p style="color:rgba(255,255,255,0.55);">
-                No products found in this order.
-            </p>
-
-        {% endfor %}
-
-    </div>
-
-
-    <!-- ================= TRACK ORDER ================= -->
-
-        <div class="glass-card tracking-card">
-
-        <h2 class="section-title">
-            Track Order
-        </h2>
-
-
-        {% if order.status == "Cancelled" %}
-
-            <div class="cancelled-track">
-
-                <strong>
-                    Order Cancelled
-                </strong>
-
-                This order has been cancelled.
-
-            </div>
-
-
-        {% elif order.status == "Returned" %}
-
-            <div class="returned-track">
-
-                <strong>
-                    Order Returned
-                </strong>
-
-                This order has been returned successfully.
-
-            </div>
-
-
-        {% else %}
-
-            <div class="tracking-wrapper">
-
-                <div class="tracking-line"></div>
-
-
-                <div class="tracking-steps">
-
-
-                    <!-- PENDING -->
-
-                    <div class="
-                        tracking-step
-
-                        {% if order.status == 'Pending' %}
-                            current
-
-                        {% elif order.status == 'Shipped' %}
-                            completed
-
-                        {% elif order.status == 'Out for Delivery' %}
-                            completed
-
-                        {% elif order.status == 'Delivered' %}
-                            completed
-
-                        {% endif %}
-                    ">
-
-                        <div class="tracking-dot">
-                            1
-                        </div>
-
-                        <div class="tracking-label">
-                            Pending
-                        </div>
-
-                    </div>
-
-
-                    <!-- SHIPPED -->
-
-                    <div class="
-                        tracking-step
-
-                        {% if order.status == 'Shipped' %}
-                            current
-
-                        {% elif order.status == 'Out for Delivery' %}
-                            completed
-
-                        {% elif order.status == 'Delivered' %}
-                            completed
-
-                        {% endif %}
-                    ">
-
-                        <div class="tracking-dot">
-                            2
-                        </div>
-
-                        <div class="tracking-label">
-                            Shipped
-                        </div>
-
-                    </div>
-
-
-                    <!-- OUT FOR DELIVERY -->
-
-                    <div class="
-                        tracking-step
-
-                        {% if order.status == 'Out for Delivery' %}
-                            current
-
-                        {% elif order.status == 'Delivered' %}
-                            completed
-
-                        {% endif %}
-                    ">
-
-                        <div class="tracking-dot">
-                            3
-                        </div>
-
-                        <div class="tracking-label">
-                            Out for Delivery
-                        </div>
-
-                    </div>
-
-
-                    <!-- DELIVERED -->
-
-                    <div class="
-                        tracking-step
-
-                        {% if order.status == 'Delivered' %}
-                            current
-                        {% endif %}
-                    ">
-
-                        <div class="tracking-dot">
-                            4
-                        </div>
-
-                        <div class="tracking-label">
-                            Delivered
-                        </div>
-
-                    </div>
-
-
-                </div>
-
-            </div>
-
-        {% endif %}
-
+            {% empty %}
+                <p style="color:rgba(255,255,255,0.55);">No products found in this order.</p>
+            {% endfor %}
         </div>
-
-
-
-    <!-- ADDRESS + TOTALS -->
-
-    <div class="bottom-grid">
-
-       <!-- DELIVERY ADDRESS -->
-
-<div class="glass-card address-card">
-
-    <h2 class="section-title">
-        Delivery Address
-    </h2>
-
-    <div class="address-text">
-
-        {% if order.address %}
-
-            <!-- ADDRESS TYPE -->
-
-            <strong>
-                {{ order.address.address_type }}
-            </strong>
-
-            <br>
-
-
-            <!-- BUILDING -->
-
-            {{ order.address.building }}
-
-            <br>
-
-
-            <!-- AREA -->
-
-            {{ order.address.area }}
-
-            <br>
-
-
-            <!-- LANDMARK -->
-
-            {% if order.address.landmark %}
-
-                Landmark:
-                {{ order.address.landmark }}
-
-                <br>
-
-            {% endif %}
-
-
-            <!-- CITY + STATE -->
-
-            {{ order.address.city }},
-            {{ order.address.state }}
-
-            <br>
-
-
-            <!-- PINCODE -->
-
-            {{ order.address.pincode }}
-
-            <br>
-
-
-            <!-- COUNTRY -->
-
-            {{ order.address.country }}
-
-        {% else %}
-
-            Address information unavailable.
-
-        {% endif %}
-
-    </div>
-
-</div>
-
-
-        <!-- ORDER TOTAL -->
-
-        <div class="glass-card total-card">
-
-            <h2 class="section-title">
-                Order Summary
-            </h2>
-
-
-            <div class="total-row">
-
-                <span>
-                    Subtotal
-                </span>
-
-                <span>
-                    ₹{{ order.subtotal }}
-                </span>
-
-            </div>
-
-
-            <!-- PRODUCT DISCOUNT -->
-                {% if order.discount > 0 %}
-                <div class="total-row discount">
-                    <span>
-                        Product Discount
-                    </span>
-                    <span>
-                        - ₹{{ order.discount }}
-                    </span>
+        <!-- ================= TRACK ORDER ================= -->
+        <div class="glass-card tracking-card">
+            <h2 class="section-title">Track Order</h2>
+            {% if order.status == "Cancelled" %}
+                <div class="cancelled-track">
+                    <strong>Order Cancelled</strong>
+                    This order has been cancelled.
                 </div>
+            {% elif order.status == "Returned" %}
+                <div class="returned-track">
+                    <strong>Order Returned</strong>
+                    This order has been returned successfully.
+                </div>
+            {% else %}
+                <div class="tracking-wrapper">
+                    <div class="tracking-line"></div>
+                    <div class="tracking-steps">
+                        <!-- PENDING -->
+                        <div
+                            class="tracking-step {% if order.status == 'Pending' %} current {% elif order.status == 'Shipped' %} completed {% elif order.status == 'Out for Delivery' %} completed {% elif order.status == 'Delivered' %} completed {% endif %}"
+                        >
+                            <div class="tracking-dot">1</div>
+                            <div class="tracking-label">Pending</div>
+                        </div>
+                        <!-- SHIPPED -->
+                        <div
+                            class="tracking-step {% if order.status == 'Shipped' %} current {% elif order.status == 'Out for Delivery' %} completed {% elif order.status == 'Delivered' %} completed {% endif %}"
+                        >
+                            <div class="tracking-dot">2</div>
+                            <div class="tracking-label">Shipped</div>
+                        </div>
+                        <!-- OUT FOR DELIVERY -->
+                        <div
+                            class="tracking-step {% if order.status == 'Out for Delivery' %} current {% elif order.status == 'Delivered' %} completed {% endif %}"
+                        >
+                            <div class="tracking-dot">3</div>
+                            <div class="tracking-label">Out for Delivery</div>
+                        </div>
+                        <!-- DELIVERED -->
+                        <div class="tracking-step {% if order.status == 'Delivered' %} current {% endif %}">
+                            <div class="tracking-dot">4</div>
+                            <div class="tracking-label">Delivered</div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+        <!-- ADDRESS + TOTALS -->
+        <div class="bottom-grid">
+            <!-- DELIVERY ADDRESS -->
+            <div class="glass-card address-card">
+                <h2 class="section-title">Delivery Address</h2>
+                <div class="address-text">
+                    {% if order.address %}
+                        <!-- ADDRESS TYPE -->
+                        <strong>{{ order.address.address_type }}</strong>
+                        <br>
+                        <!-- BUILDING -->
+                        {{ order.address.building }}
+                        <br>
+                        <!-- AREA -->
+                        {{ order.address.area }}
+                        <br>
+                        <!-- LANDMARK -->
+                        {% if order.address.landmark %}
+                            Landmark:
+                            {{ order.address.landmark }}
+                            <br>
+                        {% endif %}
+                        <!-- CITY + STATE -->
+                        {{ order.address.city }},
+                        {{ order.address.state }}
+                        <br>
+                        <!-- PINCODE -->
+                        {{ order.address.pincode }}
+                        <br>
+                        <!-- COUNTRY -->
+                        {{ order.address.country }}
+                    {% else %}
+                        Address information unavailable.
+                    {% endif %}
+                </div>
+            </div>
+            <!-- ORDER TOTAL -->
+            <div class="glass-card total-card">
+                <h2 class="section-title">Order Summary</h2>
+                <div class="total-row">
+                    <span>Subtotal</span>
+                    <span>₹{{ order.subtotal }}</span>
+                </div>
+                <!-- PRODUCT DISCOUNT -->
+                {% if order.discount > 0 %}
+                    <div class="total-row discount">
+                        <span>Product Discount</span>
+                        <span>- ₹{{ order.discount }}</span>
+                    </div>
                 {% endif %}
-
                 <!-- COUPON DISCOUNT -->
                 {% if order.coupon_discount > 0 %}
-                <div class="total-row discount">
+                    <div class="total-row discount">
+                        <span>Coupon Discount</span>
+                        <span>- ₹{{ order.coupon_discount }}</span>
+                    </div>
+                {% endif %}
+                <div class="total-row">
+                    <span>Tax</span>
+                    <span>₹{{ order.tax }}</span>
+                </div>
+                <div class="total-row">
+                    <span>Shipping</span>
                     <span>
-                        Coupon Discount
-                    </span>
-                    <span>
-                        - ₹{{ order.coupon_discount }}
+                        {% if order.shipping_charge > 0 %}
+                            ₹{{ order.shipping_charge }}
+                        {% else %}
+                            Free
+                        {% endif %}
                     </span>
                 </div>
-                {% endif %}
-
-
-            <div class="total-row">
-
-                <span>
-                    Tax
-                </span>
-
-                <span>
-                    ₹{{ order.tax }}
-                </span>
-
+                <div class="total-row grand-total">
+                    <span>Total</span>
+                    <span>₹{{ order.total_amount }}</span>
+                </div>
             </div>
-
-
-            <div class="total-row">
-
-                <span>
-                    Shipping
-                </span>
-
-                <span>
-
-                    {% if order.shipping_charge > 0 %}
-
-                        ₹{{ order.shipping_charge }}
-
-                    {% else %}
-
-                        Free
-
-                    {% endif %}
-
-                </span>
-
-            </div>
-
-
-            <div class="total-row grand-total">
-
-                <span>
-                    Total
-                </span>
-
-                <span>
-                    ₹{{ order.total_amount }}
-                </span>
-
-            </div>
-
         </div>
-
+        <!-- ================= PAGE ACTIONS ================= -->
+        <div class="page-actions">
+            <!-- BACK TO ORDERS -->
+            <a
+                href="{% url 'orders:view_order_detail' order.id %}"
+                class="back-btn"
+            >Back to Order</a>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <!-- RETURN ORDER -->
+                {% if can_return_order %}
+                    <form method="post" action="{% url 'orders:return_order' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="order_id" value="{{ order.id }}">
+                        <button type="submit" class="order-btn return-btn">Return Order</button>
+                    </form>
+                {% endif %}
+                <!-- CANCEL ORDER -->
+                {% if can_cancel_order %}
+                    <form method="post" action="{% url 'orders:cancel_order' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="order_id" value="{{ order.id }}">
+                        <button type="submit" class="order-btn cancel-btn">Cancel Order</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
     </div>
- 
-    <!-- ================= PAGE ACTIONS ================= -->
-
-<div class="page-actions">
-
-    <!-- BACK TO ORDERS -->
-
-   <a href="{% url 'orders:view_order_detail' order.id %}" class="back-btn">Back to Order</a>
-
-
-    <div style="
-        display:flex;
-        align-items:center;
-        gap:10px;
-        flex-wrap:wrap;
-    ">
-
-        <!-- RETURN ORDER -->
-
-        {% if can_return_order %}
-
-            <form
-                method="POST"
-                action="{% url 'orders:return_order' %}"
-            >
-
-                {% csrf_token %}
-
-                <input
-                    type="hidden"
-                    name="order_id"
-                    value="{{ order.id }}"
-                >
-
-                <button
-                    type="submit"
-                    class="order-btn return-btn"
-                >
-                    Return Order
-                </button>
-
-            </form>
-
-        {% endif %}
-
-
-        <!-- CANCEL ORDER -->
-
-        {% if can_cancel_order %}
-
-            <form
-                method="POST"
-                action="{% url 'orders:cancel_order' %}"
-            >
-
-                {% csrf_token %}
-
-                <input
-                    type="hidden"
-                    name="order_id"
-                    value="{{ order.id }}"
-                >
-
-                <button
-                    type="submit"
-                    class="order-btn cancel-btn"
-                >
-                    Cancel Order
-                </button>
-
-            </form>
-
-        {% endif %}
-
-    </div>
-
-</div>
-
-</div>
-
-
-<script>
+    <script>
 
     function changeMainImage(imageId, imageUrl) {
 
@@ -1679,7 +1337,5 @@
 
     }
 
-</script>
-
+    </script>
 {% endblock %}
-

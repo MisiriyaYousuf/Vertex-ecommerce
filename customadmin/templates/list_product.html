@@ -1,10 +1,7 @@
 {% extends "admin_base.html" %}
-
 {% block title %}Product Management{% endblock %}
-
 {% block content %}
-
-<style>
+    <style>
 
 /* =========================================================
    PRODUCT MANAGEMENT PAGE
@@ -818,348 +815,244 @@
     .product-actions .delete-product-btn { width:30px; height:30px; min-width:30px; padding:0; }
 }
 
-</style>
-
-
-<div class="product-page">
-
-    <!-- =====================================================
+    </style>
+    <div class="product-page">
+        <!-- =====================================================
          HEADER
     ====================================================== -->
-
-    <div class="product-page-header">
-
-        <div class="header-content">
-
-            <div class="category-eyebrow">
-                <i class="fas fa-layer-group"></i>
-                PRODUCT MANAGEMENT
+        <div class="product-page-header">
+            <div class="header-content">
+                <div class="category-eyebrow">
+                    <i class="fas fa-layer-group"></i>
+                    PRODUCT MANAGEMENT
+                </div>
+                <h2>Manage products</h2>
+                <p>Manage all watch products from one place.</p>
             </div>
-
-            <h2>
-                Manage products
-            </h2>
-
-            <p>
-                Manage all watch products from one place.
-            </p>
-
+            <a href="{% url 'customadmin:add_product' %}" class="add-product-btn">
+                <i class="fas fa-plus"></i>
+                Add Product
+            </a>
+            <div class="product-count-box"><i class="fas fa-box"></i>{{ products.paginator.count }} Products</div>
         </div>
-
-        <a
-            href="{% url 'customadmin:add_product' %}"
-            class="add-product-btn"
-        >
-            <i class="fas fa-plus"></i>
-            Add Product
-        </a>
-
-        <div class="product-count-box"><i class="fas fa-box"></i>{{ products.paginator.count }} Products</div>
-
-    </div>
-
-
-    <!-- =====================================================
+        <!-- =====================================================
          SEARCH
     ====================================================== -->
-
-    <div class="product-search-wrapper">
-
-        <div class="filter-header mb-3">
-            <div class="filter-header-icon"><i class="fas fa-sliders-h"></i></div>
-            <div><h6 class="mb-0">Search &amp; Filter</h6><span class="text-muted small">Find products by name, brand, or category</span></div>
-        </div>
-
-        <form
-            method="GET"
-            action="{% url 'customadmin:list_product' %}"
-            class="product-search-form"
-        >
-
-            <div class="product-search-input-wrapper">
-
-                <i class="fas fa-search"></i>
-
-                <input
-                    type="text"
-                    name="search"
-                    value="{{ search }}"
-                    class="product-search-input"
-                    placeholder="Search by product name, brand or category..."
-                    autocomplete="off"
-                >
-
+        <div class="product-search-wrapper">
+            <div class="filter-header mb-3">
+                <div class="filter-header-icon">
+                    <i class="fas fa-sliders-h"></i>
+                </div>
+                <div>
+                    <h6 class="mb-0">Search &amp; Filter</h6>
+                    <span class="text-muted small">Find products by name, brand, or category</span>
+                </div>
             </div>
-
-            <select name="brand" class="brand-filter-select" aria-label="Filter by brand">
-                <option value="">All brands</option>
-                {% for brand in brands %}
-                    <option value="{{ brand }}" {% if selected_brand == brand %}selected{% endif %}>{{ brand }}</option>
-                {% endfor %}
-            </select>
-
-            <button
-                type="submit"
-                class="product-search-btn"
+            <form
+                method="get"
+                action="{% url 'customadmin:list_product' %}"
+                class="product-search-form"
             >
-                <i class="fas fa-search me-1"></i>
-                Search
-            </button>
-
-            <a
-                href="{% url 'customadmin:list_product' %}"
-                class="product-clear-btn"
-            >
-                <i class="fas fa-times"></i>
-                Clear
-            </a>
-
-        </form>
-
-    </div>
-
-
-    <!-- =====================================================
+                <div class="product-search-input-wrapper">
+                    <i class="fas fa-search"></i>
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ search }}"
+                        class="product-search-input"
+                        placeholder="Search by product name, brand or category..."
+                        autocomplete="off"
+                    >
+                </div>
+                <select name="brand" class="brand-filter-select" aria-label="Filter by brand">
+                    <option value="">All brands</option>
+                    {% for brand in brands %}
+                        <option
+                            value="{{ brand }}"
+                            {% if selected_brand == brand %}selected{% endif %}
+                        >{{ brand }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="product-search-btn">
+                    <i class="fas fa-search me-1"></i>
+                    Search
+                </button>
+                <a href="{% url 'customadmin:list_product' %}" class="product-clear-btn">
+                    <i class="fas fa-times"></i>
+                    Clear
+                </a>
+            </form>
+        </div>
+        <!-- =====================================================
          PRODUCTS
     ====================================================== -->
-
-    {% if products %}
-
-        <div class="row g-3 product-grid">
-            {% for product in products %}
-                <div class="col-12 col-md-6 col-lg-4 product-column">
-                    <article class="product-card">
-                        <div class="product-image-wrapper">
-                            {% for product_image in product.images.all %}
-                                {% if product_image.image_type == "main" %}
-                                    <img src="{{ product_image.image.url }}" alt="{{ product.name }}" class="product-image">
-                                {% endif %}
-                            {% empty %}
-                                <div class="no-image"><i class="fas fa-image me-2"></i>No Image</div>
-                            {% endfor %}
-                            {% if product.is_active %}<span class="status-badge status-active">Active</span>{% else %}<span class="status-badge status-inactive">Inactive</span>{% endif %}
-                            {% if product.total_stock <= 0 %}<span class="stock-badge stock-out">Out of Stock</span>
-                            {% elif product.total_stock <= 5 %}<span class="stock-badge stock-low">Low Stock</span>
-                            {% else %}<span class="stock-badge stock-in">In Stock</span>{% endif %}
-                        </div>
-                        <div class="product-card-body">
-                            <div class="product-category">{{ product.category.name|default:"Uncategorized" }}</div>
-                            {% if product.brand %}<div class="product-brand">{{ product.brand }}</div>{% endif %}
-                            <h3 class="product-name">{{ product.name }}</h3>
-                            <div class="product-price-row">
-                                {% if product.display_variant %}
-                                    {% if product.display_pricing and product.display_pricing.has_discount %}
-                                        <span class="product-price">₹{{ product.display_pricing.unit_price }}</span><span class="product-original-price">₹{{ product.display_pricing.original_price }}</span>
-                                    {% else %}
-                                        <span class="product-price">₹{{ product.display_pricing.unit_price|default:product.display_variant.sale_price }}</span>
+        {% if products %}
+            <div class="row g-3 product-grid">
+                {% for product in products %}
+                    <div class="col-12 col-md-6 col-lg-4 product-column">
+                        <article class="product-card">
+                            <div class="product-image-wrapper">
+                                {% for product_image in product.images.all %}
+                                    {% if product_image.image_type == "main" %}
+                                        <img
+                                            src="{{ product_image.image.url }}"
+                                            alt="{{ product.name }}"
+                                            class="product-image"
+                                        >
                                     {% endif %}
-                                    {% if product.display_pricing and product.display_pricing.has_offer %}<span class="discount-label">OFFER</span>{% endif %}
-                                {% else %}<span class="product-price text-muted">Price unavailable</span>{% endif %}
-                            </div>
-                            <div class="product-meta">
-                                <div class="product-meta-item"><span class="product-meta-label">Stock</span><span class="product-meta-value">{{ product.total_stock }} units</span></div>
-                                <div class="product-meta-item"><span class="product-meta-label">Brand</span><span class="product-meta-value">{{ product.brand|default:"—" }}</span></div>
-                            </div>
-                            <div class="product-actions">
-                                <a href="{% url 'customadmin:view_product' product.id %}" class="action-btn view-btn" title="View Product"><i class="fas fa-eye"></i> View</a>
-                                <form method="POST" action="{% url 'customadmin:edit_product' %}" class="product-action-form">{% csrf_token %}<input type="hidden" name="product_id" value="{{ product.id }}"><input type="hidden" name="action" value="edit"><button type="submit" class="edit-product-btn" title="Edit Product"><i class="fas fa-edit"></i> Edit</button></form>
-                                <form method="POST" action="{% url 'customadmin:delete_product' %}" class="delete-product-form" style="margin:0">{% csrf_token %}<button type="button" class="delete-btn delete-product-btn" title="Delete Product" aria-label="Delete {{ product.name }}" data-product-id="{{ product.id }}"><i class="fas fa-trash"></i></button></form>
-                            </div>
-                        </div>
-                    </article>
-                </div>
-            {% endfor %}
-        </div>
-
-        <!-- =====================================================
+                                {% empty %}
+                                    <div class="no-image"><i class="fas fa-image me-2"></i>No Image</div>
+                                {% endfor %}
+                                {% if product.is_active %}<span class="status-badge status-active">Active</span>{% else %}<span class="status-badge status-inactive">Inactive</span>{% endif %}
+                            {% if product.total_stock <= 0 %}<span class="stock-badge stock-out">Out of Stock</span>
+                {% elif product.total_stock <= 5 %}<span class="stock-badge stock-low">Low Stock</span>
+        {% else %}<span class="stock-badge stock-in">In Stock</span>{% endif %}
+            </div>
+            <div class="product-card-body">
+                <div class="product-category">{{ product.category.name|default:"Uncategorized" }}</div>
+                {% if product.brand %}<div class="product-brand">{{ product.brand }}</div>{% endif %}
+                <h3 class="product-name">{{ product.name }}</h3>
+                <div class="product-price-row">
+                    {% if product.display_variant %}
+                        {% if product.display_pricing and product.display_pricing.has_discount %}
+                            <span class="product-price">₹{{ product.display_pricing.unit_price }}</span><span class="product-original-price">₹{{ product.display_pricing.original_price }}</span>
+                        {% else %}
+                            <span class="product-price">₹{{ product.display_pricing.unit_price|default:product.display_variant.sale_price }}</span>
+                        {% endif %}
+                        {% if product.display_pricing and product.display_pricing.has_offer %}<span class="discount-label">OFFER</span>{% endif %}
+        {% else %}<span class="product-price text-muted">Price unavailable</span>{% endif %}
+            </div>
+            <div class="product-meta">
+                <div class="product-meta-item"><span class="product-meta-label">Stock</span><span class="product-meta-value">{{ product.total_stock }} units</span></div>
+                <div class="product-meta-item"><span class="product-meta-label">Brand</span><span class="product-meta-value">{{ product.brand|default:"—" }}</span></div>
+            </div>
+            <div class="product-actions">
+                <a
+                    href="{% url 'customadmin:view_product' product.id %}"
+                    class="action-btn view-btn"
+                    title="View Product"
+                ><i class="fas fa-eye"></i> View</a>
+                <form
+                    method="post"
+                    action="{% url 'customadmin:edit_product' %}"
+                    class="product-action-form"
+                >{% csrf_token %}<input type="hidden" name="product_id" value="{{ product.id }}"><input type="hidden" name="action" value="edit"><button type="submit" class="edit-product-btn" title="Edit Product"><i class="fas fa-edit"></i> Edit</button></form>
+                <form
+                    method="post"
+                    action="{% url 'customadmin:delete_product' %}"
+                    class="delete-product-form"
+                    style="margin:0"
+                >
+                    {% csrf_token %}
+                    <button
+                        type="button"
+                        class="delete-btn delete-product-btn"
+                        title="Delete Product"
+                        aria-label="Delete {{ product.name }}"
+                        data-product-id="{{ product.id }}"
+                    >
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+            </div>
+            </article>
+            </div>
+        {% endfor %}
+    </div>
+    <!-- =====================================================
              PAGINATION
         ====================================================== -->
-
-        {% if products.paginator.num_pages > 1 %}
-
-            <div class="pagination-wrapper">
-
-                <nav aria-label="Product pagination">
-
-                    <ul class="pagination">
-
-
-                        <!-- PREVIOUS -->
-
-                        {% if products.has_previous %}
-
-                            <li class="page-item">
-
-                                <a
-                                    class="page-link"
-                                    href="?search={{ search|urlencode }}&brand={{ selected_brand|urlencode }}&page={{ products.previous_page_number }}"
-                                    aria-label="Previous"
-                                >
-                                    ←
-                                </a>
-
+    {% if products.paginator.num_pages > 1 %}
+        <div class="pagination-wrapper">
+            <nav aria-label="Product pagination">
+                <ul class="pagination">
+                    <!-- PREVIOUS -->
+                    {% if products.has_previous %}
+                        <li class="page-item">
+                            <a
+                                class="page-link"
+                                href="?search={{ search|urlencode }}&brand={{ selected_brand|urlencode }}&page={{ products.previous_page_number }}"
+                                aria-label="Previous"
+                            >←</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item">
+                            <a
+                                class="page-link"
+                                href="?search={{ search|urlencode }}&brand={{ selected_brand|urlencode }}&page={{ products.paginator.num_pages }}"
+                                aria-label="Previous"
+                            >←</a>
+                        </li>
+                    {% endif %}
+                    <!-- PAGE NUMBERS -->
+                    {% for page_number in products.paginator.page_range %}
+                        {% if products.number == page_number %}
+                            <li class="page-item active" aria-current="page">
+                                <span class="page-link">{{ page_number }}</span>
                             </li>
-
                         {% else %}
-
                             <li class="page-item">
-
                                 <a
                                     class="page-link"
-                                    href="?search={{ search|urlencode }}&brand={{ selected_brand|urlencode }}&page={{ products.paginator.num_pages }}"
-                                    aria-label="Previous"
-                                >
-                                    ←
-                                </a>
-
+                                    href="?search={{ search|urlencode }}&brand={{ selected_brand|urlencode }}&page={{ page_number }}"
+                                >{{ page_number }}</a>
                             </li>
-
                         {% endif %}
-
-
-                        <!-- PAGE NUMBERS -->
-
-                        {% for page_number in products.paginator.page_range %}
-
-                            {% if products.number == page_number %}
-
-                                <li
-                                    class="page-item active"
-                                    aria-current="page"
-                                >
-
-                                    <span class="page-link">
-
-                                        {{ page_number }}
-
-                                    </span>
-
-                                </li>
-
-                            {% else %}
-
-                                <li class="page-item">
-
-                                    <a
-                                        class="page-link"
-                                        href="?search={{ search|urlencode }}&brand={{ selected_brand|urlencode }}&page={{ page_number }}"
-                                    >
-
-                                        {{ page_number }}
-
-                                    </a>
-
-                                </li>
-
-                            {% endif %}
-
-                        {% endfor %}
-
-
-                        <!-- NEXT -->
-
-                        {% if products.has_next %}
-
-                            <li class="page-item">
-
-                                <a
-                                    class="page-link"
-                                    href="?search={{ search|urlencode }}&brand={{ selected_brand|urlencode }}&page={{ products.next_page_number }}"
-                                    aria-label="Next"
-                                >
-                                    →
-                                </a>
-
-                            </li>
-
-                        {% else %}
-
-                            <li class="page-item">
-
-                                <a
-                                    class="page-link"
-                                    href="?search={{ search|urlencode }}&page=1"
-                                    aria-label="Next"
-                                >
-                                    →
-                                </a>
-
-                            </li>
-
-                        {% endif %}
-
-                    </ul>
-
-                </nav>
-
-            </div>
-
-
-            <!-- PAGINATION INFO -->
-
-            <div class="pagination-info">
-
-                Showing
-
-                <strong>{{ products.start_index }}</strong>
-
-                -
-
-                <strong>{{ products.end_index }}</strong>
-
-                of
-
-                <strong>{{ products.paginator.count }}</strong>
-
-                products
-
-            </div>
-
-        {% endif %}
-
+                    {% endfor %}
+                    <!-- NEXT -->
+                    {% if products.has_next %}
+                        <li class="page-item">
+                            <a
+                                class="page-link"
+                                href="?search={{ search|urlencode }}&brand={{ selected_brand|urlencode }}&page={{ products.next_page_number }}"
+                                aria-label="Next"
+                            >→</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item">
+                            <a
+                                class="page-link"
+                                href="?search={{ search|urlencode }}&page=1"
+                                aria-label="Next"
+                            >→</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
         </div>
-
-
-    {% else %}
-
-
-        <!-- =====================================================
+        <!-- PAGINATION INFO -->
+        <div class="pagination-info">
+            Showing
+            <strong>{{ products.start_index }}</strong>
+            -
+            <strong>{{ products.end_index }}</strong>
+            of
+            <strong>{{ products.paginator.count }}</strong>
+            products
+        </div>
+    {% endif %}
+    </div>
+{% else %}
+    <!-- =====================================================
              EMPTY STATE
         ====================================================== -->
-
-        <div class="empty-state">
-
-            <i class="fas fa-box-open"></i>
-
-            <h4>
-                No Products Found
-            </h4>
-
-            <p>
-
-                {% if search %}
-
-                    No products found matching "{{ search }}".
-
-                {% else %}
-
-                    There are currently no products available.
-
-                {% endif %}
-
-            </p>
-
-        </div>
-
-    {% endif %}
-
+    <div class="empty-state">
+        <i class="fas fa-box-open"></i>
+        <h4>No Products Found</h4>
+        <p>
+            {% if search %}
+                No products found matching "{{ search }}".
+            {% else %}
+                There are currently no products available.
+            {% endif %}
+        </p>
+    </div>
+{% endif %}
 </div>
-
-
 <!-- =========================================================
      DELETE PRODUCT AJAX
 ========================================================= -->
-
 <script>
 
 document.addEventListener("click", function (event) {
@@ -1364,5 +1257,4 @@ document.addEventListener("click", function (event) {
 });
 
 </script>
-
 {% endblock %}

@@ -1140,81 +1140,6 @@
     }
 }
 
-body.cart-page-body .main-content .cart-page .cart-item {
-    margin: 0 0 18px !important;
-    padding: 20px !important;
-    border: 1px solid #c5d4e0 !important;
-    border-radius: 14px !important;
-    background: #fff !important;
-    box-shadow: 0 5px 16px rgba(38,63,88,.08) !important;
-    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
-}
-
-body.cart-page-body .main-content .cart-page .cart-item:hover {
-    border-color: #9bbbd3 !important;
-    box-shadow: 0 9px 22px rgba(38,63,88,.12) !important;
-    transform: translateY(-2px);
-}
-
-body.cart-page-body .main-content .cart-page .cart-item .product-details {
-    padding: 16px !important;
-    border: 1px solid #d7e3ec !important;
-    border-radius: 10px !important;
-    background: #f4f8fb !important;
-}
-
-body.cart-page-body .main-content .cart-page .item-calculation {
-    padding: 18px !important;
-    border: 1px solid #d7e3ec !important;
-    border-radius: 10px !important;
-    background: #f4f8fb !important;
-    color: #263f58 !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-}
-
-body.cart-page-body .main-content .cart-page .item-calculation :is(.calculation-label,.calculation-value,.calculation-formula) {
-    color: #315170 !important;
-    background: transparent !important;
-}
-
-body.cart-page-body .main-content .cart-page .item-calculation .calculation-subtotal {
-    border-color: #c5d4e0 !important;
-    background: transparent !important;
-}
-
-body.cart-page-body .main-content .cart-page .cart-summary {
-    padding: 24px !important;
-    border: 1px solid #c5d4e0 !important;
-    border-radius: 14px !important;
-    background: #eaf1f6 !important;
-    color: #263f58 !important;
-    box-shadow: 0 8px 22px rgba(38,63,88,.10) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-}
-
-body.cart-page-body .main-content .cart-page .cart-summary :is(.summary-title,.summary-row,.summary-row span,.summary-total,.summary-total span) {
-    color: #263f58 !important;
-    background: #eaf1f6 !important;
-}
-
-body.cart-page-body .main-content .cart-page .cart-summary .summary-total {
-    border-color: #b9cbd9 !important;
-}
-
-body:has(.cart-page) .main-content .cart-summary {
-    background: #eaf1f6 !important;
-}
-
-body:has(.cart-page) .main-content .cart-summary :is(.summary-title,.summary-row,.summary-row span,.summary-total,.summary-total span) {
-    background: transparent !important;
-    background-color: transparent !important;
-    background-image: none !important;
-    box-shadow: none !important;
-}
-
     </style>
     <div class="cart-page">
         <h1 class="cart-heading">My Cart</h1>
@@ -1324,6 +1249,9 @@ body:has(.cart-page) .main-content .cart-summary :is(.summary-title,.summary-row
                                     {% if not item.is_out_of_stock and not item.is_invalid %}
                                         <div class="delivery-info">
                                             <span class="free-delivery">FREE delivery</span>
+                                            <br>
+                                            Delivery by
+                                            <strong>Sep 8</strong>
                                         </div>
                                     {% endif %}
                                     {% if item.is_invalid %}

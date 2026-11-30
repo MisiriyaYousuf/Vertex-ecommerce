@@ -8,7 +8,13 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from .forms import CategoryOfferForm, ProductOfferForm, ReferralOfferForm
-from .models import CategoryOffer, ProductOffer, ReferralOffer, ReferralProfile, ReferralReward
+from .models import (
+    CategoryOffer,
+    ProductOffer,
+    ReferralOffer,
+    ReferralProfile,
+    ReferralReward,
+)
 from .services import get_referral_profile
 
 
@@ -21,7 +27,9 @@ def _offer_configuration_context(**extra):
         "product_offer_form": ProductOfferForm(),
         "category_offer_form": CategoryOfferForm(),
         "referral_offer_form": ReferralOfferForm(),
-        "product_offers": ProductOffer.objects.select_related("product", "product__category"),
+        "product_offers": ProductOffer.objects.select_related(
+            "product", "product__category"
+        ),
         "category_offers": CategoryOffer.objects.select_related("category"),
         "referral_offers": ReferralOffer.objects.all(),
     }
@@ -49,7 +57,11 @@ def offer_management(request):
             messages.success(request, "Offer created successfully.")
             return redirect("customadmin:offer_list")
         messages.error(request, "Please correct the errors below.")
-        return render(request, "offer_management.html", _offer_configuration_context(**{context_key: form}))
+        return render(
+            request,
+            "offer_management.html",
+            _offer_configuration_context(**{context_key: form}),
+        )
     return render(request, "offer_management.html", _offer_configuration_context())
 
 
@@ -82,12 +94,14 @@ def offer_list(request):
                     if offer.discount_type == ReferralOffer.PERCENTAGE
                     else f"₹{offer.discount_value}"
                 )
-            combined_offers.append({
-                "offer": offer,
-                "offer_type": offer_type,
-                "target_name": target_name,
-                "discount_label": discount_label,
-            })
+            combined_offers.append(
+                {
+                    "offer": offer,
+                    "offer_type": offer_type,
+                    "target_name": target_name,
+                    "discount_label": discount_label,
+                }
+            )
     combined_offers.sort(key=lambda item: item["offer"].created_at, reverse=True)
     page_obj = Paginator(combined_offers, 5).get_page(request.GET.get("page"))
     return render(request, "offer_list.html", {"offers": page_obj})
@@ -119,7 +133,9 @@ def edit_offer(request, offer_type, offer_id):
             return redirect("customadmin:offer_list")
     else:
         form = form_class(instance=offer)
-    return render(request, "offer_form.html", {"form": form, "offer": offer, "offer_label": label})
+    return render(
+        request, "offer_form.html", {"form": form, "offer": offer, "offer_label": label}
+    )
 
 
 @login_required
@@ -148,13 +164,21 @@ def delete_offer(request, offer_type, offer_id):
 @never_cache
 def referral_dashboard(request):
     profile = get_referral_profile(request.user)
-    invite_url = request.build_absolute_uri(reverse("offers:referral_signup", kwargs={"token": profile.token}))
-    rewards = ReferralReward.objects.filter(referrer=request.user).select_related("referred_user", "coupon")
-    return render(request, "referral_dashboard.html", {
-        "referral_profile": profile,
-        "invite_url": invite_url,
-        "rewards": rewards,
-    })
+    invite_url = request.build_absolute_uri(
+        reverse("offers:referral_signup", kwargs={"token": profile.token})
+    )
+    rewards = ReferralReward.objects.filter(referrer=request.user).select_related(
+        "referred_user", "coupon"
+    )
+    return render(
+        request,
+        "referral_dashboard.html",
+        {
+            "referral_profile": profile,
+            "invite_url": invite_url,
+            "rewards": rewards,
+        },
+    )
 
 
 @never_cache

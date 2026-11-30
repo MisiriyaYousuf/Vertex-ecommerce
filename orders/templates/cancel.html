@@ -1,13 +1,25 @@
 {% extends "user_base.html" %}
-
+{% load static %}
 {% block content %}
+    <style>
+    /* Use the order details page's clear hero image and blue palette. */
+    body:has(.cancel-page) {
+        background: url("{% static 'images/hero.png' %}") center center / cover fixed no-repeat !important;
+        background-color: #315170 !important;
+    }
 
-<style>
+    body:has(.cancel-page) .main-content { background: transparent !important; }
+
     .cancel-page {
         max-width: 1000px;
         margin: 40px auto;
         padding: 0 20px 50px;
-        color: #fff;
+        color: #263f58;
+    }
+
+    .cancel-page :is(h2, h3, strong, label, .product-name, .product-description,
+        .product-quantity, .product-amount, .no-image, .reason-label) {
+        color: #263f58;
     }
 
     .cancel-header {
@@ -18,56 +30,48 @@
         margin-bottom: 25px;
     }
 
-    .cancel-header h1 {
+    .cancel-page .cancel-header h1 {
         margin: 0;
         font-size: 28px;
         font-weight: 700;
+        color: #fff !important;
+        text-shadow: 0 2px 5px rgba(20, 38, 54, 0.9);
     }
 
-    .cancel-header p {
+    .cancel-page .cancel-header p {
         margin: 7px 0 0;
-        color: rgba(255,255,255,0.60);
+        color: #fff !important;
         font-size: 14px;
+        text-shadow: 0 2px 5px rgba(20, 38, 54, 0.9);
     }
 
-    .back-btn {
+    .main-content .cancel-page .back-btn {
         display: inline-flex;
         align-items: center;
         gap: 7px;
         padding: 9px 15px;
         border-radius: 9px;
         text-decoration: none;
-        color: rgba(255,255,255,0.78);
-        background: rgba(255,255,255,0.045);
-        border: 1px solid rgba(255,255,255,0.13);
+        color: #315170 !important;
+        background: #dce8f1 !important;
+        border: 1px solid #315170 !important;
         transition: 0.2s ease;
         cursor: pointer;
         font-size: 13px;
     }
 
-    .back-btn:hover {
-        color: #fff;
-        background: rgba(255,255,255,0.09);
-        border-color: rgba(255,255,255,0.22);
+    .main-content .cancel-page .back-btn:hover {
+        color: #244766 !important;
+        background: #c9dceb !important;
+        border-color: #789dbb !important;
     }
 
-    .glass-card {
-        background: linear-gradient(
-            145deg,
-            rgba(73,46,91,0.58),
-            rgba(45,27,61,0.50)
-        );
-
-        border: 1px solid rgba(255,255,255,0.15);
-
-        box-shadow:
-            0 15px 40px rgba(20,12,30,0.28),
-            inset 0 1px 0 rgba(255,255,255,0.05);
-
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-
-        border-radius: 16px;
+    .content-card {
+        background: #fff;
+        border: 1px solid #c5d4e0;
+        box-shadow: 0 5px 16px rgba(38,63,88,.08);
+        border-radius: 12px;
+        color: #263f58;
     }
 
     .cancel-card {
@@ -78,6 +82,7 @@
         margin: 0 0 18px;
         font-size: 18px;
         font-weight: 650;
+        color: #263f58;
     }
 
     /* Complete order option */
@@ -92,22 +97,22 @@
 
         border-radius: 11px;
 
-        background: rgba(255,255,255,0.035);
-        border: 1px solid rgba(255,255,255,0.09);
+        background: #eaf1f6;
+        border: 1px solid #c5d4e0;
 
         cursor: pointer;
         transition: 0.2s ease;
     }
 
     .complete-order-box:hover {
-        background: rgba(255,255,255,0.06);
-        border-color: rgba(255,255,255,0.18);
+        background: #dce8f1;
+        border-color: #9bbbd3;
     }
 
     .complete-order-box input {
         width: 17px;
         height: 17px;
-        accent-color: #b98cff;
+        accent-color: #315170;
         cursor: pointer;
     }
 
@@ -117,8 +122,18 @@
         margin-bottom: 4px;
     }
 
+    /* The shared base stylesheet gives every "content" class a white card. */
+    .main-content .cancel-page .complete-order-content {
+        display: contents !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
+        box-shadow: none !important;
+    }
+
     .complete-order-content span {
-        color: rgba(255,255,255,0.52);
+        color: #526b80;
         font-size: 12px;
     }
 
@@ -140,15 +155,14 @@
 
         border-radius: 12px;
 
-        background: rgba(255,255,255,0.035);
-        border: 1px solid rgba(255,255,255,0.08);
+        background: #eaf1f6;
+        border: 1px solid #c5d4e0;
 
-        transition: 0.2s ease;
     }
 
     .cancel-product:hover {
-        background: rgba(255,255,255,0.055);
-        border-color: rgba(255,255,255,0.15);
+        background: #eaf1f6;
+        border-color: #c5d4e0;
     }
 
     .cancel-product.disabled-product {
@@ -159,7 +173,7 @@
     .product-checkbox {
         width: 17px;
         height: 17px;
-        accent-color: #b98cff;
+        accent-color: #315170;
         cursor: pointer;
     }
 
@@ -175,8 +189,8 @@
 
         overflow: hidden;
 
-        background: rgba(255,255,255,0.035);
-        border: 1px solid rgba(255,255,255,0.09);
+        background: #fff;
+        border: 1px solid #c5d4e0;
 
         display: flex;
         align-items: center;
@@ -192,7 +206,7 @@
     }
 
     .no-image {
-        color: rgba(255,255,255,0.35);
+        color: #6f8193;
         font-size: 11px;
     }
 
@@ -206,8 +220,17 @@
         font-weight: 650;
     }
 
+    .main-content .cancel-page .product-name,
+    .main-content .cancel-page .product-name:hover,
+    .main-content .cancel-page .product-name:focus,
+    .main-content .cancel-page .product-name:active {
+        color: #263f58 !important;
+        -webkit-text-fill-color: #263f58 !important;
+        text-decoration: none !important;
+    }
+
     .product-description {
-        color: rgba(255,255,255,0.52);
+        color: #526b80;
         font-size: 12px;
         line-height: 1.5;
 
@@ -218,7 +241,7 @@
 
     .product-quantity {
         margin-top: 6px;
-        color: rgba(255,255,255,0.42);
+        color: #6f8193;
         font-size: 11px;
     }
 
@@ -235,8 +258,8 @@
         border-radius: 6px;
         font-size: 10px;
         font-weight: 600;
-        background: rgba(255,255,255,0.06);
-        color: rgba(255,255,255,0.50);
+        background: #dce8f1;
+        color: #315170;
     }
 
     /* Reason */
@@ -250,7 +273,7 @@
         margin-bottom: 9px;
         font-size: 13px;
         font-weight: 600;
-        color: rgba(255,255,255,0.82);
+        color: #263f58;
     }
 
     .reason-select {
@@ -259,10 +282,10 @@
 
         border-radius: 10px;
 
-        color: #fff;
-        background: rgba(255,255,255,0.045);
+        color: #263f58;
+        background: #fff;
 
-        border: 1px solid rgba(255,255,255,0.13);
+        border: 1px solid #c5d4e0;
 
         outline: none;
         font-size: 13px;
@@ -272,12 +295,12 @@
     }
 
     .reason-select:focus {
-        border-color: rgba(210,160,255,0.45);
-        background: rgba(255,255,255,0.06);
+        border-color: #789dbb;
+        background: #eaf1f6;
     }
 
     .reason-select option {
-        color: #222;
+        color: #263f58;
         background: #fff;
     }
 
@@ -312,10 +335,9 @@
 
         border-radius: 9px;
 
-        color: #fff;
-        background: rgba(190,100,100,0.18);
-
-        border: 1px solid rgba(255,120,120,0.22);
+        color: #315170;
+        background: #dce8f1;
+        border: 1px solid #315170;
 
         font-size: 13px;
         font-weight: 650;
@@ -325,8 +347,9 @@
     }
 
     .cancel-submit:hover {
-        background: rgba(220,100,100,0.25);
-        border-color: rgba(255,150,150,0.32);
+        background: #c9dceb;
+        border-color: #789dbb;
+        color: #244766;
     }
 
     /* Responsive */
@@ -360,367 +383,178 @@
             width: 100%;
         }
     }
-</style>
-
-
-<div class="cancel-page">
-
-    <!-- =====================================================
+    </style>
+    <div class="cancel-page">
+        <!-- =====================================================
          HEADER
     ====================================================== -->
-
-    <div class="cancel-header">
-
-        <div>
-            <h1>Cancel Order</h1>
-
-            <p>
-                Order #{{ order.id }}
-            </p>
+        <div class="cancel-header">
+            <div>
+                <h1>Cancel Order</h1>
+                <p>Order #{{ order.id }}</p>
+            </div>
+            <!-- BACK TO ORDER -->
+            <a
+                href="{% url 'orders:view_order_detail' order.id %}"
+                class="back-btn"
+            >← Back to Order</a>
         </div>
-
-
-        <!-- BACK TO ORDER -->
-        <a href="{% url 'orders:view_order_detail' order.id %}" class="back-btn">← Back to Order</a>
-
-    </div>
-
-
-    <!-- =====================================================
+        <!-- =====================================================
          MESSAGES
     ====================================================== -->
-
-    {% if messages %}
-
-        <div class="messages">
-
-            {% for message in messages %}
-
-                <div class="message">
-                    {{ message }}
-                </div>
-
-            {% endfor %}
-
-        </div>
-
-    {% endif %}
-
-
-    <!-- =====================================================
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <!-- =====================================================
          CANCELLATION FORM
     ====================================================== -->
-
-    <form
-        method="POST"
-        action="{% url 'orders:cancel_order' %}"
-    >
-
-        {% csrf_token %}
-
-
-
-        <input
-            type="hidden"
-            name="order_id"
-            value="{{ order.id }}"
-        >
-
-
-        <div class="glass-card cancel-card">
-
-            <h2 class="section-title">
-                Select Products to Cancel
-            </h2>
-
-
-            <!-- =================================================
+        <form method="post" action="{% url 'orders:cancel_order' %}">
+            {% csrf_token %}
+            <input type="hidden" name="order_id" value="{{ order.id }}">
+            <div class="content-card cancel-card">
+                <h2 class="section-title">Select Products to Cancel</h2>
+                <!-- =================================================
                  COMPLETE ORDER
             ================================================== -->
-
-            <label class="complete-order-box">
-
-                <input
-                    type="checkbox"
-                    name="cancel_complete_order"
-                    value="yes"
-                    id="completeOrder"
-                >
-
-                <div class="complete-order-content">
-
-                    <strong>
-                        Cancel Complete Order
-                    </strong>
-
-                    <span>
-                        Select this to cancel all products in this order.
-                    </span>
-
-                </div>
-
-            </label>
-
-
-            <!-- =================================================
+                <label class="complete-order-box">
+                    <input
+                        type="checkbox"
+                        name="cancel_complete_order"
+                        value="yes"
+                        id="completeOrder"
+                    >
+                    <div class="complete-order-content">
+                        <strong>Cancel Complete Order</strong>
+                        <span>Select this to cancel all products in this order.</span>
+                    </div>
+                </label>
+                <!-- =================================================
                  PRODUCTS
             ================================================== -->
-
-            <div class="product-list">
-
-                {% for item in items %}
-
-                    <label
-                        class="cancel-product
-                        {% if item.is_cancelled or item.is_returned %}
-                            disabled-product
-                        {% endif %}"
-                    >
-
-                        <!-- PRODUCT CHECKBOX -->
-
-                        <input
-                            type="checkbox"
-                            class="product-checkbox"
-                            name="selected_items"
-                            value="{{ item.id }}"
-                            {% if item.is_cancelled or item.is_returned %}
-                                disabled
-                            {% endif %}
+                <div class="product-list">
+                    {% for item in items %}
+                        <label
+                            class="cancel-product {% if item.is_cancelled or item.is_returned %} disabled-product {% endif %}"
                         >
-
-
-                        <!-- IMAGE -->
-
-                        <div class="product-image-box">
-
-                            {% if item.variant %}
-
-                                {% if item.variant.main_image %}
-
+                            <!-- PRODUCT CHECKBOX -->
+                            <input
+                                type="checkbox"
+                                class="product-checkbox"
+                                name="selected_items"
+                                value="{{ item.id }}"
+                                {% if item.is_cancelled or item.is_returned %} disabled {% endif %}
+                            >
+                            <!-- IMAGE -->
+                            <div class="product-image-box">
+                                {% if item.variant %}
+                                    {% if item.variant.main_image %}
+                                        <img
+                                            class="product-image"
+                                            src="{{ item.variant.main_image.image.url }}"
+                                            alt="{{ item.product_name }}"
+                                        >
+                                    {% elif item.variant.images.all %}
+                                        {% with first_image=item.variant.images.all|first %}
+                                            {% if first_image %}
+                                                <img
+                                                    class="product-image"
+                                                    src="{{ first_image.image.url }}"
+                                                    alt="{{ item.product_name }}"
+                                                >
+                                            {% else %}
+                                                <span class="no-image">No Image</span>
+                                            {% endif %}
+                                        {% endwith %}
+                                    {% else %}
+                                        <span class="no-image">No Image</span>
+                                    {% endif %}
+                                {% elif item.product.primary_image %}
                                     <img
                                         class="product-image"
-                                        src="{{ item.variant.main_image.image.url }}"
+                                        src="{{ item.product.primary_image.image.url }}"
                                         alt="{{ item.product_name }}"
                                     >
-
-                                {% elif item.variant.images.all %}
-
-                                    {% with first_image=item.variant.images.all|first %}
-
+                                {% elif item.product.images.all %}
+                                    {% with first_image=item.product.images.all|first %}
                                         {% if first_image %}
-
                                             <img
                                                 class="product-image"
                                                 src="{{ first_image.image.url }}"
                                                 alt="{{ item.product_name }}"
                                             >
-
                                         {% else %}
-
-                                            <span class="no-image">
-                                                No Image
-                                            </span>
-
+                                            <span class="no-image">No Image</span>
                                         {% endif %}
-
                                     {% endwith %}
-
                                 {% else %}
-
-                                    <span class="no-image">
-                                        No Image
-                                    </span>
-
+                                    <span class="no-image">No Image</span>
                                 {% endif %}
-
-                            {% elif item.product.primary_image %}
-
-                                <img
-                                    class="product-image"
-                                    src="{{ item.product.primary_image.image.url }}"
-                                    alt="{{ item.product_name }}"
-                                >
-
-                            {% elif item.product.images.all %}
-
-                                {% with first_image=item.product.images.all|first %}
-
-                                    {% if first_image %}
-
-                                        <img
-                                            class="product-image"
-                                            src="{{ first_image.image.url }}"
-                                            alt="{{ item.product_name }}"
-                                        >
-
+                            </div>
+                            <!-- PRODUCT DETAILS -->
+                            <div class="product-info">
+                                <h3 class="product-name">{{ item.product_name }}</h3>
+                                <div class="product-description">
+                                    {% if item.product.description %}
+                                        {{ item.product.description }}
                                     {% else %}
-
-                                        <span class="no-image">
-                                            No Image
-                                        </span>
-
+                                        No description available.
                                     {% endif %}
-
-                                {% endwith %}
-
-                            {% else %}
-
-                                <span class="no-image">
-                                    No Image
-                                </span>
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <!-- PRODUCT DETAILS -->
-
-                        <div class="product-info">
-
-                            <h3 class="product-name">
-                                {{ item.product_name }}
-                            </h3>
-
-
-                            <div class="product-description">
-
-                                {% if item.product.description %}
-
-                                    {{ item.product.description }}
-
-                                {% else %}
-
-                                    No description available.
-
+                                </div>
+                                <div class="product-quantity">Quantity: {{ item.quantity }}</div>
+                                {% if item.is_cancelled %}
+                                    <span class="item-status">Already Cancelled</span>
+                                {% elif item.is_returned %}
+                                    <span class="item-status">Already Returned</span>
                                 {% endif %}
-
                             </div>
-
-
-                            <div class="product-quantity">
-                                Quantity: {{ item.quantity }}
-                            </div>
-
-
-                            {% if item.is_cancelled %}
-
-                                <span class="item-status">
-                                    Already Cancelled
-                                </span>
-
-                            {% elif item.is_returned %}
-
-                                <span class="item-status">
-                                    Already Returned
-                                </span>
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <!-- AMOUNT -->
-
-                        <div class="product-amount">
-                            ₹{{ item.item_total }}
-                        </div>
-
-                    </label>
-
-                {% empty %}
-
-                    <div class="message">
-                        No items are available for cancellation.
-                    </div>
-
-                {% endfor %}
-
-            </div>
-
-
-            <!-- =================================================
+                            <!-- AMOUNT -->
+                            <div class="product-amount">₹{{ item.item_total }}</div>
+                        </label>
+                    {% empty %}
+                        <div class="message">No items are available for cancellation.</div>
+                    {% endfor %}
+                </div>
+                <!-- =================================================
                  REASON
             ================================================== -->
-
-            <div class="reason-section">
-
-                <label
-                    for="cancellation_reason"
-                    class="reason-label"
-                >
-                    Reason for Cancellation
-                </label>
-
-
-                <select
-                    name="cancellation_reason"
-                    id="cancellation_reason"
-                    class="reason-select"
-                    required
-                >
-
-                    <option value="">
-                        Select a reason
-                    </option>
-
-                    <option value="Ordered by mistake">
-                        Ordered by mistake
-                    </option>
-
-                    <option value="Found a better price">
-                        Found a better price
-                    </option>
-
-                    <option value="No longer needed">
-                        No longer needed
-                    </option>
-
-                    <option value="Changed my mind">
-                        Changed my mind
-                    </option>
-
-                    <option value="Product details were incorrect">
-                        Product details were incorrect
-                    </option>
-
-                    <option value="Delivery is taking too long">
-                        Delivery is taking too long
-                    </option>
-
-                    <option value="Other">
-                        Other
-                    </option>
-
-                </select>
-
-            </div>
-
-
-            <!-- =================================================
+                <div class="reason-section">
+                    <label for="cancellation_reason" class="reason-label">
+                        Reason for Cancellation
+                    </label>
+                    <select
+                        name="cancellation_reason"
+                        id="cancellation_reason"
+                        class="reason-select"
+                        required
+                    >
+                        <option value="">Select a reason</option>
+                        <option value="Ordered by mistake">Ordered by mistake</option>
+                        <option value="Found a better price">Found a better price</option>
+                        <option value="No longer needed">No longer needed</option>
+                        <option value="Changed my mind">Changed my mind</option>
+                        <option value="Product details were incorrect">
+                            Product details were incorrect
+                        </option>
+                        <option value="Delivery is taking too long">
+                            Delivery is taking too long
+                        </option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <!-- =================================================
                  SUBMIT
             ================================================== -->
-
-            <div class="submit-section">
-
-                <button
-                    type="submit"
-                    class="cancel-submit"
-                >
-                    Request to Cancel
-                </button>
-
+                <div class="submit-section">
+                    <button type="submit" class="cancel-submit">Request to Cancel</button>
+                </div>
             </div>
-
-        </div>
-
-    </form>
-
-</div>
-
-
-<script>
+        </form>
+    </div>
+    <script>
 
     const completeOrder =
         document.getElementById("completeOrder");
@@ -772,6 +606,5 @@
 
     });
 
-</script>
-
+    </script>
 {% endblock %}
