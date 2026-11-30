@@ -1,13 +1,10 @@
-
-{% extends 'admin_base.html' %}
+{% extends "admin_base.html" %}
 {% load static %}
-
 {% block title %}Dashboard - Admin Panel{% endblock %}
 {% block navbar_icon %}chart-pie{% endblock %}
 {% block navbar_title %}Dashboard{% endblock %}
-
 {% block extra_css %}
-<style>
+    <style>
     :root {
         --dashboard-blue: #315170;
         --dashboard-black: #17191c;
@@ -467,371 +464,509 @@
             transition-duration: .01ms !important;
         }
     }
-</style>
+
+    /* Modern dashboard treatment */
+    :root {
+        --dashboard-blue: #315170;
+        --dashboard-black: #1d2935;
+        --dashboard-muted: #718096;
+        --dashboard-border: #e5ebf1;
+        --dashboard-soft: #f5f8fb;
+    }
+
+    .page-content {
+        padding: clamp(16px, 2.5vw, 34px) !important;
+        background: #f5f8fb;
+    }
+
+    .welcome-section {
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 22px;
+        padding: 28px 32px;
+        border: 0;
+        border-radius: 18px;
+        background: linear-gradient(120deg, #263f58 0%, #315170 58%, #587795 100%);
+        box-shadow: 0 12px 28px rgba(38, 63, 88, .18);
+        text-align: left;
+    }
+
+    .welcome-section::after {
+        position: absolute;
+        top: -74px;
+        right: -32px;
+        width: 245px;
+        height: 245px;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 50%;
+        box-shadow: 0 0 0 30px rgba(255,255,255,.035), 0 0 0 62px rgba(255,255,255,.025);
+        content: "";
+        pointer-events: none;
+    }
+
+    .welcome-section h2 {
+        position: relative;
+        z-index: 1;
+        margin-bottom: 6px;
+        color: #fff;
+        font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+        font-weight: 700;
+        letter-spacing: -.025em;
+    }
+
+    .welcome-section p {
+        position: relative;
+        z-index: 1;
+        color: rgba(255,255,255,.78);
+        font-size: .95rem;
+    }
+
+    .row.g-4 {
+        --bs-gutter-y: 1rem;
+        --bs-gutter-x: 1rem;
+    }
+
+    .stats-card {
+        display: grid;
+        grid-template-columns: 52px minmax(0, 1fr);
+        grid-template-rows: 1fr auto;
+        align-items: center;
+        min-height: 112px;
+        padding: 20px;
+        border: 1px solid var(--dashboard-border);
+        border-bottom: 1px solid var(--dashboard-border);
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 0 5px 16px rgba(38, 63, 88, .055);
+        text-align: left;
+        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+
+    .stats-card:hover {
+        transform: translateY(-3px);
+        border-color: #c8d7e4;
+        box-shadow: 0 12px 24px rgba(38, 63, 88, .11);
+    }
+
+    .stats-card .icon {
+        grid-column: 1;
+        grid-row: 1 / 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        margin: 0;
+        border-radius: 13px;
+        background: #edf3f8;
+        color: var(--dashboard-blue) !important;
+        font-size: 18px;
+    }
+
+    .stats-card .icon i { color: inherit !important; }
+    .stats-card.users .icon { background: #eaf1f7; color: #315170 !important; }
+    .stats-card.products .icon { background: #e8f4ef; color: #23815b !important; }
+    .stats-card.categories .icon { background: #fff4df; color: #b27614 !important; }
+    .stats-card.orders .icon { background: #e9f1fb; color: #3568a8 !important; }
+    .stats-card.returns .icon { background: #fff0ed; color: #c15d4c !important; }
+    .stats-card.sales .icon { background: #e8f4ef; color: #23815b !important; }
+
+    .stats-card h3 {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: end;
+        color: var(--dashboard-black);
+        font-size: clamp(1.35rem, 2vw, 1.75rem);
+        font-weight: 750;
+        letter-spacing: -.035em;
+    }
+
+    .stats-card p {
+        grid-column: 2;
+        grid-row: 2;
+        align-self: start;
+        margin-top: 4px;
+        color: var(--dashboard-muted);
+        font-size: .7rem;
+        font-weight: 700;
+        letter-spacing: .055em;
+    }
+
+    .analysis-section { margin-top: 34px; }
+
+    .analysis-heading { margin: 0 2px 16px; }
+
+    .analysis-heading h3 {
+        color: var(--dashboard-black);
+        font-size: 1.25rem;
+        letter-spacing: -.02em;
+    }
+
+    .analysis-heading h3 i { margin-right: 7px; color: var(--dashboard-blue); }
+
+    .analysis-filter {
+        padding: 18px;
+        border: 1px solid var(--dashboard-border);
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 0 5px 16px rgba(38, 63, 88, .04);
+    }
+
+    .filter-control {
+        height: 42px;
+        border-color: #d7e0e8;
+        border-radius: 9px;
+    }
+
+    .dashboard-btn { height: 42px; border-radius: 9px; }
+
+    .analysis-panel {
+        margin-bottom: 18px;
+        padding: 22px;
+        border: 1px solid var(--dashboard-border);
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 5px 18px rgba(38, 63, 88, .05);
+    }
+
+    .analysis-panel:hover { transform: translateY(-2px); }
+
+    .panel-title { margin-bottom: 20px; }
+    .panel-title h4 { color: var(--dashboard-black); font-size: .98rem; }
+    .panel-icon { width: 42px; height: 42px; border-radius: 12px; }
+
+    .ranking-table { border-collapse: separate; border-spacing: 0; }
+    .ranking-table th { padding: 12px 10px; background: #f5f8fb; }
+    .ranking-table th:first-child { border-radius: 9px 0 0 0; }
+    .ranking-table th:last-child { border-radius: 0 9px 0 0; }
+    .ranking-table td { padding: 13px 10px; }
+    .ranking-table tbody tr:hover { background: #f8fafc; }
+
+    @media (max-width: 576px) {
+        .welcome-section { padding: 22px 20px; border-radius: 14px; }
+        .stats-card { min-height: 98px; padding: 14px; }
+        .stats-card .icon { width: 38px; height: 38px; }
+        .analysis-filter { padding: 14px; }
+    }
+    </style>
 {% endblock %}
-
-
 {% block content %}
-
-<!-- EXISTING WELCOME SECTION -->
-<div class="welcome-section">
-    <h2>Welcome back, {{ user.username }}!</h2>
-    <p>Here's an overview of your e-commerce store</p>
-</div>
-
-<!-- EXISTING SIX SUMMARY CARDS -->
-<div class="row g-4">
-
-    <div class="col-6 col-md-4 col-lg-4">
-        <div class="stats-card users">
-            <span class="icon"><i class="fas fa-users text-primary"></i></span>
-            <h3>{{ user_count|default:"0" }}</h3>
-            <p>Registered Users</p>
-        </div>
+    <!-- EXISTING WELCOME SECTION -->
+    <div class="welcome-section">
+        <h2>Welcome back, {{ user.username }}!</h2>
+        <p>Here's an overview of your e-commerce store</p>
     </div>
-
-    <div class="col-6 col-md-4 col-lg-4">
-        <div class="stats-card products">
-            <span class="icon"><i class="fas fa-box text-success"></i></span>
-            <h3>{{ product_count|default:"0" }}</h3>
-            <p>Products</p>
-        </div>
-    </div>
-
-    <div class="col-6 col-md-4 col-lg-4">
-        <div class="stats-card categories">
-            <span class="icon"><i class="fas fa-tags text-warning"></i></span>
-            <h3>{{ category_count|default:"0" }}</h3>
-            <p>Categories</p>
-        </div>
-    </div>
-
-    <div class="col-6 col-md-4 col-lg-4">
-        <div class="stats-card orders">
-            <span class="icon"><i class="fas fa-shopping-cart text-info"></i></span>
-            <h3>{{ order_count|default:"0" }}</h3>
-            <p>Orders</p>
-        </div>
-    </div>
-
-    <div class="col-6 col-md-4 col-lg-4">
-        <div class="stats-card returns">
-            <span class="icon"><i class="fas fa-undo text-danger"></i></span>
-            <h3>{{ return_count|default:"0" }}</h3>
-            <p>Returns</p>
-        </div>
-    </div>
-
-    <div class="col-6 col-md-4 col-lg-4">
-        <div class="stats-card sales">
-            <span class="icon"><i class="fas fa-chart-line text-success"></i></span>
-            <h3>₹ {{ total_sales|default:"0.00" }}</h3>
-            <p>Total Sales</p>
-        </div>
-    </div>
-
-</div>
-
-
-<!-- NEW SALES ANALYSIS SECTION -->
-<section class="analysis-section">
-
-    <div class="analysis-heading">
-        <div>
-            <h3><i class="fas fa-chart-line"></i> Sales Analysis</h3>
-            <p>Analyze revenue, orders and your best-selling items.</p>
-        </div>
-        
-    </div>
-
-    <!-- FILTER -->
-    <div class="analysis-filter">
-        <form method="get" action="" id="sales-filter-form" class="filter-form">
-
-            <div class="filter-field">
-                <label for="period">Filter By</label>
-                <select class="filter-control" name="period" id="period">
-                    <option value="yearly"
-                        {% if period == "yearly" %}selected{% endif %}>
-                        Yearly
-                    </option>
-                    <option value="monthly"
-                        {% if period == "monthly" %}selected{% endif %}>
-                        Monthly
-                    </option>
-                    <option value="weekly"
-                        {% if period == "weekly" %}selected{% endif %}>
-                        Weekly (Last 7 Days)
-                    </option>
-                    <option value="custom"
-                        {% if period == "custom" %}selected{% endif %}>
-                        Custom Date Range
-                    </option>
-                </select>
+    <!-- EXISTING SIX SUMMARY CARDS -->
+    <div class="row g-4">
+        <div class="col-6 col-md-4 col-lg-4">
+            <div class="stats-card users">
+                <span class="icon"><i class="fas fa-users text-primary"></i></span>
+                <h3>{{ user_count|default:"0" }}</h3>
+                <p>Registered Users</p>
             </div>
-
-            <!-- YEAR: visible for yearly and monthly -->
-            <div class="filter-field" id="year-field">
-                <label for="year">Select Year</label>
-                <select class="filter-control" name="year" id="year">
-                    {% for y in year_choices %}
-                    <option value="{{ y }}"
-                        {% if selected_year == y %}selected{% endif %}>
-                        {{ y }}
-                    </option>
-                    {% empty %}
-                    <option value="{{ selected_year }}" selected>
-                        {{ selected_year }}
-                    </option>
-                    {% endfor %}
-                </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg-4">
+            <div class="stats-card products">
+                <span class="icon"><i class="fas fa-box text-success"></i></span>
+                <h3>{{ product_count|default:"0" }}</h3>
+                <p>Products</p>
             </div>
-
-            <!-- MONTH: visible only for monthly -->
-            <div class="filter-field filter-hidden" id="month-field">
-                <label for="month">Select Month</label>
-                <select class="filter-control" name="month" id="month">
-                    {% for month_number, month_name in month_choices %}
-                    <option value="{{ month_number }}"
-                        {% if selected_month == month_number %}selected{% endif %}>
-                        {{ month_name }}
-                    </option>
-                    {% endfor %}
-                </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg-4">
+            <div class="stats-card categories">
+                <span class="icon"><i class="fas fa-tags text-warning"></i></span>
+                <h3>{{ category_count|default:"0" }}</h3>
+                <p>Categories</p>
             </div>
-
-            <!-- CUSTOM DATE FIELDS -->
-            <div class="filter-field filter-hidden" id="date-from-field">
-                <label for="date_from">From Date</label>
-                <input class="filter-control" type="date"
-                       name="date_from" id="date_from"
-                       value="{{ date_from }}">
+        </div>
+        <div class="col-6 col-md-4 col-lg-4">
+            <div class="stats-card orders">
+                <span class="icon"><i class="fas fa-shopping-cart text-info"></i></span>
+                <h3>{{ order_count|default:"0" }}</h3>
+                <p>Orders</p>
             </div>
-
-            <div class="filter-field filter-hidden" id="date-to-field">
-                <label for="date_to">To Date</label>
-                <input class="filter-control" type="date"
-                       name="date_to" id="date_to"
-                       value="{{ date_to }}">
+        </div>
+        <div class="col-6 col-md-4 col-lg-4">
+            <div class="stats-card returns">
+                <span class="icon"><i class="fas fa-undo text-danger"></i></span>
+                <h3>{{ return_count|default:"0" }}</h3>
+                <p>Returns</p>
             </div>
-
-            <div class="filter-actions">
-                <button type="submit" class="dashboard-btn">
-                    <i class="fas fa-filter"></i> Apply
-                </button>
-
-                <a href="{{ request.path }}"
-                   class="dashboard-btn secondary">
-                    <i class="fas fa-redo"></i> Reset
-                </a>
+        </div>
+        <div class="col-6 col-md-4 col-lg-4">
+            <div class="stats-card sales">
+                <span class="icon"><i class="fas fa-chart-line text-success"></i></span>
+                <h3>₹ {{ total_sales|default:"0.00" }}</h3>
+                <p>Total Sales</p>
             </div>
-
-        </form>
+        </div>
     </div>
-
-
-    <!-- REVENUE AND ORDER CHARTS -->
-    <div class="chart-row">
-
-        <div class="analysis-panel">
-            <div class="panel-title">
-                <div>
-                    <h4><i class="fas fa-chart-area"></i> Revenue Overview</h4>
-                    <p>Revenue from delivered orders</p>
+    <!-- NEW SALES ANALYSIS SECTION -->
+    <section class="analysis-section">
+        <div class="analysis-heading">
+            <div>
+                <h3><i class="fas fa-chart-line"></i> Sales Analysis</h3>
+                <p>Analyze revenue, orders and your best-selling items.</p>
+            </div>
+        </div>
+        <!-- FILTER -->
+        <div class="analysis-filter">
+            <form method="get" action="" id="sales-filter-form" class="filter-form">
+                <div class="filter-field">
+                    <label for="period">Filter By</label>
+                    <select class="filter-control" name="period" id="period">
+                        <option value="yearly" {% if period == "yearly" %}selected{% endif %}>
+                            Yearly
+                        </option>
+                        <option value="monthly" {% if period == "monthly" %}selected{% endif %}>
+                            Monthly
+                        </option>
+                        <option value="weekly" {% if period == "weekly" %}selected{% endif %}>
+                            Weekly (Last 7 Days)
+                        </option>
+                        <option value="custom" {% if period == "custom" %}selected{% endif %}>
+                            Custom Date Range
+                        </option>
+                    </select>
                 </div>
-                <span class="panel-icon">
-                    <i class="fa fa-inr" aria-hidden="true"></i>
-                </span>
-            </div>
-
-            <div class="chart-container">
-                <canvas id="revenueChart"></canvas>
-            </div>
-        </div>
-
-        <div class="analysis-panel">
-            <div class="panel-title">
-                <div>
-                    <h4><i class="fas fa-chart-bar"></i> Order Overview</h4>
-                    <p>Delivered orders by date</p>
-                </div>
-                <span class="panel-icon">
-                    <i class="fas fa-shopping-cart"></i>
-                </span>
-            </div>
-
-            <div class="chart-container">
-                <canvas id="ordersChart"></canvas>
-            </div>
-        </div>
-
-    </div>
-
-
-    <!-- TOP 10 RANKINGS -->
-    <div class="analysis-heading">
-        <div>
-            <h3><i class="fas fa-trophy"></i> Best Sellers</h3>
-            <p>Top-performing items for the selected reporting period.</p>
-        </div>
-    </div>
-
-    <div class="ranking-grid">
-
-        <!-- TOP PRODUCTS -->
-        <div class="analysis-panel">
-            <div class="panel-title">
-                <div>
-                    <h4>Best Selling Products</h4>
-                    <p>Top 10 by units sold</p>
-                </div>
-                <span class="panel-icon"><i class="fas fa-box"></i></span>
-            </div>
-
-            <div class="ranking-table-wrap">
-                <table class="ranking-table">
-                    <thead>
-                        <tr>
-                            <th>sl.no</th>
-                            <th>Product</th>
-                            <th>Units</th>
-                            <th>Revenue</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for item in best_products %}
-                        <tr>
-                            <td><span class="rank-number">{{ forloop.counter }}</span></td>
-                            <td class="item-name">
-                                {{ item.product_name|default:"Unnamed product" }}
-                            </td>
-                            <td>{{ item.units_sold|default:0 }}</td>
-                            <td class="metric-value">
-                                ₹{{ item.revenue|default:0|floatformat:2 }}
-                            </td>
-                        </tr>
+                <!-- YEAR: visible for yearly and monthly -->
+                <div class="filter-field" id="year-field">
+                    <label for="year">Select Year</label>
+                    <select class="filter-control" name="year" id="year">
+                        {% for y in year_choices %}
+                            <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>
+                                {{ y }}
+                            </option>
                         {% empty %}
-                        <tr>
-                            <td colspan="4">
-                                <div class="empty-ranking">
-                                    <i class="fas fa-box-open"></i>
-                                    No product sales for this period.
-                                </div>
-                            </td>
-                        </tr>
+                            <option value="{{ selected_year }}" selected>
+                                {{ selected_year }}
+                            </option>
                         {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-
-        <!-- TOP CATEGORIES -->
-        <div class="analysis-panel">
-            <div class="panel-title">
-                <div>
-                    <h4>Best Selling Categories</h4>
-                    <p>Top 10 by units sold</p>
+                    </select>
                 </div>
-                <span class="panel-icon"><i class="fas fa-tags"></i></span>
-            </div>
-
-            <div class="ranking-table-wrap">
-                <table class="ranking-table">
-                    <thead>
-                        <tr>
-                            <th>sl.no</th>
-                            <th>Category</th>
-                            <th>Units</th>
-                            <th>Revenue</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for item in best_categories %}
-                        <tr>
-                            <td><span class="rank-number">{{ forloop.counter }}</span></td>
-                            <td class="item-name">
-                                {{ item.product__category__name|default:"Uncategorized" }}
-                            </td>
-                            <td>{{ item.units_sold|default:0 }}</td>
-                            <td class="metric-value">
-                                ₹{{ item.revenue|default:0|floatformat:2 }}
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="4">
-                                <div class="empty-ranking">
-                                    <i class="fas fa-tags"></i>
-                                    No category sales for this period.
-                                </div>
-                            </td>
-                        </tr>
+                <!-- MONTH: visible only for monthly -->
+                <div class="filter-field filter-hidden" id="month-field">
+                    <label for="month">Select Month</label>
+                    <select class="filter-control" name="month" id="month">
+                        {% for month_number, month_name in month_choices %}
+                            <option
+                                value="{{ month_number }}"
+                                {% if selected_month == month_number %}selected{% endif %}
+                            >{{ month_name }}</option>
                         {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-
-        <!-- TOP BRANDS -->
-        <div class="analysis-panel">
-            <div class="panel-title">
-                <div>
-                    <h4>Best Selling Brands</h4>
-                    <p>Top 10 by units sold</p>
+                    </select>
                 </div>
-                <span class="panel-icon"><i class="fas fa-award"></i></span>
+                <!-- CUSTOM DATE FIELDS -->
+                <div class="filter-field filter-hidden" id="date-from-field">
+                    <label for="date_from">From Date</label>
+                    <input
+                        class="filter-control"
+                        type="date"
+                        name="date_from"
+                        id="date_from"
+                        value="{{ date_from }}"
+                    >
+                </div>
+                <div class="filter-field filter-hidden" id="date-to-field">
+                    <label for="date_to">To Date</label>
+                    <input
+                        class="filter-control"
+                        type="date"
+                        name="date_to"
+                        id="date_to"
+                        value="{{ date_to }}"
+                    >
+                </div>
+                <div class="filter-actions">
+                    <button type="submit" class="dashboard-btn">
+                        <i class="fas fa-filter"></i> Apply
+                    </button>
+                    <a href="{{ request.path }}" class="dashboard-btn secondary">
+                        <i class="fas fa-redo"></i> Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+        <!-- REVENUE AND ORDER CHARTS -->
+        <div class="chart-row">
+            <div class="analysis-panel">
+                <div class="panel-title">
+                    <div>
+                        <h4><i class="fas fa-chart-area"></i> Revenue Overview</h4>
+                        <p>Revenue from delivered orders</p>
+                    </div>
+                    <span class="panel-icon">
+                        <i class="fa fa-inr" aria-hidden="true"></i>
+                    </span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="revenueChart"></canvas>
+                </div>
             </div>
-
-            <div class="ranking-table-wrap">
-                <table class="ranking-table">
-                    <thead>
-                        <tr>
-                            <th>sl.no</th>
-                            <th>Brand</th>
-                            <th>Units</th>
-                            <th>Revenue</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for item in best_brands %}
-                        <tr>
-                            <td><span class="rank-number">{{ forloop.counter }}</span></td>
-                            <td class="item-name">
-                                {{ item.brand_label|default:"Unknown brand" }}
-                            </td>
-                            <td>{{ item.units_sold|default:0 }}</td>
-                            <td class="metric-value">
-                                ₹{{ item.revenue|default:0|floatformat:2 }}
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="4">
-                                <div class="empty-ranking">
-                                    <i class="fas fa-award"></i>
-                                    No brand data available.
-                                </div>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+            <div class="analysis-panel">
+                <div class="panel-title">
+                    <div>
+                        <h4><i class="fas fa-chart-bar"></i> Order Overview</h4>
+                        <p>Delivered orders by date</p>
+                    </div>
+                    <span class="panel-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="ordersChart"></canvas>
+                </div>
             </div>
         </div>
-
-    </div>
-
-</section>
-
+        <!-- TOP 10 RANKINGS -->
+        <div class="analysis-heading">
+            <div>
+                <h3><i class="fas fa-trophy"></i> Best Sellers</h3>
+                <p>Top-performing items for the selected reporting period.</p>
+            </div>
+        </div>
+        <div class="ranking-grid">
+            <!-- TOP PRODUCTS -->
+            <div class="analysis-panel">
+                <div class="panel-title">
+                    <div>
+                        <h4>Best Selling Products</h4>
+                        <p>Top 10 by units sold</p>
+                    </div>
+                    <span class="panel-icon"><i class="fas fa-box"></i></span>
+                </div>
+                <div class="ranking-table-wrap">
+                    <table class="ranking-table">
+                        <thead>
+                            <tr>
+                                <th>sl.no</th>
+                                <th>Product</th>
+                                <th>Units</th>
+                                <th>Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in best_products %}
+                                <tr>
+                                    <td><span class="rank-number">{{ forloop.counter }}</span></td>
+                                    <td class="item-name">
+                                        {{ item.product_name|default:"Unnamed product" }}
+                                    </td>
+                                    <td>{{ item.units_sold|default:0 }}</td>
+                                    <td class="metric-value">
+                                        ₹{{ item.revenue|default:0|floatformat:2 }}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4">
+                                        <div class="empty-ranking">
+                                            <i class="fas fa-box-open"></i>
+                                            No product sales for this period.
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- TOP CATEGORIES -->
+            <div class="analysis-panel">
+                <div class="panel-title">
+                    <div>
+                        <h4>Best Selling Categories</h4>
+                        <p>Top 10 by units sold</p>
+                    </div>
+                    <span class="panel-icon"><i class="fas fa-tags"></i></span>
+                </div>
+                <div class="ranking-table-wrap">
+                    <table class="ranking-table">
+                        <thead>
+                            <tr>
+                                <th>sl.no</th>
+                                <th>Category</th>
+                                <th>Units</th>
+                                <th>Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in best_categories %}
+                                <tr>
+                                    <td><span class="rank-number">{{ forloop.counter }}</span></td>
+                                    <td class="item-name">
+                                        {{ item.product__category__name|default:"Uncategorized" }}
+                                    </td>
+                                    <td>{{ item.units_sold|default:0 }}</td>
+                                    <td class="metric-value">
+                                        ₹{{ item.revenue|default:0|floatformat:2 }}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4">
+                                        <div class="empty-ranking">
+                                            <i class="fas fa-tags"></i>
+                                            No category sales for this period.
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- TOP BRANDS -->
+            <div class="analysis-panel">
+                <div class="panel-title">
+                    <div>
+                        <h4>Best Selling Brands</h4>
+                        <p>Top 10 by units sold</p>
+                    </div>
+                    <span class="panel-icon"><i class="fas fa-award"></i></span>
+                </div>
+                <div class="ranking-table-wrap">
+                    <table class="ranking-table">
+                        <thead>
+                            <tr>
+                                <th>sl.no</th>
+                                <th>Brand</th>
+                                <th>Units</th>
+                                <th>Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in best_brands %}
+                                <tr>
+                                    <td><span class="rank-number">{{ forloop.counter }}</span></td>
+                                    <td class="item-name">
+                                        {{ item.brand_label|default:"Unknown brand" }}
+                                    </td>
+                                    <td>{{ item.units_sold|default:0 }}</td>
+                                    <td class="metric-value">
+                                        ₹{{ item.revenue|default:0|floatformat:2 }}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4">
+                                        <div class="empty-ranking">
+                                            <i class="fas fa-award"></i>
+                                            No brand data available.
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
 {% endblock %}
-
-
 {% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
-
-<script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
 document.addEventListener("DOMContentLoaded", function () {
 
     /* Show only the filters relevant to the selected period */
@@ -1047,5 +1182,5 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 });
-</script>
+    </script>
 {% endblock %}

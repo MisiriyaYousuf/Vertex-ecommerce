@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('products', '0003_remove_product_main_image'),
+        ("products", "0003_remove_product_main_image"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='product',
-            name='brand',
+            model_name="product",
+            name="brand",
             field=models.CharField(blank=True, db_index=True, max_length=120),
         ),
     ]

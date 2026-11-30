@@ -1,92 +1,82 @@
-from decimal import Decimal
+import json
+import os
+import uuid
 from datetime import timedelta
+from decimal import Decimal
 from io import BytesIO
+
+import razorpay
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
-from django.http import Http404, HttpResponse, HttpResponseNotAllowed
+from django.http import Http404, HttpResponse, HttpResponseNotAllowed, JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_POST
+from razorpay.errors import SignatureVerificationError
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
-    SimpleDocTemplate,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
 )
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
-from django.conf import settings
-import os
-import uuid
+
 from cart.models import Cart
+from offers.models import ReferralReward
+from offers.services import get_effective_price
+from orders.models import Coupon, CouponUsage
 from products.models import Product, ProductVariant
 from users.models import Address
+from wallet.forms import ReturnRequestForm
+from wallet.models import CancellationRequest, ReturnRequest, Wallet
+from wallet.services import (
+    approve_cancellation_request,
+    approve_return_request,
+    debit_wallet_for_order,
+    get_wallet,
+)
+
 from .forms import CheckoutForm
 from .models import Order, OrderItem
-from .razorpay_utils import (get_razorpay_client,create_razorpay_order)
-import json
-from django.http import JsonResponse
-from django.views.decorators.http import require_POST
-from razorpay.errors import SignatureVerificationError
-from django.views.decorators.csrf import ensure_csrf_cookie
-import razorpay
-from django.conf import settings
-from django.urls import reverse
-from orders.models import Coupon,CouponUsage
-from wallet.models import CancellationRequest, ReturnRequest, Wallet
-from wallet.forms import ReturnRequestForm
-from wallet.services import approve_cancellation_request, approve_return_request
-from wallet.services import debit_wallet_for_order, get_wallet
-from offers.services import get_effective_price
-from offers.models import ReferralReward
-
+from .razorpay_utils import create_razorpay_order, get_razorpay_client
 
 MAX_CART_QUANTITY = 5
+
+
 def update_status(order):
-    statuses = list(
-        order.items.values_list(
-            "status",
-            flat=True
-        )
-    )
+    statuses = list(order.items.values_list("status", flat=True))
 
     if not statuses:
         order.status = "Pending"
 
-    elif all(
-        status == "Cancelled"
-        for status in statuses
-    ):
+    elif all(status == "Cancelled" for status in statuses):
         order.status = "Cancelled"
 
-    elif all(
-        status == "Returned"
-        for status in statuses
-    ):
+    elif all(status == "Returned" for status in statuses):
         order.status = "Returned"
 
-    elif all(
-        status in ["Cancelled", "Returned"]
-        for status in statuses
-    ):
+    elif all(status in ["Cancelled", "Returned"] for status in statuses):
         order.status = "Returned"
 
-    elif all(
-        status == "Delivered"
-        for status in statuses
-    ):
+    elif all(status == "Delivered" for status in statuses):
         order.status = "Delivered"
 
     elif all(
-        status in [
+        status
+        in [
             "Delivered",
             "Returned",
             "Cancelled",
@@ -95,14 +85,12 @@ def update_status(order):
     ):
         order.status = "Delivered"
 
-    elif any(
-        status == "Delivered"
-        for status in statuses
-    ):
+    elif any(status == "Delivered" for status in statuses):
         order.status = "Partially Delivered"
 
     elif all(
-        status in [
+        status
+        in [
             "Shipped",
             "Out for Delivery",
             "Delivered",
@@ -114,7 +102,8 @@ def update_status(order):
         order.status = "Shipped"
 
     elif any(
-        status in [
+        status
+        in [
             "Shipped",
             "Out for Delivery",
         ]
@@ -122,10 +111,7 @@ def update_status(order):
     ):
         order.status = "Partially Shipped"
 
-    elif all(
-        status == "Processing"
-        for status in statuses
-    ):
+    elif all(status == "Processing" for status in statuses):
         order.status = "Processing"
 
     else:
@@ -137,6 +123,7 @@ def update_status(order):
             "updated_at",
         ]
     )
+
 
 def get_purchase_label(product, variant=None):
 
@@ -164,6 +151,7 @@ def get_purchase_label(product, variant=None):
 
     return ""
 
+
 def get_product_pricing(product, quantity, variant=None):
     pricing = get_effective_price(product, variant)
     if variant is None:
@@ -190,87 +178,58 @@ def calculate_coupon_discount(coupon, amount):
     amount = Decimal(amount)
 
     if coupon.discount_type == "PERCENTAGE":
-
-        coupon_discount = (
-            amount
-            * coupon.discount_value
-            / Decimal("100")
-        )
+        coupon_discount = amount * coupon.discount_value / Decimal("100")
 
         if coupon.maximum_discount:
-            coupon_discount = min(
-                coupon_discount,
-                coupon.maximum_discount
-            )
+            coupon_discount = min(coupon_discount, coupon.maximum_discount)
 
     else:
         coupon_discount = coupon.discount_value
-    coupon_discount = min(
-        coupon_discount,
-        amount
-    )
+    coupon_discount = min(coupon_discount, amount)
 
-    return coupon_discount.quantize(
-        Decimal("0.01")
-    )
+    return coupon_discount.quantize(Decimal("0.01"))
+
 
 def get_applied_coupon(request):
-    coupon_id = request.session.get(
-        "checkout_coupon_id"
-    )
+    coupon_id = request.session.get("checkout_coupon_id")
 
     if not coupon_id:
         return None
 
-    coupon = (
-        Coupon.objects
-        .filter(
-            id=coupon_id,
-            is_active=True,
-        )
-        .first()
-    )
+    coupon = Coupon.objects.filter(
+        id=coupon_id,
+        is_active=True,
+    ).first()
 
     if not coupon:
-        request.session.pop(
-            "checkout_coupon_id",
-            None
-        )
+        request.session.pop("checkout_coupon_id", None)
         request.session.modified = True
         return None
 
-    referral_reward = ReferralReward.objects.filter(coupon=coupon).only("referrer_id").first()
+    referral_reward = (
+        ReferralReward.objects.filter(coupon=coupon).only("referrer_id").first()
+    )
     if referral_reward and referral_reward.referrer_id != request.user.id:
-        request.session.pop(
-            "checkout_coupon_id",
-            None
-        )
+        request.session.pop("checkout_coupon_id", None)
         request.session.modified = True
         return None
 
     today = timezone.localdate()
 
-    if not (
-        coupon.start_date
-        <= today
-        <= coupon.end_date
-    ):
-        request.session.pop(
-            "checkout_coupon_id",
-            None
-        )
+    if not (coupon.start_date <= today <= coupon.end_date):
+        request.session.pop("checkout_coupon_id", None)
         request.session.modified = True
         return None
 
     return coupon
 
+
 def coupon_usage_limit_reached(coupon):
     if coupon.usage_limit is None:
         return False
 
-    return CouponUsage.objects.filter(
-        coupon=coupon
-    ).count() >= coupon.usage_limit
+    return CouponUsage.objects.filter(coupon=coupon).count() >= coupon.usage_limit
+
 
 def calculate_shipping_charge(address):
     country = (address.country or "").strip().casefold()
@@ -287,13 +246,13 @@ def calculate_shipping_charge(address):
 
     return shipping_charges.get(state, Decimal("320.00"))
 
+
 @login_required
 @never_cache
 def checkout(request):
 
     cart_items = (
-        Cart.objects
-        .filter(user=request.user)
+        Cart.objects.filter(user=request.user)
         .select_related(
             "product",
             "product__category",
@@ -306,89 +265,50 @@ def checkout(request):
     )
 
     if not cart_items.exists():
-
-        messages.warning(
-            request,
-            "Your cart is empty."
-        )
+        messages.warning(request, "Your cart is empty.")
 
         return redirect("cart:cart")
 
     for item in cart_items:
-
         product = item.product
         variant = item.variant
 
         if not product:
-
-            messages.error(
-                request,
-                "A product in your cart is no longer available."
-            )
+            messages.error(request, "A product in your cart is no longer available.")
 
             return redirect("cart:cart")
 
         if not product.is_active:
-
-            messages.error(
-                request,
-                f"{product.name} is currently unavailable."
-            )
+            messages.error(request, f"{product.name} is currently unavailable.")
 
             return redirect("cart:cart")
 
         if product.is_deleted:
-
-            messages.error(
-                request,
-                f"{product.name} is no longer available."
-            )
+            messages.error(request, f"{product.name} is no longer available.")
 
             return redirect("cart:cart")
 
         if not product.category:
-
-            messages.error(
-                request,
-                f"{product.name} is no longer available."
-            )
+            messages.error(request, f"{product.name} is no longer available.")
 
             return redirect("cart:cart")
 
-        if (
-            product.category.is_trashed
-            or getattr(
-                product.category,
-                "is_blocked",
-                False
-            )
+        if product.category.is_trashed or getattr(
+            product.category, "is_blocked", False
         ):
-
-            messages.error(
-                request,
-                f"{product.name} is no longer available."
-            )
+            messages.error(request, f"{product.name} is no longer available.")
 
             return redirect("cart:cart")
 
         if variant:
-
             if variant.product_id != product.id:
-
-                messages.error(
-                    request,
-                    f"Invalid variant selected for "
-                    f"{product.name}."
-                )
+                messages.error(request, f"Invalid variant selected for {product.name}.")
 
                 return redirect("cart:cart")
 
             if not variant.is_active:
-
                 messages.error(
-                    request,
-                    f"The selected variant for "
-                    f"{product.name} is unavailable."
+                    request, f"The selected variant for {product.name} is unavailable."
                 )
 
                 return redirect("cart:cart")
@@ -396,86 +316,62 @@ def checkout(request):
             available_quantity = variant.quantity
 
         else:
-
             available_quantity = 0
 
         if available_quantity <= 0:
-
             if variant:
-
                 messages.error(
                     request,
                     f"{product.name} "
                     f"({get_purchase_label(product, variant)}) "
-                    f"is out of stock."
+                    f"is out of stock.",
                 )
 
             else:
-
-                messages.error(
-                    request,
-                    f"{product.name} is out of stock."
-                )
+                messages.error(request, f"{product.name} is out of stock.")
 
             return redirect("cart:cart")
 
         if item.quantity > MAX_CART_QUANTITY:
-
             messages.error(
                 request,
                 f"You can add a maximum of "
                 f"{MAX_CART_QUANTITY} items of "
-                f"{product.name}."
+                f"{product.name}.",
             )
 
             return redirect("cart:cart")
 
         if item.quantity > available_quantity:
-
             if variant:
-
                 messages.error(
                     request,
                     f"Only {available_quantity} unit(s) of "
                     f"{product.name} "
                     f"({get_purchase_label(product, variant)}) "
-                    f"are available."
+                    f"are available.",
                 )
 
             else:
-
                 messages.error(
                     request,
                     f"Only {available_quantity} unit(s) of "
-                    f"{product.name} are available."
+                    f"{product.name} are available.",
                 )
 
             return redirect("cart:cart")
 
-    addresses = (
-        Address.objects
-        .filter(
-            user=request.user,
-            is_deleted=False
-        )
-        .order_by(
-            "-is_default",
-            "-created_at",
-        )
+    addresses = Address.objects.filter(user=request.user, is_deleted=False).order_by(
+        "-is_default",
+        "-created_at",
     )
 
     if not addresses.exists():
-
-        messages.warning(
-            request,
-            "Please add a delivery address before checkout."
-        )
+        messages.warning(request, "Please add a delivery address before checkout.")
 
         return redirect("users:address")
 
-    default_address = addresses.filter(
-        is_default=True
-    ).first()
+    default_address = addresses.filter(is_default=True).first()
 
     if default_address is None:
         default_address = addresses.first()
@@ -484,7 +380,6 @@ def checkout(request):
     discount_amount = Decimal("0.00")
 
     for item in cart_items:
-
         (
             original_total,
             item_discount,
@@ -499,42 +394,25 @@ def checkout(request):
 
         item.pricing = item.variant.pricing if item.variant else item.product.pricing
 
-        subtotal += Decimal(
-            original_total
-        )
+        subtotal += Decimal(original_total)
 
-        discount_amount += Decimal(
-            item_discount
-        )
+        discount_amount += Decimal(item_discount)
 
     coupon = get_applied_coupon(request)
 
     coupon_discount = Decimal("0.00")
 
     if coupon:
+        amount_after_product_discount = subtotal - discount_amount
 
-        amount_after_product_discount = (
-            subtotal
-            - discount_amount
-        )
-
-        if (
-            amount_after_product_discount
-            >= coupon.minimum_purchase
-        ):
-
-            coupon_discount = (
-                calculate_coupon_discount(
-                    coupon,
-                    amount_after_product_discount,
-                )
+        if amount_after_product_discount >= coupon.minimum_purchase:
+            coupon_discount = calculate_coupon_discount(
+                coupon,
+                amount_after_product_discount,
             )
 
         else:
-            request.session.pop(
-                "checkout_coupon_id",
-                None
-            )
+            request.session.pop("checkout_coupon_id", None)
 
             request.session.modified = True
 
@@ -542,69 +420,39 @@ def checkout(request):
 
             messages.warning(
                 request,
-                "Coupon removed because your order no longer meets the minimum purchase amount."
+                "Coupon removed because your order no longer meets the minimum purchase amount.",
             )
 
-
     tax = Decimal("0.00")
-    shipping_charge = calculate_shipping_charge(
-    default_address
-    )
+    shipping_charge = calculate_shipping_charge(default_address)
 
-    total_amount = (
-        subtotal
-        - discount_amount
-        - coupon_discount
-        + tax
-        + shipping_charge
-    )
+    total_amount = subtotal - discount_amount - coupon_discount + tax + shipping_charge
     wallet = get_wallet(request.user)
-    total_items = sum(
-        item.quantity
-        for item in cart_items
-    )
+    total_items = sum(item.quantity for item in cart_items)
 
-    delivery_date = (
-        timezone.localdate()
-        + timedelta(days=4)
-    )
+    delivery_date = timezone.localdate() + timedelta(days=4)
 
     if request.method == "POST":
-
-        form = CheckoutForm(
-            request.user,
-            request.POST
-        )
+        form = CheckoutForm(request.user, request.POST)
 
         if form.is_valid():
-
             address = form.cleaned_data["address"]
 
-            payment_method = form.cleaned_data[
-                "payment_method"
-            ]
+            payment_method = form.cleaned_data["payment_method"]
 
             shipping_charge = calculate_shipping_charge(address)
 
-            amount_after_discounts = (
-                subtotal
-                - discount_amount
-                - coupon_discount
-            )
+            amount_after_discounts = subtotal - discount_amount - coupon_discount
 
-            total_amount = (
-                amount_after_discounts
-                + tax
-                + shipping_charge
-            )
+            total_amount = amount_after_discounts + tax + shipping_charge
 
-            COD_LIMIT = Decimal("10000.00")
+            cod_limit = Decimal("10000.00")
 
-            if payment_method == "COD" and total_amount > COD_LIMIT:
+            if payment_method == "COD" and total_amount > cod_limit:
                 messages.error(
                     request,
                     "Cash on Delivery is not available for orders above ₹10,000. "
-                    "Please choose Razorpay or Wallet."
+                    "Please choose Razorpay or Wallet.",
                 )
                 return redirect("orders:checkout")
 
@@ -615,105 +463,60 @@ def checkout(request):
                 )
                 return redirect("orders:checkout")
 
-            if (
-                address.user_id != request.user.id
-                or address.is_deleted
-            ):
+            if address.user_id != request.user.id or address.is_deleted:
+                messages.error(request, "Invalid delivery address selected.")
 
-                messages.error(
-                    request,
-                    "Invalid delivery address selected."
-                )
+                return redirect("orders:checkout")
 
-                return redirect(
-                    "orders:checkout"
-                )
+            request.session["checkout_address_id"] = address.id
 
-            request.session[
-                "checkout_address_id"
-            ] = address.id
+            request.session["checkout_payment_method"] = payment_method
 
-            request.session[
-                "checkout_payment_method"
-            ] = payment_method
+            request.session["checkout_delivery_date"] = str(delivery_date)
 
-            request.session[
-                "checkout_delivery_date"
-            ] = str(delivery_date)
-
-            return redirect(
-                "orders:order_detail"
-            )
+            return redirect("orders:order_detail")
 
     else:
-
         form = CheckoutForm(
             request.user,
             initial={
                 "address": default_address,
                 "payment_method": (
-                "RAZORPAY"
-                if total_amount > Decimal("10000.00")
-                else "COD"
-              ),
-            }
+                    "RAZORPAY" if total_amount > Decimal("10000.00") else "COD"
+                ),
+            },
         )
 
-    selected_payment_method = (
-        request.session.get(
-            "checkout_payment_method",
-            "COD"
-        )
-    )
+    selected_payment_method = request.session.get("checkout_payment_method", "COD")
 
-    COD_LIMIT = Decimal("10000.00")
+    cod_limit = Decimal("10000.00")
 
-    if total_amount > COD_LIMIT and selected_payment_method == "COD":
+    if total_amount > cod_limit and selected_payment_method == "COD":
         selected_payment_method = "RAZORPAY"
         request.session["checkout_payment_method"] = "RAZORPAY"
         request.session.modified = True
 
-    payment_method_display = dict(
-        Order.PAYMENT_METHOD_CHOICES
-    ).get(
-        selected_payment_method,
-        "Cash on Delivery"
+    payment_method_display = dict(Order.PAYMENT_METHOD_CHOICES).get(
+        selected_payment_method, "Cash on Delivery"
     )
 
     context = {
-
         "form": form,
-
         "cart_items": cart_items,
-
         "addresses": addresses,
-
         "default_address": default_address,
-
         "subtotal": subtotal,
-
         "discount_amount": discount_amount,
-
         "coupon": coupon,
-
         "coupon_discount": coupon_discount,
-
         "tax": tax,
-
         "shipping_charge": shipping_charge,
-
         "total_amount": total_amount,
-
         "delivery_date": delivery_date,
-
         "total_items": total_items,
-
         "payment_method": selected_payment_method,
-
         "payment_method_display": payment_method_display,
-
         "wallet_balance": wallet.balance,
-
     }
 
     return render(
@@ -721,19 +524,18 @@ def checkout(request):
         "checkout.html",
         context,
     )
-    
+
+
 @login_required
 @never_cache
 def order_detail(request, order_id=None):
 
     if order_id:
-
         if request.method != "GET":
             return HttpResponseNotAllowed(["GET"])
 
         order = (
-            Order.objects
-            .filter(
+            Order.objects.filter(
                 id=order_id,
                 user=request.user,
             )
@@ -751,24 +553,14 @@ def order_detail(request, order_id=None):
             raise Http404("Order not found.")
 
         for item in order.items.all():
-
             if item.is_returned:
-
                 item.display_status = "Returned"
 
             elif item.is_cancelled:
-
                 item.display_status = "Cancelled"
 
             else:
-
-                item.display_status = (
-                    getattr(
-                        item,
-                        "status",
-                        order.status
-                    )
-                )
+                item.display_status = getattr(item, "status", order.status)
 
             item.purchase_label = get_purchase_label(
                 item.product,
@@ -781,43 +573,27 @@ def order_detail(request, order_id=None):
             product = item.product
 
             if variant:
-
-                variant_images = list(
-                    variant.images.all()
-                )
+                variant_images = list(variant.images.all())
 
             else:
-
                 variant_images = []
 
-            product_images = (
-                list(product.images.all())
-                if product
-                else []
-            )
+            product_images = list(product.images.all()) if product else []
 
             if variant_images:
-
                 item.display_images = variant_images
 
             elif product_images:
-
                 item.display_images = product_images
 
             elif product and product.primary_image:
-
-                item.display_images = [
-                    product.primary_image
-                ]
+                item.display_images = [product.primary_image]
 
             else:
-
                 item.display_images = []
 
             item.main_display_image = (
-                item.display_images[0]
-                if item.display_images
-                else None
+                item.display_images[0] if item.display_images else None
             )
 
         return render(
@@ -830,42 +606,28 @@ def order_detail(request, order_id=None):
         )
 
     if request.method == "POST":
-
         action = request.POST.get(
             "action",
             "",
         ).strip()
 
         if action == "place_order":
-
-            return redirect(
-                "orders:place_order"
-            )
+            return redirect("orders:place_order")
 
         if action in [
             "increase",
             "decrease",
             "delete",
         ]:
-
-            cart_id = request.POST.get(
-                "cart_id"
-            )
+            cart_id = request.POST.get("cart_id")
 
             if not cart_id:
+                messages.error(request, "Cart item not found.")
 
-                messages.error(
-                    request,
-                    "Cart item not found."
-                )
-
-                return redirect(
-                    "orders:order_detail"
-                )
+                return redirect("orders:order_detail")
 
             cart_item = (
-                Cart.objects
-                .filter(
+                Cart.objects.filter(
                     id=cart_id,
                     user=request.user,
                 )
@@ -878,147 +640,84 @@ def order_detail(request, order_id=None):
             )
 
             if not cart_item:
+                messages.error(request, "Cart item not found.")
 
-                messages.error(
-                    request,
-                    "Cart item not found."
-                )
-
-                return redirect(
-                    "orders:order_detail"
-                )
+                return redirect("orders:order_detail")
 
             if action == "delete":
-
                 product_name = (
-                    cart_item.product.name
-                    if cart_item.product
-                    else "Product"
+                    cart_item.product.name if cart_item.product else "Product"
                 )
 
                 cart_item.delete()
 
                 messages.success(
-                    request,
-                    f"{product_name} was removed from your order."
+                    request, f"{product_name} was removed from your order."
                 )
 
-                return redirect(
-                    "orders:order_detail"
-                )
+                return redirect("orders:order_detail")
 
             product = cart_item.product
             variant = cart_item.variant
 
             if not product:
+                messages.error(request, "This product is no longer available.")
 
-                messages.error(
-                    request,
-                    "This product is no longer available."
-                )
-
-                return redirect(
-                    "orders:order_detail"
-                )
+                return redirect("orders:order_detail")
 
             if not product.is_active:
+                messages.error(request, f"{product.name} is currently unavailable.")
 
-                messages.error(
-                    request,
-                    f"{product.name} is currently unavailable."
-                )
-
-                return redirect(
-                    "orders:order_detail"
-                )
+                return redirect("orders:order_detail")
 
             if product.is_deleted:
+                messages.error(request, f"{product.name} is no longer available.")
 
-                messages.error(
-                    request,
-                    f"{product.name} is no longer available."
-                )
-
-                return redirect(
-                    "orders:order_detail"
-                )
+                return redirect("orders:order_detail")
 
             if not product.category:
+                messages.error(request, f"{product.name} is no longer available.")
 
-                messages.error(
-                    request,
-                    f"{product.name} is no longer available."
-                )
+                return redirect("orders:order_detail")
 
-                return redirect(
-                    "orders:order_detail"
-                )
-
-            if (
-                product.category.is_trashed
-                or getattr(
-                    product.category,
-                    "is_blocked",
-                    False,
-                )
+            if product.category.is_trashed or getattr(
+                product.category,
+                "is_blocked",
+                False,
             ):
+                messages.error(request, f"{product.name} is no longer available.")
 
-                messages.error(
-                    request,
-                    f"{product.name} is no longer available."
-                )
-
-                return redirect(
-                    "orders:order_detail"
-                )
+                return redirect("orders:order_detail")
 
             if variant:
-
                 if variant.product_id != product.id:
+                    messages.error(request, "Invalid product variant.")
 
-                    messages.error(
-                        request,
-                        "Invalid product variant."
-                    )
-
-                    return redirect(
-                        "orders:order_detail"
-                    )
+                    return redirect("orders:order_detail")
 
                 if not variant.is_active:
-
                     messages.error(
                         request,
-                        f"The selected variant for "
-                        f"{product.name} is unavailable."
+                        f"The selected variant for {product.name} is unavailable.",
                     )
 
-                    return redirect(
-                        "orders:order_detail"
-                    )
+                    return redirect("orders:order_detail")
 
                 available_quantity = variant.quantity
 
             else:
-
                 available_quantity = 0
 
             if action == "increase":
-
                 max_quantity = min(
                     MAX_CART_QUANTITY,
                     available_quantity,
                 )
 
                 if max_quantity <= 0:
-
-                    messages.error(
-                        request,
-                        "This item is out of stock."
-                    )
+                    messages.error(request, "This item is out of stock.")
 
                 elif cart_item.quantity < max_quantity:
-
                     cart_item.quantity += 1
 
                     cart_item.save(
@@ -1028,33 +727,22 @@ def order_detail(request, order_id=None):
                         ]
                     )
 
-                    messages.success(
-                        request,
-                        "Quantity increased."
-                    )
+                    messages.success(request, "Quantity increased.")
 
                 else:
-
                     if available_quantity < MAX_CART_QUANTITY:
-
                         messages.warning(
-                            request,
-                            f"Only {available_quantity} "
-                            f"unit(s) are available."
+                            request, f"Only {available_quantity} unit(s) are available."
                         )
 
                     else:
-
                         messages.warning(
                             request,
-                            f"You can add a maximum of "
-                            f"{MAX_CART_QUANTITY} items."
+                            f"You can add a maximum of {MAX_CART_QUANTITY} items.",
                         )
 
             elif action == "decrease":
-
                 if cart_item.quantity > 1:
-
                     cart_item.quantity -= 1
 
                     cart_item.save(
@@ -1064,28 +752,17 @@ def order_detail(request, order_id=None):
                         ]
                     )
 
-                    messages.success(
-                        request,
-                        "Quantity decreased."
-                    )
+                    messages.success(request, "Quantity decreased.")
 
                 else:
-
                     cart_item.delete()
 
-                    messages.success(
-                        request,
-                        "Item removed from your order."
-                    )
+                    messages.success(request, "Item removed from your order.")
 
-            return redirect(
-                "orders:order_detail"
-            )
-
+            return redirect("orders:order_detail")
 
     cart_items = (
-        Cart.objects
-        .filter(
+        Cart.objects.filter(
             user=request.user,
         )
         .select_related(
@@ -1104,258 +781,148 @@ def order_detail(request, order_id=None):
     )
 
     if not cart_items.exists():
+        messages.warning(request, "Your cart is empty.")
 
-        messages.warning(
-            request,
-            "Your cart is empty."
-        )
-
-        return redirect(
-            "cart:cart"
-        )
+        return redirect("cart:cart")
 
     for item in cart_items:
-
         product = item.product
         variant = item.variant
 
         if not product:
+            messages.error(request, "A product in your cart is unavailable.")
 
-            messages.error(
-                request,
-                "A product in your cart is unavailable."
-            )
-
-            return redirect(
-                "cart:cart"
-            )
+            return redirect("cart:cart")
 
         if not product.is_active:
+            messages.error(request, f"{product.name} is currently unavailable.")
 
-            messages.error(
-                request,
-                f"{product.name} is currently unavailable."
-            )
-
-            return redirect(
-                "cart:cart"
-            )
+            return redirect("cart:cart")
 
         if product.is_deleted:
+            messages.error(request, f"{product.name} is no longer available.")
 
-            messages.error(
-                request,
-                f"{product.name} is no longer available."
-            )
-
-            return redirect(
-                "cart:cart"
-            )
+            return redirect("cart:cart")
 
         if not product.category:
+            messages.error(request, f"{product.name} is no longer available.")
 
-            messages.error(
-                request,
-                f"{product.name} is no longer available."
-            )
+            return redirect("cart:cart")
 
-            return redirect(
-                "cart:cart"
-            )
-
-        if (
-            product.category.is_trashed
-            or getattr(
-                product.category,
-                "is_blocked",
-                False,
-            )
+        if product.category.is_trashed or getattr(
+            product.category,
+            "is_blocked",
+            False,
         ):
+            messages.error(request, f"{product.name} is no longer available.")
 
-            messages.error(
-                request,
-                f"{product.name} is no longer available."
-            )
-
-            return redirect(
-                "cart:cart"
-            )
+            return redirect("cart:cart")
 
         if variant:
-
             if variant.product_id != product.id:
+                messages.error(request, f"Invalid variant selected for {product.name}.")
 
-                messages.error(
-                    request,
-                    f"Invalid variant selected for "
-                    f"{product.name}."
-                )
-
-                return redirect(
-                    "cart:cart"
-                )
+                return redirect("cart:cart")
 
             if not variant.is_active:
-
                 messages.error(
-                    request,
-                    f"The selected variant for "
-                    f"{product.name} is unavailable."
+                    request, f"The selected variant for {product.name} is unavailable."
                 )
 
-                return redirect(
-                    "cart:cart"
-                )
+                return redirect("cart:cart")
 
             available_quantity = variant.quantity
 
         else:
-
             available_quantity = 0
 
         if available_quantity <= 0:
-
             if variant:
-
                 messages.error(
                     request,
                     f"{product.name} "
                     f"({get_purchase_label(product, variant)}) "
-                    f"is out of stock."
+                    f"is out of stock.",
                 )
 
             else:
+                messages.error(request, f"{product.name} is out of stock.")
 
-                messages.error(
-                    request,
-                    f"{product.name} is out of stock."
-                )
-
-            return redirect(
-                "cart:cart"
-            )
+            return redirect("cart:cart")
 
         if item.quantity > MAX_CART_QUANTITY:
+            messages.error(request, f"Maximum allowed quantity is {MAX_CART_QUANTITY}.")
 
-            messages.error(
-                request,
-                f"Maximum allowed quantity is "
-                f"{MAX_CART_QUANTITY}."
-            )
-
-            return redirect(
-                "cart:cart"
-            )
+            return redirect("cart:cart")
 
         if item.quantity > available_quantity:
-
             if variant:
-
                 messages.error(
                     request,
                     f"Only {available_quantity} unit(s) of "
                     f"{product.name} "
                     f"({get_purchase_label(product, variant)}) "
-                    f"are available."
+                    f"are available.",
                 )
 
             else:
-
                 messages.error(
                     request,
                     f"Only {available_quantity} unit(s) of "
-                    f"{product.name} are available."
+                    f"{product.name} are available.",
                 )
 
-            return redirect(
-                "cart:cart"
-            )
+            return redirect("cart:cart")
 
-    address_id = request.session.get(
-        "checkout_address_id"
-    )
+    address_id = request.session.get("checkout_address_id")
 
     payment_method = request.session.get(
         "checkout_payment_method",
         "COD",
     )
 
-    delivery_date_string = request.session.get(
-        "checkout_delivery_date"
-    )
+    delivery_date_string = request.session.get("checkout_delivery_date")
 
     address = None
 
     if address_id:
+        address = Address.objects.filter(
+            id=address_id,
+            user=request.user,
+        ).first()
 
+    if not address:
+        address = Address.objects.filter(
+            user=request.user,
+            is_default=True,
+        ).first()
+
+    if not address:
         address = (
-            Address.objects
-            .filter(
-                id=address_id,
+            Address.objects.filter(
                 user=request.user,
             )
+            .order_by("-created_at")
             .first()
         )
 
     if not address:
+        messages.warning(request, "Please add a delivery address.")
 
-        address = (
-            Address.objects
-            .filter(
-                user=request.user,
-                is_default=True,
-            )
-            .first()
-        )
-
-    if not address:
-
-        address = (
-            Address.objects
-            .filter(
-                user=request.user,
-            )
-            .order_by(
-                "-created_at"
-            )
-            .first()
-        )
-
-    if not address:
-
-        messages.warning(
-            request,
-            "Please add a delivery address."
-        )
-
-        return redirect(
-            "users:address"
-        )
+        return redirect("users:address")
 
     if delivery_date_string:
-
         try:
-
-            delivery_date = (
-                timezone.datetime.strptime(
-                    delivery_date_string,
-                    "%Y-%m-%d",
-                ).date()
-            )
+            delivery_date = timezone.datetime.strptime(
+                delivery_date_string,
+                "%Y-%m-%d",
+            ).date()
 
         except ValueError:
-
-            delivery_date = (
-                timezone.localdate()
-                + timedelta(days=4)
-            )
+            delivery_date = timezone.localdate() + timedelta(days=4)
 
     else:
-
-        delivery_date = (
-            timezone.localdate()
-            + timedelta(days=4)
-        )
+        delivery_date = timezone.localdate() + timedelta(days=4)
 
     review_items = []
 
@@ -1364,7 +931,6 @@ def order_detail(request, order_id=None):
     total_items = 0
 
     for item in cart_items:
-
         product = item.product
         variant = item.variant
 
@@ -1381,54 +947,30 @@ def order_detail(request, order_id=None):
         )
 
         if variant:
-
-            variant_images = list(
-                variant.images.all()
-            )
+            variant_images = list(variant.images.all())
 
         else:
-
             variant_images = []
 
-        product_images = list(
-            product.images.all()
-        )
+        product_images = list(product.images.all())
 
         if variant_images:
-
             thumbnails = variant_images
 
         elif product_images:
-
             thumbnails = product_images
 
         elif product.primary_image:
-
-            thumbnails = [
-                product.primary_image
-            ]
+            thumbnails = [product.primary_image]
 
         else:
-
             thumbnails = []
 
-        main_image = (
-            thumbnails[0]
-            if thumbnails
-            else None
-        )
+        main_image = thumbnails[0] if thumbnails else None
 
-        original_price = (
-            variant.sale_price
-            if variant
-            else 0
-        )
+        original_price = variant.sale_price if variant else 0
 
-        available_quantity = (
-            variant.quantity
-            if variant
-            else 0
-        )
+        available_quantity = variant.quantity if variant else 0
 
         variant_label = get_purchase_label(
             product,
@@ -1443,11 +985,7 @@ def order_detail(request, order_id=None):
                 "product_name": product.name,
                 "description": product.description,
                 "variant": variant,
-                "variant_id": (
-                    variant.id
-                    if variant
-                    else None
-                ),
+                "variant_id": (variant.id if variant else None),
                 "variant_label": variant_label,
                 "quantity": item.quantity,
                 "unit_price": unit_price,
@@ -1472,30 +1010,16 @@ def order_detail(request, order_id=None):
     coupon_discount = Decimal("0.00")
 
     if coupon:
+        amount_after_product_discount = subtotal - discount_amount
 
-        amount_after_product_discount = (
-            subtotal
-            - discount_amount
-        )
-
-        if (
-            amount_after_product_discount
-            >= coupon.minimum_purchase
-        ):
-
-            coupon_discount = (
-                calculate_coupon_discount(
-                    coupon,
-                    amount_after_product_discount,
-                )
+        if amount_after_product_discount >= coupon.minimum_purchase:
+            coupon_discount = calculate_coupon_discount(
+                coupon,
+                amount_after_product_discount,
             )
 
         else:
-
-            request.session.pop(
-                "checkout_coupon_id",
-                None
-            )
+            request.session.pop("checkout_coupon_id", None)
 
             request.session.modified = True
 
@@ -1503,59 +1027,33 @@ def order_detail(request, order_id=None):
 
             messages.warning(
                 request,
-                "Coupon removed because your order no longer meets the minimum purchase amount."
+                "Coupon removed because your order no longer meets the minimum purchase amount.",
             )
-
 
     tax = Decimal("0.00")
     shipping_charge = calculate_shipping_charge(address)
-    
 
-    grand_total = (
-        subtotal
-        - discount_amount
-        - coupon_discount
-        + tax
-        + shipping_charge
-    )
+    grand_total = subtotal - discount_amount - coupon_discount + tax + shipping_charge
 
-    payment_method_display = dict(
-        Order.PAYMENT_METHOD_CHOICES
-    ).get(
+    payment_method_display = dict(Order.PAYMENT_METHOD_CHOICES).get(
         payment_method,
         payment_method,
     )
 
     context = {
-
         "review_items": review_items,
-
         "address": address,
-
         "payment_method": payment_method,
-
-        "payment_method_display": (
-            payment_method_display
-        ),
-
+        "payment_method_display": (payment_method_display),
         "delivery_date": delivery_date,
-
         "subtotal": subtotal,
-
         "discount_amount": discount_amount,
-
         "coupon": coupon,
-
         "coupon_discount": coupon_discount,
-
         "tax": tax,
-
         "shipping_charge": shipping_charge,
-
         "grand_total": grand_total,
-
         "total_items": total_items,
-
         "is_review": True,
     }
 
@@ -1565,119 +1063,73 @@ def order_detail(request, order_id=None):
         context,
     )
 
+
 @login_required
 @never_cache
 def place_order(request):
 
     if request.method != "POST":
-
-        return redirect(
-            "orders:order_detail"
-        )
+        return redirect("orders:order_detail")
 
     payment_method = request.session.get(
         "checkout_payment_method",
         "COD",
     )
     if payment_method == "RAZORPAY":
-
-        return redirect(
-            "orders:razorpay_payment"
-        )
+        return redirect("orders:razorpay_payment")
     if payment_method == "WALLET":
         return place_cod_order(request)
     return place_cod_order(request)
+
 
 @login_required
 @never_cache
 @transaction.atomic
 def place_cod_order(request):
 
-    address_id = request.session.get(
-        "checkout_address_id"
-    )
+    address_id = request.session.get("checkout_address_id")
 
     payment_method = request.session.get(
         "checkout_payment_method",
         "COD",
     )
 
-    delivery_date_string = request.session.get(
-        "checkout_delivery_date"
-    )
+    delivery_date_string = request.session.get("checkout_delivery_date")
 
     if payment_method not in ["COD", "WALLET"]:
-
-        return redirect(
-            "orders:order_detail"
-        )
+        return redirect("orders:order_detail")
 
     if not address_id:
+        messages.error(request, "Please select a delivery address.")
 
-        messages.error(
-            request,
-            "Please select a delivery address."
-        )
+        return redirect("orders:checkout")
 
-        return redirect(
-            "orders:checkout"
-        )
-
-    address = (
-        Address.objects
-        .filter(
-            id=address_id,
-            user=request.user,
-        )
-        .first()
-    )
+    address = Address.objects.filter(
+        id=address_id,
+        user=request.user,
+    ).first()
 
     if not address:
+        messages.error(request, "Selected address is not available.")
 
-        messages.error(
-            request,
-            "Selected address is not available."
-        )
-
-        return redirect(
-            "orders:checkout"
-        )
+        return redirect("orders:checkout")
 
     if delivery_date_string:
-
         try:
-
-            delivery_date = (
-                timezone.datetime.strptime(
-                    delivery_date_string,
-                    "%Y-%m-%d",
-                ).date()
-            )
+            delivery_date = timezone.datetime.strptime(
+                delivery_date_string,
+                "%Y-%m-%d",
+            ).date()
 
         except ValueError:
-
-            delivery_date = (
-                timezone.localdate()
-                + timedelta(days=4)
-            )
+            delivery_date = timezone.localdate() + timedelta(days=4)
 
     else:
-
-        delivery_date = (
-            timezone.localdate()
-            + timedelta(days=4)
-        )
-        
-    # =========================================================
-    # Get cart and lock rows
-    # =========================================================
+        delivery_date = timezone.localdate() + timedelta(days=4)
 
     cart_items = list(
-        Cart.objects
-        .select_for_update()
-        .filter(
-            user=request.user
-        )
+        Cart.objects.select_for_update()
+        .filter(user=request.user)
         .select_related(
             "product",
             "product__category",
@@ -1686,19 +1138,9 @@ def place_cod_order(request):
     )
 
     if not cart_items:
+        messages.error(request, "Your cart is empty.")
 
-        messages.error(
-            request,
-            "Your cart is empty."
-        )
-
-        return redirect(
-            "cart:cart"
-        )
-
-    # =========================================================
-    # Validate cart
-    # =========================================================
+        return redirect("cart:cart")
 
     validated_items = []
 
@@ -1707,83 +1149,40 @@ def place_cod_order(request):
     discount_amount = Decimal("0.00")
 
     for cart_item in cart_items:
-
         product = cart_item.product
 
         variant = cart_item.variant
 
-        # -----------------------------------------------------
-        # Product exists
-        # -----------------------------------------------------
-
         if not product:
+            messages.error(request, "A product in your cart is unavailable.")
 
-            messages.error(
-                request,
-                "A product in your cart is unavailable."
-            )
+            return redirect("cart:cart")
 
-            return redirect(
-                "cart:cart"
-            )
-
-    
         if not product.is_active:
+            messages.error(request, f"{product.name} is currently unavailable.")
 
-            messages.error(
-                request,
-                f"{product.name} is currently unavailable."
-            )
-
-            return redirect(
-                "cart:cart"
-            )
+            return redirect("cart:cart")
 
         if product.is_deleted:
+            messages.error(request, f"{product.name} is no longer available.")
 
-            messages.error(
-                request,
-                f"{product.name} is no longer available."
-            )
-
-            return redirect(
-                "cart:cart"
-            )
+            return redirect("cart:cart")
 
         if not product.category:
+            messages.error(request, f"{product.name} is no longer available.")
 
-            messages.error(
-                request,
-                f"{product.name} is no longer available."
-            )
+            return redirect("cart:cart")
 
-            return redirect(
-                "cart:cart"
-            )
-
-        if (
-            product.category.is_trashed
-            or getattr(
-                product.category,
-                "is_blocked",
-                False
-            )
+        if product.category.is_trashed or getattr(
+            product.category, "is_blocked", False
         ):
+            messages.error(request, f"{product.name} is no longer available.")
 
-            messages.error(
-                request,
-                f"{product.name} is no longer available."
-            )
-
-            return redirect(
-                "cart:cart"
-            )
+            return redirect("cart:cart")
 
         if cart_item.variant_id:
-
             variant = (
-                ProductVariant.objects
-                .select_for_update()
+                ProductVariant.objects.select_for_update()
                 .filter(
                     id=cart_item.variant_id,
                     product_id=product.id,
@@ -1792,174 +1191,96 @@ def place_cod_order(request):
             )
 
             if not variant:
-
                 messages.error(
                     request,
-                    f"The selected variant for "
-                    f"{product.name} is no longer available."
+                    f"The selected variant for {product.name} is no longer available.",
                 )
 
-                return redirect(
-                    "cart:cart"
-                )
+                return redirect("cart:cart")
 
             if not variant.is_active:
-
                 messages.error(
-                    request,
-                    f"The selected variant for "
-                    f"{product.name} is unavailable."
+                    request, f"The selected variant for {product.name} is unavailable."
                 )
 
-                return redirect(
-                    "cart:cart"
-                )
+                return redirect("cart:cart")
 
-            available_quantity = (
-                variant.quantity
-            )
+            available_quantity = variant.quantity
 
         else:
-
             product = (
-                Product.objects
-                .select_for_update()
-                .select_related(
-                    "category"
-                )
-                .filter(
-                    id=cart_item.product_id
-                )
+                Product.objects.select_for_update()
+                .select_related("category")
+                .filter(id=cart_item.product_id)
                 .first()
             )
 
             if not product:
+                messages.error(request, "A product in your cart is unavailable.")
 
-                messages.error(
-                    request,
-                    "A product in your cart is unavailable."
-                )
-
-                return redirect(
-                    "cart:cart"
-                )
+                return redirect("cart:cart")
 
             if not product.is_active:
+                messages.error(request, f"{product.name} is currently unavailable.")
 
-                messages.error(
-                    request,
-                    f"{product.name} is currently unavailable."
-                )
-
-                return redirect(
-                    "cart:cart"
-                )
+                return redirect("cart:cart")
 
             if product.is_deleted:
+                messages.error(request, f"{product.name} is no longer available.")
 
-                messages.error(
-                    request,
-                    f"{product.name} is no longer available."
-                )
-
-                return redirect(
-                    "cart:cart"
-                )
+                return redirect("cart:cart")
 
             if not product.category:
+                messages.error(request, f"{product.name} is no longer available.")
 
-                messages.error(
-                    request,
-                    f"{product.name} is no longer available."
-                )
+                return redirect("cart:cart")
 
-                return redirect(
-                    "cart:cart"
-                )
-
-            if (
-                product.category.is_trashed
-                or getattr(
-                    product.category,
-                    "is_blocked",
-                    False
-                )
+            if product.category.is_trashed or getattr(
+                product.category, "is_blocked", False
             ):
+                messages.error(request, f"{product.name} is no longer available.")
 
-                messages.error(
-                    request,
-                    f"{product.name} is no longer available."
-                )
-
-                return redirect(
-                    "cart:cart"
-                )
+                return redirect("cart:cart")
 
             available_quantity = 0
 
         if available_quantity <= 0:
-
             if variant:
-
                 messages.error(
                     request,
                     f"{product.name} "
                     f"({get_purchase_label(product, variant)}) "
-                    f"is out of stock."
+                    f"is out of stock.",
                 )
 
             else:
+                messages.error(request, f"{product.name} is out of stock.")
 
-                messages.error(
-                    request,
-                    f"{product.name} is out of stock."
-                )
+            return redirect("cart:cart")
 
-            return redirect(
-                "cart:cart"
-            )
+        if cart_item.quantity > MAX_CART_QUANTITY:
+            messages.error(request, f"Maximum allowed quantity is {MAX_CART_QUANTITY}.")
 
-        if (
-            cart_item.quantity
-            > MAX_CART_QUANTITY
-        ):
+            return redirect("cart:cart")
 
-            messages.error(
-                request,
-                f"Maximum allowed quantity is "
-                f"{MAX_CART_QUANTITY}."
-            )
-
-            return redirect(
-                "cart:cart"
-            )
-
-        if (
-            cart_item.quantity
-            > available_quantity
-        ):
-
+        if cart_item.quantity > available_quantity:
             if variant:
-
                 messages.error(
                     request,
                     f"Only {available_quantity} unit(s) of "
                     f"{product.name} "
                     f"({get_purchase_label(product, variant)}) "
-                    f"are available."
+                    f"are available.",
                 )
 
             else:
-
                 messages.error(
                     request,
                     f"Only {available_quantity} unit(s) of "
-                    f"{product.name} are available."
+                    f"{product.name} are available.",
                 )
 
-            return redirect(
-                "cart:cart"
-            )
+            return redirect("cart:cart")
 
         (
             original_total,
@@ -1977,15 +1298,17 @@ def place_cod_order(request):
 
         discount_amount += item_discount
 
-        validated_items.append({
-            "cart_item": cart_item,
-            "product": product,
-            "variant": variant,
-            "price": unit_price,
-            "discount": unit_discount,
-            "item_total": item_total,
-            "original_total": original_total,
-        })
+        validated_items.append(
+            {
+                "cart_item": cart_item,
+                "product": product,
+                "variant": variant,
+                "price": unit_price,
+                "discount": unit_discount,
+                "item_total": item_total,
+                "original_total": original_total,
+            }
+        )
 
     tax = Decimal("0.00")
     shipping_charge = calculate_shipping_charge(address)
@@ -1994,55 +1317,37 @@ def place_cod_order(request):
     coupon_discount = Decimal("0.00")
 
     if coupon:
+        amount_after_product_discount = subtotal - discount_amount
 
-        amount_after_product_discount = (
-            subtotal
-            - discount_amount
-        )
-
-        if (
-            amount_after_product_discount
-            < coupon.minimum_purchase
-        ):
-
+        if amount_after_product_discount < coupon.minimum_purchase:
             messages.error(
-                request,
-                "The applied coupon is no longer valid for this order."
+                request, "The applied coupon is no longer valid for this order."
             )
 
-            return redirect(
-                "orders:checkout"
-            )
+            return redirect("orders:checkout")
         coupon_discount = calculate_coupon_discount(
             coupon,
             amount_after_product_discount,
         )
     if coupon:
         if coupon_usage_limit_reached(coupon):
-
             messages.error(
                 request,
                 "This coupon is no longer available because "
-                "its usage limit has been reached."
+                "its usage limit has been reached.",
             )
 
             return redirect("orders:checkout")
 
-    total_amount = (
-        subtotal
-        - discount_amount
-        - coupon_discount
-        + tax
-        + shipping_charge
-    )
+    total_amount = subtotal - discount_amount - coupon_discount + tax + shipping_charge
 
-    COD_LIMIT = Decimal("10000.00")
+    cod_limit = Decimal("10000.00")
 
-    if payment_method == "COD" and total_amount > COD_LIMIT:
+    if payment_method == "COD" and total_amount > cod_limit:
         messages.error(
             request,
             "Cash on Delivery is not available for orders above ₹10,000. "
-            "Please choose Razorpay or Wallet."
+            "Please choose Razorpay or Wallet.",
         )
         return redirect("orders:checkout")
 
@@ -2053,29 +1358,17 @@ def place_cod_order(request):
             return redirect("orders:checkout")
 
     order = Order.objects.create(
-
         user=request.user,
-
         address=address,
-
         payment_method=payment_method,
-
         payment_status="Paid",
-
         status="Pending",
-
         subtotal=subtotal,
-
         discount=discount_amount,
-
         coupon_discount=coupon_discount,
-
         tax=tax,
-
         shipping_charge=shipping_charge,
-
         delivery_date=delivery_date,
-
         total_amount=total_amount,
     )
 
@@ -2083,7 +1376,6 @@ def place_cod_order(request):
         debit_wallet_for_order(request.user, order)
 
     for item in validated_items:
-
         cart_item = item["cart_item"]
 
         product = item["product"]
@@ -2091,42 +1383,22 @@ def place_cod_order(request):
         variant = item["variant"]
 
         OrderItem.objects.create(
-
             order=order,
-
             product=product,
-
             product_name=product.name,
-
             variant=variant,
-
             discount=item["discount"],
-
             price=item["price"],
-
             quantity=cart_item.quantity,
-
             item_total=item["item_total"],
-
             status="Pending",
-
-
         )
 
         if variant:
+            if variant.quantity < cart_item.quantity:
+                raise ValueError(f"Insufficient stock for {variant}")
 
-            if (
-                variant.quantity
-                < cart_item.quantity
-            ):
-
-                raise ValueError(
-                    f"Insufficient stock for {variant}"
-                )
-
-            variant.quantity -= (
-                cart_item.quantity
-            )
+            variant.quantity -= cart_item.quantity
 
             variant.save(
                 update_fields=[
@@ -2147,13 +1419,9 @@ def place_cod_order(request):
 
     update_status(order)
 
-    Cart.objects.filter(
-        user=request.user
-    ).delete()
+    Cart.objects.filter(user=request.user).delete()
 
-    request.session[
-        "last_order_id"
-    ] = order.id
+    request.session["last_order_id"] = order.id
 
     request.session.pop(
         "checkout_address_id",
@@ -2171,14 +1439,12 @@ def place_cod_order(request):
     )
 
     request.session.pop(
-    "checkout_coupon_id",
-    None,
-    
+        "checkout_coupon_id",
+        None,
     )
     request.session.modified = True
-    return redirect(
-        "orders:order_success"
-    )
+    return redirect("orders:order_success")
+
 
 @login_required
 @never_cache
@@ -2189,10 +1455,7 @@ def razorpay_payment(request):
         "razorpay_payment.html",
         {
             "razorpay_key_id": settings.RAZORPAY_KEY_ID,
-            "user_name": (
-                request.user.get_full_name()
-                or request.user.username
-            ),
+            "user_name": (request.user.get_full_name() or request.user.username),
             "user_email": request.user.email,
         },
     )
@@ -2210,69 +1473,48 @@ def razorpay_create(request):
     )
 
     if payment_method != "RAZORPAY":
-
         return JsonResponse(
             {
                 "success": False,
-                "message": (
-                    "Razorpay payment was not selected."
-                ),
+                "message": ("Razorpay payment was not selected."),
             },
             status=400,
         )
 
-    address_id = request.session.get(
-        "checkout_address_id"
-    )
+    address_id = request.session.get("checkout_address_id")
 
     if not address_id:
-
         return JsonResponse(
             {
                 "success": False,
-                "message": (
-                    "Please select a delivery address."
-                ),
+                "message": ("Please select a delivery address."),
             },
             status=400,
         )
 
-    delivery_date = request.session.get(
-        "checkout_delivery_date"
-    )
+    delivery_date = request.session.get("checkout_delivery_date")
 
     try:
-
-        address = request.user.addresses.get(
-            id=address_id
-        )
+        address = request.user.addresses.get(id=address_id)
 
     except Exception:
-
         return JsonResponse(
             {
                 "success": False,
-                "message": (
-                    "The selected address is invalid."
-                ),
+                "message": ("The selected address is invalid."),
             },
             status=400,
         )
 
     cart_items = list(
-        Cart.objects
-        .select_related(
+        Cart.objects.select_related(
             "product",
             "product__category",
             "variant",
-        )
-        .filter(
-            user=request.user
-        )
+        ).filter(user=request.user)
     )
 
     if not cart_items:
-
         return JsonResponse(
             {
                 "success": False,
@@ -2286,101 +1528,76 @@ def razorpay_create(request):
 
     validated_items = []
 
-    MAX_CART_QUANTITY = 5
+    max_cart_quantity = 5
 
     for cart_item in cart_items:
-
         product = cart_item.product
         variant = cart_item.variant
         quantity = cart_item.quantity
 
         if not product.is_active:
-
             return JsonResponse(
                 {
                     "success": False,
-                    "message": (
-                        f"{product.name} is no longer available."
-                    ),
+                    "message": (f"{product.name} is no longer available."),
                 },
                 status=400,
             )
 
         if product.is_deleted:
-
             return JsonResponse(
                 {
                     "success": False,
-                    "message": (
-                        f"{product.name} is no longer available."
-                    ),
+                    "message": (f"{product.name} is no longer available."),
                 },
                 status=400,
             )
 
-        if (
-            not product.category
-            or product.category.is_trashed
-        ):
-
+        if not product.category or product.category.is_trashed:
             return JsonResponse(
                 {
                     "success": False,
-                    "message": (
-                        f"{product.name} is currently unavailable."
-                    ),
+                    "message": (f"{product.name} is currently unavailable."),
                 },
                 status=400,
             )
 
         if quantity < 1:
-
             return JsonResponse(
                 {
                     "success": False,
-                    "message": (
-                        f"Invalid quantity for {product.name}."
-                    ),
+                    "message": (f"Invalid quantity for {product.name}."),
                 },
                 status=400,
             )
 
-        if quantity > MAX_CART_QUANTITY:
-
+        if quantity > max_cart_quantity:
             return JsonResponse(
                 {
                     "success": False,
                     "message": (
-                        f"Maximum quantity for "
-                        f"{product.name} is "
-                        f"{MAX_CART_QUANTITY}."
+                        f"Maximum quantity for {product.name} is {max_cart_quantity}."
                     ),
                 },
                 status=400,
             )
 
         if variant:
-
             if variant.product_id != product.id:
-
                 return JsonResponse(
                     {
                         "success": False,
-                        "message": (
-                            "Invalid product variant."
-                        ),
+                        "message": ("Invalid product variant."),
                     },
                     status=400,
                 )
 
             if not variant.is_active:
-
                 return JsonResponse(
                     {
                         "success": False,
                         "message": (
-                            f"The selected variant of "
-                            f"{product.name} is unavailable."
+                            f"The selected variant of {product.name} is unavailable."
                         ),
                     },
                     status=400,
@@ -2395,7 +1612,6 @@ def razorpay_create(request):
             )
 
         if available_quantity < quantity:
-
             return JsonResponse(
                 {
                     "success": False,
@@ -2420,25 +1636,15 @@ def razorpay_create(request):
             variant,
         )
 
-        original_total = Decimal(
-            original_total
-        )
+        original_total = Decimal(original_total)
 
-        item_discount = Decimal(
-            item_discount
-        )
+        item_discount = Decimal(item_discount)
 
-        final_total = Decimal(
-            final_total
-        )
+        final_total = Decimal(final_total)
 
-        unit_price = Decimal(
-            unit_price
-        )
+        unit_price = Decimal(unit_price)
 
-        unit_discount = Decimal(
-            unit_discount
-        )
+        unit_discount = Decimal(unit_discount)
 
         subtotal += original_total
         discount_amount += item_discount
@@ -2460,23 +1666,14 @@ def razorpay_create(request):
     coupon_discount = Decimal("0.00")
 
     if coupon:
+        amount_after_product_discount = subtotal - discount_amount
 
-        amount_after_product_discount = (
-            subtotal
-            - discount_amount
-        )
-
-        if (
-            amount_after_product_discount
-            < coupon.minimum_purchase
-        ):
-
+        if amount_after_product_discount < coupon.minimum_purchase:
             return JsonResponse(
                 {
                     "success": False,
                     "message": (
-                        "The applied coupon is no longer "
-                        "valid for this order."
+                        "The applied coupon is no longer valid for this order."
                     ),
                 },
                 status=400,
@@ -2487,20 +1684,11 @@ def razorpay_create(request):
             amount_after_product_discount,
         )
 
-    total_amount = (
-        subtotal
-        - discount_amount
-        - coupon_discount
-        + tax
-        + shipping_charge
-    )
+    total_amount = subtotal - discount_amount - coupon_discount + tax + shipping_charge
 
-    total_amount = total_amount.quantize(
-        Decimal("0.01")
-    )
+    total_amount = total_amount.quantize(Decimal("0.01"))
 
     if total_amount <= 0:
-
         return JsonResponse(
             {
                 "success": False,
@@ -2509,17 +1697,13 @@ def razorpay_create(request):
             status=400,
         )
 
-    session_order_id = request.session.get(
-        "razorpay_django_order_id"
-    )
+    session_order_id = request.session.get("razorpay_django_order_id")
 
     order = None
 
     if session_order_id:
-
         order = (
-            Order.objects
-            .select_for_update()
+            Order.objects.select_for_update()
             .filter(
                 id=session_order_id,
                 user=request.user,
@@ -2529,10 +1713,7 @@ def razorpay_create(request):
         )
 
         if order and order.payment_status == "Paid":
-
-            request.session[
-                "last_order_id"
-            ] = order.id
+            request.session["last_order_id"] = order.id
 
             request.session.modified = True
 
@@ -2540,21 +1721,14 @@ def razorpay_create(request):
                 {
                     "success": True,
                     "already_paid": True,
-                    "redirect_url": reverse(
-                        "orders:order_success"
-                    ),
+                    "redirect_url": reverse("orders:order_success"),
                 }
             )
 
-        if (
-            order
-            and order.payment_status != "Pending"
-        ):
-
+        if order and order.payment_status != "Pending":
             order = None
 
     if order is None:
-
         order = Order.objects.create(
             user=request.user,
             address=address,
@@ -2571,7 +1745,6 @@ def razorpay_create(request):
         )
 
     else:
-
         order.address = address
         order.subtotal = subtotal
         order.discount = discount_amount
@@ -2604,7 +1777,6 @@ def razorpay_create(request):
     order_items = []
 
     for item in validated_items:
-
         purchase_name = get_purchase_label(
             item["product"],
             item["variant"],
@@ -2624,84 +1796,47 @@ def razorpay_create(request):
             )
         )
 
-    OrderItem.objects.bulk_create(
-        order_items
-    )
+    OrderItem.objects.bulk_create(order_items)
 
     try:
-
-        razorpay_order = create_razorpay_order(
-            order
-        )
+        razorpay_order = create_razorpay_order(order)
 
     except Exception as exc:
-
         import traceback
 
-        print(
-            "\n========== RAZORPAY CREATE ERROR =========="
-        )
+        print("\n========== RAZORPAY CREATE ERROR ==========")
 
-        print(
-            "Exception:",
-            repr(exc)
-        )
+        print("Exception:", repr(exc))
 
         traceback.print_exc()
 
-        print(
-            "===========================================\n"
-        )
+        print("===========================================\n")
 
         return JsonResponse(
             {
                 "success": False,
-                "message": (
-                    "Unable to create Razorpay order: "
-                    f"{str(exc)}"
-                ),
+                "message": (f"Unable to create Razorpay order: {str(exc)}"),
             },
             status=500,
         )
 
-    request.session[
-        "razorpay_django_order_id"
-    ] = order.id
+    request.session["razorpay_django_order_id"] = order.id
 
     request.session.modified = True
 
     return JsonResponse(
         {
             "success": True,
-
             "django_order_id": order.id,
-
-            "razorpay_order_id":
-                razorpay_order["id"],
-
-            "amount": int(
-                total_amount
-                * Decimal("100")
-            ),
-
+            "razorpay_order_id": razorpay_order["id"],
+            "amount": int(total_amount * Decimal("100")),
             "currency": "INR",
-
-            "key":
-                settings.RAZORPAY_KEY_ID,
-
-            "name":
-                "Vertex",
-
-            "description":
-                f"Payment for Order #{order.id}",
-
+            "key": settings.RAZORPAY_KEY_ID,
+            "name": "Vertex",
+            "description": f"Payment for Order #{order.id}",
             "prefill": {
-                "name": (
-                    request.user.get_full_name()
-                    or request.user.username
-                ),
-                "email":
-                    request.user.email,
+                "name": (request.user.get_full_name() or request.user.username),
+                "email": request.user.email,
             },
         }
     )
@@ -2714,37 +1849,25 @@ def razorpay_create(request):
 def razorpay_verify(request):
 
     try:
-
-        data = json.loads(
-            request.body.decode("utf-8")
-        )
+        data = json.loads(request.body.decode("utf-8"))
 
     except (
         json.JSONDecodeError,
         UnicodeDecodeError,
     ):
-
         return JsonResponse(
             {
                 "success": False,
-                "message": (
-                    "Invalid payment response."
-                ),
+                "message": ("Invalid payment response."),
             },
             status=400,
         )
 
-    razorpay_payment_id = data.get(
-        "razorpay_payment_id"
-    )
+    razorpay_payment_id = data.get("razorpay_payment_id")
 
-    razorpay_order_id = data.get(
-        "razorpay_order_id"
-    )
+    razorpay_order_id = data.get("razorpay_order_id")
 
-    razorpay_signature = data.get(
-        "razorpay_signature"
-    )
+    razorpay_signature = data.get("razorpay_signature")
 
     if not all(
         [
@@ -2753,20 +1876,16 @@ def razorpay_verify(request):
             razorpay_signature,
         ]
     ):
-
         return JsonResponse(
             {
                 "success": False,
-                "message": (
-                    "Incomplete Razorpay payment response."
-                ),
+                "message": ("Incomplete Razorpay payment response."),
             },
             status=400,
         )
 
     order = (
-        Order.objects
-        .select_for_update()
+        Order.objects.select_for_update()
         .filter(
             user=request.user,
             razorpay_order_id=razorpay_order_id,
@@ -2776,48 +1895,32 @@ def razorpay_verify(request):
     )
 
     if not order:
-
         return JsonResponse(
             {
                 "success": False,
-                "message": (
-                    "Order could not be found."
-                ),
+                "message": ("Order could not be found."),
             },
             status=404,
         )
 
     if order.payment_status == "Paid":
-
-        if (
-            order.razorpay_payment_id
-            == razorpay_payment_id
-        ):
-
-            request.session[
-                "last_order_id"
-            ] = order.id
+        if order.razorpay_payment_id == razorpay_payment_id:
+            request.session["last_order_id"] = order.id
 
             request.session.modified = True
 
             return JsonResponse(
                 {
                     "success": True,
-                    "message": (
-                        "Payment already verified."
-                    ),
-                    "redirect_url": reverse(
-                        "orders:order_success"
-                    ),
+                    "message": ("Payment already verified."),
+                    "redirect_url": reverse("orders:order_success"),
                 }
             )
 
         return JsonResponse(
             {
                 "success": False,
-                "message": (
-                    "This order has already been paid."
-                ),
+                "message": ("This order has already been paid."),
             },
             status=400,
         )
@@ -2825,109 +1928,69 @@ def razorpay_verify(request):
     client = get_razorpay_client()
 
     try:
-
         client.utility.verify_payment_signature(
             {
-                "razorpay_order_id":
-                    razorpay_order_id,
-
-                "razorpay_payment_id":
-                    razorpay_payment_id,
-
-                "razorpay_signature":
-                    razorpay_signature,
+                "razorpay_order_id": razorpay_order_id,
+                "razorpay_payment_id": razorpay_payment_id,
+                "razorpay_signature": razorpay_signature,
             }
         )
 
     except Exception as exc:
-
-        print(
-            "Razorpay signature verification error:",
-            repr(exc)
-        )
+        print("Razorpay signature verification error:", repr(exc))
 
         return JsonResponse(
             {
                 "success": False,
-                "message": (
-                    "Payment signature verification failed."
-                ),
+                "message": ("Payment signature verification failed."),
             },
             status=400,
         )
 
     try:
-
-        payment = client.payment.fetch(
-            razorpay_payment_id
-        )
+        payment = client.payment.fetch(razorpay_payment_id)
 
     except Exception as exc:
-
-        print(
-            "Razorpay payment fetch error:",
-            repr(exc)
-        )
+        print("Razorpay payment fetch error:", repr(exc))
 
         return JsonResponse(
             {
                 "success": False,
-                "message": (
-                    "Unable to verify payment with Razorpay."
-                ),
+                "message": ("Unable to verify payment with Razorpay."),
             },
             status=502,
         )
 
-    if payment.get("order_id") != (
-        razorpay_order_id
-    ):
-
+    if payment.get("order_id") != (razorpay_order_id):
         return JsonResponse(
             {
                 "success": False,
-                "message": (
-                    "Payment does not belong "
-                    "to this order."
-                ),
+                "message": ("Payment does not belong to this order."),
             },
             status=400,
         )
 
-    expected_amount = int(
-        Decimal(order.total_amount)
-        * Decimal("100")
-    )
+    expected_amount = int(Decimal(order.total_amount) * Decimal("100"))
 
-    if int(payment.get("amount", 0)) != (
-        expected_amount
-    ):
-
+    if int(payment.get("amount", 0)) != (expected_amount):
         return JsonResponse(
             {
                 "success": False,
-                "message": (
-                    "Payment amount does not "
-                    "match the order amount."
-                ),
+                "message": ("Payment amount does not match the order amount."),
             },
             status=400,
         )
 
     if payment.get("currency") != "INR":
-
         return JsonResponse(
             {
                 "success": False,
-                "message": (
-                    "Invalid payment currency."
-                ),
+                "message": ("Invalid payment currency."),
             },
             status=400,
         )
 
     if payment.get("status") != "captured":
-
         return JsonResponse(
             {
                 "success": False,
@@ -2941,14 +2004,12 @@ def razorpay_verify(request):
         )
 
     try:
-
         order = finalize_paid_order(
             order,
             razorpay_payment_id,
         )
 
     except ValueError as exc:
-
         return JsonResponse(
             {
                 "success": False,
@@ -2958,23 +2019,18 @@ def razorpay_verify(request):
         )
 
     except Exception as exc:
-
-        print(
-            "Finalize paid order error:",
-            repr(exc)
-        )
+        print("Finalize paid order error:", repr(exc))
 
         return JsonResponse(
             {
                 "success": False,
                 "message": (
-                    "Payment was received, but "
-                    "the order could not be finalized."
+                    "Payment was received, but the order could not be finalized."
                 ),
             },
             status=500,
         )
-      
+
     coupon = get_applied_coupon(request)
 
     if coupon:
@@ -3003,19 +2059,14 @@ def razorpay_verify(request):
         None,
     )
 
-    request.session[
-        "last_order_id"
-    ] = order.id
+    request.session["last_order_id"] = order.id
 
     request.session.pop(
         "checkout_coupon_id",
         None,
     )
 
-    request.session["last_order_id"] = (
-        order.id
-    )
-
+    request.session["last_order_id"] = order.id
 
     request.session.modified = True
 
@@ -3024,11 +2075,10 @@ def razorpay_verify(request):
             "success": True,
             "message": "Payment successful.",
             "order_id": order.id,
-            "redirect_url": reverse(
-                "orders:order_success"
-            ),
+            "redirect_url": reverse("orders:order_success"),
         }
     )
+
 
 @transaction.atomic
 def finalize_paid_order(
@@ -3036,48 +2086,28 @@ def finalize_paid_order(
     razorpay_payment_id,
 ):
 
-    order = (
-        Order.objects
-        .select_for_update()
-        .select_related("user")
-        .get(id=order.id)
-    )
+    order = Order.objects.select_for_update().select_related("user").get(id=order.id)
 
     if order.payment_status == "Paid":
-
-        if (
-            order.razorpay_payment_id
-            == razorpay_payment_id
-        ):
+        if order.razorpay_payment_id == razorpay_payment_id:
             return order
 
-        raise ValueError(
-            "This order has already been paid."
-        )
+        raise ValueError("This order has already been paid.")
 
     if order.payment_method != "RAZORPAY":
-
-        raise ValueError(
-            "This order is not a Razorpay order."
-        )
+        raise ValueError("This order is not a Razorpay order.")
 
     items = list(
-        order.items
-        .select_related(
+        order.items.select_related(
             "product",
             "variant",
-        )
-        .all()
+        ).all()
     )
 
     if not items:
-
-        raise ValueError(
-            "Order contains no items."
-        )
+        raise ValueError("Order contains no items.")
 
     for item in items:
-
         if item.status in [
             "Cancelled",
             "Returned",
@@ -3088,32 +2118,17 @@ def finalize_paid_order(
         variant = item.variant
 
         if variant:
-
-            locked_variant = (
-                ProductVariant.objects
-                .select_for_update()
-                .get(id=variant.id)
+            locked_variant = ProductVariant.objects.select_for_update().get(
+                id=variant.id
             )
 
             if not locked_variant.is_active:
+                raise ValueError(f"{product.name} variant is no longer available.")
 
-                raise ValueError(
-                    f"{product.name} variant "
-                    "is no longer available."
-                )
+            if locked_variant.quantity < (item.quantity):
+                raise ValueError(f"Insufficient stock for {product.name}.")
 
-            if locked_variant.quantity < (
-                item.quantity
-            ):
-
-                raise ValueError(
-                    f"Insufficient stock for "
-                    f"{product.name}."
-                )
-
-            locked_variant.quantity -= (
-                item.quantity
-            )
+            locked_variant.quantity -= item.quantity
 
             locked_variant.save(
                 update_fields=[
@@ -3125,18 +2140,10 @@ def finalize_paid_order(
         else:
             raise ValueError(f"{product.name} has no selected variant.")
 
-        item.status = "Processing"
-
-        item.save(
-            update_fields=["status"]
-        )
-
-    order.razorpay_payment_id = (
-        razorpay_payment_id
-    )
+    order.razorpay_payment_id = razorpay_payment_id
 
     order.payment_status = "Paid"
-    order.status = "Processing"
+    order.status = "Pending"
 
     order.save(
         update_fields=[
@@ -3148,7 +2155,6 @@ def finalize_paid_order(
     )
 
     for item in items:
-
         if item.status in [
             "Cancelled",
             "Returned",
@@ -3163,23 +2169,18 @@ def finalize_paid_order(
 
     return order
 
+
 @login_required
 @never_cache
 def order_success(request):
 
-    order_id = request.session.get(
-        "last_order_id"
-    )
+    order_id = request.session.get("last_order_id")
 
     if not order_id:
-
-        return redirect(
-            "orders:order_list"
-        )
+        return redirect("orders:order_list")
 
     order = (
-        Order.objects
-        .filter(
+        Order.objects.filter(
             id=order_id,
             user=request.user,
         )
@@ -3192,18 +2193,11 @@ def order_success(request):
     )
 
     if not order:
+        messages.error(request, "Order not found.")
 
-        messages.error(
-            request,
-            "Order not found."
-        )
-
-        return redirect(
-            "orders:order_list"
-        )
+        return redirect("orders:order_list")
 
     for item in order.items.all():
-
         item.purchase_label = get_purchase_label(
             item.product,
             item.variant,
@@ -3219,13 +2213,13 @@ def order_success(request):
         },
     )
 
+
 @login_required
 @never_cache
 def order_failure(request):
 
-    order_id = (
-        request.GET.get("order_id")
-        or request.session.get("razorpay_django_order_id")
+    order_id = request.GET.get("order_id") or request.session.get(
+        "razorpay_django_order_id"
     )
     try:
         order_id = int(order_id) if order_id else None
@@ -3235,8 +2229,7 @@ def order_failure(request):
     order = None
     if order_id:
         order = (
-            Order.objects
-            .filter(
+            Order.objects.filter(
                 id=order_id,
                 user=request.user,
                 payment_method="RAZORPAY",
@@ -3252,7 +2245,6 @@ def order_failure(request):
     if order:
         request.session["razorpay_django_order_id"] = order.id
         for item in order.items.all():
-
             item.purchase_label = get_purchase_label(
                 item.product,
                 item.variant,
@@ -3268,6 +2260,7 @@ def order_failure(request):
         },
     )
 
+
 @login_required
 @require_POST
 def download_invoice(request):
@@ -3279,8 +2272,7 @@ def download_invoice(request):
         return redirect("orders:order_list")
 
     order = (
-        Order.objects
-        .filter(
+        Order.objects.filter(
             id=order_id,
             user=request.user,
         )
@@ -3312,13 +2304,9 @@ def download_invoice(request):
         "NotoSans-Bold.ttf",
     )
 
-    pdfmetrics.registerFont(
-        TTFont("NotoSans", font_path)
-    )
+    pdfmetrics.registerFont(TTFont("NotoSans", font_path))
 
-    pdfmetrics.registerFont(
-        TTFont("NotoSans-Bold", bold_font_path)
-    )
+    pdfmetrics.registerFont(TTFont("NotoSans-Bold", bold_font_path))
     document = SimpleDocTemplate(
         buffer,
         pagesize=A4,
@@ -3357,30 +2345,25 @@ def download_invoice(request):
         )
     )
 
-    elements.append(
-        Spacer(1, 8)
-    )
+    elements.append(Spacer(1, 8))
 
     elements.append(
         Paragraph(
-            f"<b>Customer:</b> "
-            f"{order.user.get_full_name() or order.user.username}",
+            f"<b>Customer:</b> {order.user.get_full_name() or order.user.username}",
             normal_style,
         )
     )
 
     elements.append(
         Paragraph(
-            f"<b>Order Date:</b> "
-            f"{order.created_at.strftime('%d-%m-%Y %H:%M')}",
+            f"<b>Order Date:</b> {order.created_at.strftime('%d-%m-%Y %H:%M')}",
             normal_style,
         )
     )
 
     elements.append(
         Paragraph(
-            f"<b>Payment:</b> "
-            f"{order.get_payment_method_display()}",
+            f"<b>Payment:</b> {order.get_payment_method_display()}",
             normal_style,
         )
     )
@@ -3392,9 +2375,7 @@ def download_invoice(request):
         )
     )
 
-    elements.append(
-        Spacer(1, 10)
-    )
+    elements.append(Spacer(1, 10))
 
     address = order.address
 
@@ -3409,30 +2390,20 @@ def download_invoice(request):
         getattr(address, "pincode", None),
         getattr(address, "phone", None),
     ]:
-
         if field:
-
-            address_lines.append(
-                str(field)
-            )
+            address_lines.append(str(field))
 
     if address_lines:
-
-        address_text = "<br/>".join(
-            address_lines
-        )
+        address_text = "<br/>".join(address_lines)
 
         elements.append(
             Paragraph(
-                f"<b>Delivery Address:</b>"
-                f"<br/>{address_text}",
+                f"<b>Delivery Address:</b><br/>{address_text}",
                 normal_style,
             )
         )
 
-        elements.append(
-            Spacer(1, 10)
-        )
+        elements.append(Spacer(1, 10))
 
     table_data = [
         [
@@ -3445,7 +2416,6 @@ def download_invoice(request):
     ]
 
     for item in order.items.all():
-
         if item.status in ["Cancelled", "Returned"]:
             continue
 
@@ -3457,11 +2427,7 @@ def download_invoice(request):
         )
 
         if purchase_label:
-
-            product_name = (
-                f"{product_name} "
-                f"({purchase_label})"
-            )
+            product_name = f"{product_name} ({purchase_label})"
 
         table_data.append(
             [
@@ -3537,9 +2503,7 @@ def download_invoice(request):
 
     elements.append(table)
 
-    elements.append(
-        Spacer(1, 12)
-    )
+    elements.append(Spacer(1, 12))
 
     totals_data = [
         [
@@ -3604,13 +2568,9 @@ def download_invoice(request):
         )
     )
 
-    elements.append(
-        totals_table
-    )
+    elements.append(totals_table)
 
-    document.build(
-        elements
-    )
+    document.build(elements)
 
     buffer.seek(0)
 
@@ -3619,19 +2579,17 @@ def download_invoice(request):
         content_type="application/pdf",
     )
 
-    response["Content-Disposition"] = (
-        f'attachment; filename="Invoice.pdf"'
-    )
+    response["Content-Disposition"] = f'attachment; filename="Invoice.pdf"'
 
     return response
+
 
 @login_required
 @never_cache
 def order_list(request):
 
     orders = (
-        Order.objects
-        .filter(user=request.user)
+        Order.objects.filter(user=request.user)
         .select_related("address")
         .prefetch_related(
             "items__product__images",
@@ -3640,22 +2598,14 @@ def order_list(request):
         .order_by("-created_at")
     )
 
-    search = request.GET.get(
-        "search",
-        ""
-    ).strip()
+    search = request.GET.get("search", "").strip()
 
     if search:
-
         orders = orders.filter(
-            Q(id__icontains=search)
-            | Q(items__product_name__icontains=search)
+            Q(id__icontains=search) | Q(items__product_name__icontains=search)
         ).distinct()
 
-    selected_status = request.GET.get(
-        "status",
-        ""
-    ).strip()
+    selected_status = request.GET.get("status", "").strip()
 
     valid_statuses = [
         "Pending",
@@ -3670,150 +2620,85 @@ def order_list(request):
     ]
 
     if selected_status in valid_statuses:
-
         if selected_status == "Cancelled":
-
-            orders = orders.filter(
-                items__status="Cancelled"
-            ).distinct()
+            orders = orders.filter(items__status="Cancelled").distinct()
 
         elif selected_status == "Returned":
-
-            orders = orders.filter(
-                items__status="Returned"
-            ).distinct()
+            orders = orders.filter(items__status="Returned").distinct()
 
         else:
+            orders = orders.filter(status=selected_status)
 
-            orders = orders.filter(
-                status=selected_status
-            )
-
-    selected_sort = request.GET.get(
-        "sort",
-        "newest"
-    ).strip()
+    selected_sort = request.GET.get("sort", "newest").strip()
 
     if selected_sort == "oldest":
-
-        orders = orders.order_by(
-            "created_at"
-        )
+        orders = orders.order_by("created_at")
 
     elif selected_sort == "total_high":
-
         orders = orders.order_by(
             "-total_amount",
             "-created_at",
         )
 
     elif selected_sort == "total_low":
-
         orders = orders.order_by(
             "total_amount",
             "-created_at",
         )
 
     else:
-
         selected_sort = "newest"
 
-        orders = orders.order_by(
-            "-created_at"
-        )
+        orders = orders.order_by("-created_at")
 
-    paginator = Paginator(
-        orders,
-        5
-    )
+    paginator = Paginator(orders, 5)
 
-    page_number = request.GET.get(
-        "page"
-    )
+    page_number = request.GET.get("page")
 
-    page_obj = paginator.get_page(
-        page_number
-    )
+    page_obj = paginator.get_page(page_number)
 
     for order in page_obj:
-
         for item in order.items.all():
-
-            item.display_status = (
-                item.status or order.status
-            )
+            item.display_status = item.status or order.status
 
             item.purchase_label = get_purchase_label(
                 item.product,
                 item.variant,
             )
 
-            item.variant_label = (
-                item.purchase_label
-            )
+            item.variant_label = item.purchase_label
 
             display_image = None
 
             if item.variant_id:
-
-                variant_images = list(
-                    item.variant.images.all()
-                )
+                variant_images = list(item.variant.images.all())
 
                 display_image = next(
-                    (
-                        image
-                        for image in variant_images
-                        if image.image_type == "main"
-                    ),
-                    None
+                    (image for image in variant_images if image.image_type == "main"),
+                    None,
                 )
 
-                if (
-                    not display_image
-                    and variant_images
-                ):
-
-                    display_image = (
-                        variant_images[0]
-                    )
+                if not display_image and variant_images:
+                    display_image = variant_images[0]
 
             if not display_image:
-
                 if item.product.primary_image:
-
-                    display_image = (
-                        item.product.primary_image
-                    )
+                    display_image = item.product.primary_image
 
                 else:
-
-                    product_images = list(
-                        item.product.images.all()
-                    )
+                    product_images = list(item.product.images.all())
 
                     if product_images:
+                        display_image = product_images[0]
 
-                        display_image = (
-                            product_images[0]
-                        )
-
-            item.display_image = (
-                display_image
-            )
+            item.display_image = display_image
 
     context = {
-
         "orders": page_obj,
-
         "page_obj": page_obj,
-
         "search": search,
-
         "selected_status": selected_status,
-
         "selected_sort": selected_sort,
-
         "status_choices": valid_statuses,
     }
 
@@ -3822,6 +2707,7 @@ def order_list(request):
         "order_list.html",
         context,
     )
+
 
 @login_required
 @never_cache
@@ -3835,8 +2721,7 @@ def view_order(request, order_id=None):
         raise Http404("Order not found.")
 
     order = (
-        Order.objects
-        .filter(
+        Order.objects.filter(
             id=order_id,
             user=request.user,
         )
@@ -3854,123 +2739,68 @@ def view_order(request, order_id=None):
         raise Http404("Order not found.")
 
     for item in order.items.all():
-
         if item.status == "Returned":
-
             item.display_status = "Returned"
 
         elif item.status == "Cancelled":
-
             item.display_status = "Cancelled"
 
         else:
-
-            item.display_status = (
-                item.status or order.status
-            )
+            item.display_status = item.status or order.status
 
         if item.variant_id:
-
-            variant_images = list(
-                item.variant.images.all()
-            )
-
+            variant_images = list(item.variant.images.all())
 
             main_variant_image = next(
-                (
-                    image
-                    for image in variant_images
-                    if image.image_type == "main"
-                ),
-                None
+                (image for image in variant_images if image.image_type == "main"), None
             )
 
             if main_variant_image:
-
-                item.main_display_image = (
-                    main_variant_image
-                )
+                item.main_display_image = main_variant_image
 
             elif variant_images:
-
-                item.main_display_image = (
-                    variant_images[0]
-                )
+                item.main_display_image = variant_images[0]
 
             elif item.product.primary_image:
-
-                item.main_display_image = (
-                    item.product.primary_image
-                )
+                item.main_display_image = item.product.primary_image
 
             else:
-
-                product_images = list(
-                    item.product.images.all()
-                )
+                product_images = list(item.product.images.all())
 
                 if product_images:
-
-                    item.main_display_image = (
-                        product_images[0]
-                    )
+                    item.main_display_image = product_images[0]
 
                 else:
-
                     item.main_display_image = None
 
             if variant_images:
-
-                item.display_images = (
-                    variant_images
-                )
+                item.display_images = variant_images
 
             else:
+                item.display_images = list(item.product.images.all())
 
-                item.display_images = list(
-                    item.product.images.all()
-                )
+            item.display_size = item.variant.size
 
-            item.display_size = (
-                item.variant.size
-            )
-
-            item.display_color = (
-                item.variant.color
-            )
+            item.display_color = item.variant.color
 
         else:
+            product_images = list(item.product.images.all())
 
-            product_images = list(
-                item.product.images.all()
-            )
-
-            item.display_images = (
-                product_images
-            )
+            item.display_images = product_images
 
             if item.product.primary_image:
-
-                item.main_display_image = (
-                    item.product.primary_image
-                )
+                item.main_display_image = item.product.primary_image
 
             elif product_images:
-
-                item.main_display_image = (
-                    product_images[0]
-                )
+                item.main_display_image = product_images[0]
 
             else:
-
                 item.main_display_image = None
 
             item.display_size = item.variant.size if item.variant else ""
             item.display_color = item.variant.color if item.variant else ""
 
-        item.original_price = (
-            item.price + item.discount
-        )
+        item.original_price = item.price + item.discount
 
     cancellable_items = order.items.filter(
         status__in=[
@@ -3978,12 +2808,11 @@ def view_order(request, order_id=None):
             "Shipped",
             "Out for Delivery",
         ]
-    ).exclude(
-        cancellation_request__status=CancellationRequest.PENDING
-    )
+    ).exclude(cancellation_request__status=CancellationRequest.PENDING)
 
     can_cancel_order = (
-        order.status in [
+        order.status
+        in [
             "Pending",
             "Processing",
             "Shipped",
@@ -3993,19 +2822,14 @@ def view_order(request, order_id=None):
         and cancellable_items.exists()
     )
 
-    returnable_items = (
-        order.items.exclude(
-            status__in=[
-                "Cancelled",
-                "Returned",
-            ]
-        )
+    returnable_items = order.items.exclude(
+        status__in=[
+            "Cancelled",
+            "Returned",
+        ]
     )
 
-    can_return_order = (
-        order.status == "Delivered"
-        and returnable_items.exists()
-    )
+    can_return_order = order.status == "Delivered" and returnable_items.exists()
 
     context = {
         "order": order,
@@ -4018,6 +2842,7 @@ def view_order(request, order_id=None):
         "view_order.html",
         context,
     )
+
 
 @login_required
 @never_cache
@@ -4105,7 +2930,10 @@ def cancel_order(request):
                 order_item=item,
                 defaults={"reason": reason},
             )
-            if not created and cancellation_request.status == CancellationRequest.REJECTED:
+            if (
+                not created
+                and cancellation_request.status == CancellationRequest.REJECTED
+            ):
                 cancellation_request.reason = reason
                 cancellation_request.status = CancellationRequest.PENDING
                 cancellation_request.reviewed_by = None
@@ -4136,31 +2964,26 @@ def cancel_order(request):
         return redirect("orders:order_list")
 
     request.session["last_cancelled_order_id"] = order.id
-    messages.success(request, "The selected items were cancelled. Any eligible refund was credited to your wallet.")
+    messages.success(
+        request,
+        "The selected items were cancelled. Any eligible refund was credited to your wallet.",
+    )
     return redirect("orders:cancellation_success")
+
 
 @login_required
 @never_cache
 def cancellation_success(request):
 
-    order_id = request.session.get(
-        "last_cancelled_order_id"
-    )
+    order_id = request.session.get("last_cancelled_order_id")
 
     if not order_id:
+        messages.error(request, "Order not found.")
 
-        messages.error(
-            request,
-            "Order not found."
-        )
-
-        return redirect(
-            "orders:order_list"
-        )
+        return redirect("orders:order_list")
 
     order = (
-        Order.objects
-        .filter(
+        Order.objects.filter(
             id=order_id,
             user=request.user,
         )
@@ -4172,25 +2995,13 @@ def cancellation_success(request):
     )
 
     if not order:
+        messages.error(request, "Order not found.")
 
-        messages.error(
-            request,
-            "Order not found."
-        )
+        request.session.pop("last_cancelled_order_id", None)
 
-        request.session.pop(
-            "last_cancelled_order_id",
-            None
-        )
+        return redirect("orders:order_list")
 
-        return redirect(
-            "orders:order_list"
-        )
-
-    request.session.pop(
-        "last_cancelled_order_id",
-        None
-    )
+    request.session.pop("last_cancelled_order_id", None)
 
     return render(
         request,
@@ -4200,40 +3011,26 @@ def cancellation_success(request):
         },
     )
 
+
 @login_required
 @never_cache
 @transaction.atomic
 def return_order(request):
 
     if request.method != "POST":
+        messages.error(request, "Invalid return request.")
 
-        messages.error(
-            request,
-            "Invalid return request."
-        )
+        return redirect("orders:order_list")
 
-        return redirect(
-            "orders:order_list"
-        )
-
-    order_id = request.POST.get(
-        "order_id"
-    )
+    order_id = request.POST.get("order_id")
 
     if not order_id:
+        messages.error(request, "Order not found.")
 
-        messages.error(
-            request,
-            "Order not found."
-        )
-
-        return redirect(
-            "orders:order_list"
-        )
+        return redirect("orders:order_list")
 
     order = (
-        Order.objects
-        .select_for_update()
+        Order.objects.select_for_update()
         .filter(
             id=order_id,
             user=request.user,
@@ -4245,130 +3042,77 @@ def return_order(request):
     )
 
     if not order:
+        messages.error(request, "Order not found.")
 
-        messages.error(
-            request,
-            "Order not found."
-        )
-
-        return redirect(
-            "orders:order_list"
-        )
+        return redirect("orders:order_list")
 
     if order.status != "Delivered":
+        messages.error(request, "Only delivered products can be returned.")
 
-        messages.error(
-            request,
-            "Only delivered products can be returned."
-        )
-
-        return redirect(
-            "orders:order_list"
-        )
+        return redirect("orders:order_list")
 
     returnable_items = list(
-        OrderItem.objects
-            .filter(order=order, status="Delivered")
-            .exclude(return_request__status=ReturnRequest.PENDING)
-          .select_related(
-             "product",
-             "variant", ) 
-             .prefetch_related(
-                 "product__images",
-                  "variant__images", )
-         )
+        OrderItem.objects.filter(order=order, status="Delivered")
+        .exclude(return_request__status=ReturnRequest.PENDING)
+        .select_related(
+            "product",
+            "variant",
+        )
+        .prefetch_related(
+            "product__images",
+            "variant__images",
+        )
+    )
 
     if not returnable_items:
+        messages.error(request, "There are no products available for return.")
 
-        messages.error(
-            request,
-            "There are no products available for return."
-        )
-
-        return redirect(
-            "orders:order_list"
-        )
+        return redirect("orders:order_list")
 
     for item in returnable_items:
-
         item.main_display_image = None
         item.display_images = []
 
         if item.variant_id:
-
-            variant_images = list(
-                item.variant.images.all()
-            )
+            variant_images = list(item.variant.images.all())
 
             item.display_images = variant_images
 
             main_variant_image = next(
-                (
-                    image
-                    for image in variant_images
-                    if image.image_type == "main"
-                ),
-                None
+                (image for image in variant_images if image.image_type == "main"), None
             )
 
             if main_variant_image:
-
-                item.main_display_image = (
-                    main_variant_image
-                )
+                item.main_display_image = main_variant_image
 
             elif variant_images:
-
-                item.main_display_image = (
-                    variant_images[0]
-                )
+                item.main_display_image = variant_images[0]
 
             else:
-
-                product_images = list(
-                    item.product.images.all()
-                )
+                product_images = list(item.product.images.all())
 
                 if item.product.primary_image:
-
-                    item.main_display_image = (
-                        item.product.primary_image
-                    )
+                    item.main_display_image = item.product.primary_image
 
                 elif product_images:
-
-                    item.main_display_image = (
-                        product_images[0]
-                    )
+                    item.main_display_image = product_images[0]
 
                 item.display_images = product_images
 
         else:
-
-            product_images = list(
-                item.product.images.all()
-            )
+            product_images = list(item.product.images.all())
 
             item.display_images = product_images
 
             if item.product.primary_image:
-
-                item.main_display_image = (
-                    item.product.primary_image
-                )
+                item.main_display_image = item.product.primary_image
 
             elif product_images:
+                item.main_display_image = product_images[0]
 
-                item.main_display_image = (
-                    product_images[0]
-                )
-
-    selected_items = request.POST.getlist(
-        "selected_items"
-    )
+    selected_items = request.POST.getlist("selected_items")
 
     if not selected_items:
-
         return render(
             request,
             "return.html",
@@ -4380,11 +3124,7 @@ def return_order(request):
 
     return_form = ReturnRequestForm(request.POST)
     if not return_form.is_valid():
-
-        messages.error(
-            request,
-            "Please select a return reason."
-        )
+        messages.error(request, "Please select a return reason.")
 
         return render(
             request,
@@ -4400,12 +3140,19 @@ def return_order(request):
     requested_any = False
 
     for item_id in selected_items:
-
-        item = ( OrderItem.objects 
-        .select_for_update() 
-        .filter( id=item_id, order=order, status="Delivered", ) 
-        .select_related( "product", "variant", ) 
-        .first() )
+        item = (
+            OrderItem.objects.select_for_update()
+            .filter(
+                id=item_id,
+                order=order,
+                status="Delivered",
+            )
+            .select_related(
+                "product",
+                "variant",
+            )
+            .first()
+        )
 
         if not item:
             continue
@@ -4420,9 +3167,15 @@ def return_order(request):
             return_request.reviewed_by = None
             return_request.reviewed_at = None
             return_request.review_note = ""
-            return_request.save(update_fields=[
-                "reason", "status", "reviewed_by", "reviewed_at", "review_note"
-            ])
+            return_request.save(
+                update_fields=[
+                    "reason",
+                    "status",
+                    "reviewed_by",
+                    "reviewed_at",
+                    "review_note",
+                ]
+            )
         elif not created:
             continue
         approved, _message = approve_return_request(
@@ -4432,11 +3185,7 @@ def return_order(request):
         requested_any = requested_any or approved
 
     if not requested_any:
-
-        messages.error(
-            request,
-            "No valid products were selected for return."
-        )
+        messages.error(request, "No valid products were selected for return.")
 
         return render(
             request,
@@ -4447,18 +3196,15 @@ def return_order(request):
             },
         )
 
-    request.session[
-        "return_success_order_id"
-    ] = order.id
+    request.session["return_success_order_id"] = order.id
 
     messages.success(
         request,
-        "The selected return was processed. Any eligible refund was credited to your wallet."
+        "The selected return was processed. Any eligible refund was credited to your wallet.",
     )
 
-    return redirect(
-        "orders:return_success"
-    )
+    return redirect("orders:return_success")
+
 
 @login_required
 @never_cache
@@ -4470,19 +3216,12 @@ def return_success(request):
     )
 
     if not order_id:
+        messages.error(request, "Return information is unavailable.")
 
-        messages.error(
-            request,
-            "Return information is unavailable."
-        )
-
-        return redirect(
-            "orders:order_list"
-        )
+        return redirect("orders:order_list")
 
     order = (
-        Order.objects
-        .filter(
+        Order.objects.filter(
             id=order_id,
             user=request.user,
         )
@@ -4494,15 +3233,9 @@ def return_success(request):
     )
 
     if not order:
+        messages.error(request, "Order not found.")
 
-        messages.error(
-            request,
-            "Order not found."
-        )
-
-        return redirect(
-            "orders:order_list"
-        )
+        return redirect("orders:order_list")
 
     return render(
         request,
@@ -4512,137 +3245,77 @@ def return_success(request):
         },
     )
 
+
 @login_required
 @require_POST
 @never_cache
 def apply_coupon(request):
 
-    coupon_code = request.POST.get(
-        "coupon_code",
-        ""
-    ).strip().upper()
+    coupon_code = request.POST.get("coupon_code", "").strip().upper()
 
     if not coupon_code:
+        messages.error(request, "Please enter a coupon code.")
 
-        messages.error(
-            request,
-            "Please enter a coupon code."
-        )
+        return redirect("orders:checkout")
 
-        return redirect(
-            "orders:checkout"
-        )
-
-    existing_coupon_id = request.session.get(
-        "checkout_coupon_id"
-    )
+    existing_coupon_id = request.session.get("checkout_coupon_id")
 
     if existing_coupon_id:
+        messages.warning(request, "A coupon is already applied to this checkout.")
 
-        messages.warning(
-            request,
-            "A coupon is already applied to this checkout."
-        )
+        return redirect("orders:checkout")
 
-        return redirect(
-            "orders:checkout"
-        )
-
-    coupon = (
-        Coupon.objects
-        .filter(
-            code=coupon_code,
-            is_active=True,
-        )
-        .first()
-    )
+    coupon = Coupon.objects.filter(
+        code=coupon_code,
+        is_active=True,
+    ).first()
 
     if not coupon:
+        messages.error(request, "Invalid coupon code.")
 
-        messages.error(
-            request,
-            "Invalid coupon code."
-        )
+        return redirect("orders:checkout")
 
-        return redirect(
-            "orders:checkout"
-        )
-
-    referral_reward = ReferralReward.objects.filter(coupon=coupon).only("referrer_id").first()
+    referral_reward = (
+        ReferralReward.objects.filter(coupon=coupon).only("referrer_id").first()
+    )
     if referral_reward and referral_reward.referrer_id != request.user.id:
-        messages.error(
-            request,
-            "This referral coupon belongs to another customer."
-        )
+        messages.error(request, "This referral coupon belongs to another customer.")
         return redirect("orders:checkout")
-    
-    if CouponUsage.objects.filter(
-        coupon=coupon,
-        user=request.user).exists():
-        messages.error(
-            request,
-            "You have already used this coupon."
-        )
+
+    if CouponUsage.objects.filter(coupon=coupon, user=request.user).exists():
+        messages.error(request, "You have already used this coupon.")
         return redirect("orders:checkout")
-    
+
     if coupon_usage_limit_reached(coupon):
-        messages.error(
-            request,
-            "This coupon has reached its usage limit."
-        )
+        messages.error(request, "This coupon has reached its usage limit.")
         return redirect("orders:checkout")
-    
+
     today = timezone.localdate()
 
     if today < coupon.start_date:
+        messages.error(request, "This coupon is not active yet.")
 
-        messages.error(
-            request,
-            "This coupon is not active yet."
-        )
-
-        return redirect(
-            "orders:checkout"
-        )
+        return redirect("orders:checkout")
 
     if today > coupon.end_date:
+        messages.error(request, "This coupon has expired.")
 
-        messages.error(
-            request,
-            "This coupon has expired."
-        )
+        return redirect("orders:checkout")
 
-        return redirect(
-            "orders:checkout"
-        )
-
-    cart_items = (
-        Cart.objects
-        .filter(
-            user=request.user
-        )
-        .select_related(
-            "product",
-            "variant",
-        )
+    cart_items = Cart.objects.filter(user=request.user).select_related(
+        "product",
+        "variant",
     )
 
     if not cart_items.exists():
+        messages.error(request, "Your cart is empty.")
 
-        messages.error(
-            request,
-            "Your cart is empty."
-        )
-
-        return redirect(
-            "cart:cart"
-        )
+        return redirect("cart:cart")
 
     subtotal = Decimal("0.00")
     product_discount = Decimal("0.00")
 
     for item in cart_items:
-
         if not item.product:
             continue
 
@@ -4658,36 +3331,23 @@ def apply_coupon(request):
             item.variant,
         )
 
-        subtotal += Decimal(
-            original_total
-        )
+        subtotal += Decimal(original_total)
 
-        product_discount += Decimal(
-            item_discount
-        )
+        product_discount += Decimal(item_discount)
 
-    amount_after_product_discount = (
-        subtotal
-        - product_discount
-    )
+    amount_after_product_discount = subtotal - product_discount
 
-    if (
-        amount_after_product_discount
-        < coupon.minimum_purchase
-    ):
-
+    if amount_after_product_discount < coupon.minimum_purchase:
         messages.error(
             request,
             (
                 f"Minimum purchase of "
                 f"₹{coupon.minimum_purchase} "
                 f"is required to use this coupon."
-            )
+            ),
         )
 
-        return redirect(
-            "orders:checkout"
-        )
+        return redirect("orders:checkout")
 
     coupon_discount = calculate_coupon_discount(
         coupon,
@@ -4695,30 +3355,18 @@ def apply_coupon(request):
     )
 
     if coupon_discount <= Decimal("0.00"):
+        messages.error(request, "This coupon cannot be applied to your order.")
 
-        messages.error(
-            request,
-            "This coupon cannot be applied to your order."
-        )
+        return redirect("orders:checkout")
 
-        return redirect(
-            "orders:checkout"
-        )
-
-    request.session[
-        "checkout_coupon_id"
-    ] = coupon.id
+    request.session["checkout_coupon_id"] = coupon.id
 
     request.session.modified = True
 
-    messages.success(
-        request,
-        f"Coupon {coupon.code} applied successfully."
-    )
+    messages.success(request, f"Coupon {coupon.code} applied successfully.")
 
-    return redirect(
-        "orders:checkout"
-    )
+    return redirect("orders:checkout")
+
 
 @login_required
 @require_POST
@@ -4726,29 +3374,14 @@ def apply_coupon(request):
 def remove_coupon(request):
 
     if "checkout_coupon_id" not in request.session:
+        messages.warning(request, "No coupon is currently applied.")
 
-        messages.warning(
-            request,
-            "No coupon is currently applied."
-        )
+        return redirect("orders:checkout")
 
-        return redirect(
-            "orders:checkout"
-        )
-
-    request.session.pop(
-        "checkout_coupon_id",
-        None
-    )
+    request.session.pop("checkout_coupon_id", None)
 
     request.session.modified = True
 
-    messages.success(
-        request,
-        "Coupon removed successfully."
-    )
+    messages.success(request, "Coupon removed successfully.")
 
-    return redirect(
-        "orders:checkout"
-    )
-
+    return redirect("orders:checkout")

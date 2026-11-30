@@ -1,26 +1,19 @@
 {% load static %}
-
 <!DOCTYPE html>
-
 <html lang="en">
-
-<head>
-<meta charset="UTF-8">
-
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0">
-
-<title>Page Not Found | Vertex</title>
-
-<link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css"
-    rel="stylesheet">
-
-<link
-    href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet">
-
-<style>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Page Not Found | Vertex</title>
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+        >
+        <link
+            href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+        >
+        <style>
 
     * {
         box-sizing: border-box;
@@ -171,67 +164,25 @@
 
     }
 
-</style>
-
-
-</head>
-
-<body>
-
-
-<div class="error-page">
-
-    <div class="error-card">
-
-        <div class="error-icon">
-            !
+        </style>
+    </head>
+    <body>
+        <div class="error-page">
+            <div class="error-card">
+                <div class="error-icon">!</div>
+                <div class="error-code">404</div>
+                <h1 class="error-title">Page Not Found</h1>
+                <p class="error-message">
+                    Sorry, the page you are looking for doesn't exist
+                    or entere an incorrect URL.
+                </p>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'users:home' %}" class="home-btn">Go to Home</a>
+                {% else %}
+                    <a href="{% url 'users:signin' %}" class="home-btn">Go to Login</a>
+                {% endif %}
+            </div>
+            <div class="brand">© {% now "Y" %} Vertex. All Rights Reserved.</div>
         </div>
-
-        <div class="error-code">
-            404
-        </div>
-
-        <h1 class="error-title">
-            Page Not Found
-        </h1>
-
-        <p class="error-message">
-            Sorry, the page you are looking for doesn't exist
-            or entere an incorrect URL.
-        </p>
-
-       {% if user.is_authenticated %}
-
-    <a
-        href="{% url 'users:home' %}"
-        class="home-btn">
-
-        Go to Home
-
-    </a>
-
-{% else %}
-
-    <a
-        href="{% url 'users:signin' %}"
-        class="home-btn">
-
-        Go to Login
-
-    </a>
-
-{% endif %}
-
-
-    </div>
-
-    <div class="brand">
-        © {% now "Y" %} Vertex. All Rights Reserved.
-    </div>
-
-</div>
-
-
-</body>
-
+    </body>
 </html>

@@ -1,13 +1,9 @@
 {% extends "user_base.html" %}
-
 {% block title %}
     Verify Email - Vertex
 {% endblock %}
-
-
 {% block extra_css %}
-
-<style>
+    <style>
 
 /* ========================================
    OTP TIMER
@@ -489,173 +485,83 @@
 
 }
 
-</style>
-
+    </style>
 {% endblock %}
-
 {% block content %}
-
-<section class="verify-email-page">
-
-    <div class="verify-email-container">
-
-        <!-- VERIFY EMAIL CARD -->
-
-        <div class="verify-email-card">
-
-
-            <!-- ICON -->
-
-            <div class="verify-email-icon">
-
-                <i class="fas fa-envelope"></i>
-
-            </div>
-
-
-            <!-- HEADER -->
-
-            <div class="verify-email-header">
-
-                <h2>
-                    Verify Your Email
-                </h2>
-
-                <p>
-                    We have sent a 6-digit verification code to your new
-                    email address.
-                </p>
-
-                <div class="verify-email-address">
-
-                    {{ email }}
-
+    <section class="verify-email-page">
+        <div class="verify-email-container">
+            <!-- VERIFY EMAIL CARD -->
+            <div class="verify-email-card">
+                <!-- ICON -->
+                <div class="verify-email-icon">
+                    <i class="fas fa-envelope"></i>
                 </div>
-
-            </div>
-
-
-            <!-- MESSAGES -->
-
-            
-
-            <!-- OTP FORM -->
-
-            <form method="POST">
-
-                {% csrf_token %}
-
-                <div class="form-group">
-
-                    <label for="otp">
-
-                        Enter Verification Code
-
-                    </label>
-
-                    <input
-                        type="text"
-                        name="otp"
-                        id="otp"
-                        class="otp-input"
-                        maxlength="6"
-                        minlength="6"
-                        inputmode="numeric"
-                        autocomplete="one-time-code"
-                        placeholder="000000"
-                        required
-                    >
-
+                <!-- HEADER -->
+                <div class="verify-email-header">
+                    <h2>Verify Your Email</h2>
+                    <p>
+                        We have sent a 6-digit verification code to your new
+                        email address.
+                    </p>
+                    <div class="verify-email-address">{{ email }}</div>
                 </div>
-
-
-                <!-- VERIFY BUTTON -->
-
-                <button
-                    type="submit"
-                    class="verify-btn"
-                    id="verify-btn"
-                >
-
-                    <i class="fas fa-check"></i>
-
-                    Verify Email
-
-                </button>
-
-            </form>
-
-
-            <!-- OTP INFO -->
-
-            <div class="otp-info">
-
-                <p id="timer-message">
-
-                    <i class="fas fa-clock"></i>
-
-                    The verification code will expire in
-
-                    <strong id="otp-timer">
-                        01:00
-                    </strong>.
-
-                </p>
-
-
-                <!-- RESEND OTP -->
-
-                <form
-                    method="POST"
-                    action="{% url 'users:profile_resend_otp' %}"
-                    id="resend-form"
-                    style="display: none;"
-                >
-
+                <!-- MESSAGES -->
+                <!-- OTP FORM -->
+                <form method="post">
                     {% csrf_token %}
-
-                    <button
-                        type="submit"
-                        class="resend-btn"
-                    >
-
-                        <i class="fas fa-redo"></i>
-
-                        Resend OTP
-
+                    <div class="form-group">
+                        <label for="otp">Enter Verification Code</label>
+                        <input
+                            type="text"
+                            name="otp"
+                            id="otp"
+                            class="otp-input"
+                            maxlength="6"
+                            minlength="6"
+                            inputmode="numeric"
+                            autocomplete="one-time-code"
+                            placeholder="000000"
+                            required
+                        >
+                    </div>
+                    <!-- VERIFY BUTTON -->
+                    <button type="submit" class="verify-btn" id="verify-btn">
+                        <i class="fas fa-check"></i>
+                        Verify Email
                     </button>
-
                 </form>
-
+                <!-- OTP INFO -->
+                <div class="otp-info">
+                    <p id="timer-message">
+                        <i class="fas fa-clock"></i>
+                        The verification code will expire in
+                        <strong id="otp-timer">01:00 </strong>.
+                    </p>
+                    <!-- RESEND OTP -->
+                    <form
+                        method="post"
+                        action="{% url 'users:profile_resend_otp' %}"
+                        id="resend-form"
+                        style="display: none"
+                    >
+                        {% csrf_token %}
+                        <button type="submit" class="resend-btn">
+                            <i class="fas fa-redo"></i>
+                            Resend OTP
+                        </button>
+                    </form>
+                </div>
+                <!-- BACK -->
+                <div class="back-section">
+                    <a href="{% url 'users:edit_profile' %}" class="back-link">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Edit Profile
+                    </a>
+                </div>
             </div>
-
-
-            <!-- BACK -->
-
-            <div class="back-section">
-
-                <a
-                    href="{% url 'users:edit_profile' %}"
-                    class="back-link"
-                >
-
-                    <i class="fas fa-arrow-left"></i>
-
-                    Back to Edit Profile
-
-                </a>
-
-            </div>
-
-
         </div>
-
-    </div>
-
-</section>
-
-
-<script>
+    </section>
+    <script>
 
 document.addEventListener(
     'DOMContentLoaded',
@@ -801,6 +707,5 @@ document.addEventListener(
     }
 );
 
-</script>
-
+    </script>
 {% endblock %}

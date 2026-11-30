@@ -8,7 +8,11 @@ def move_legacy_product_options_to_variants(apps, schema_editor):
     ProductVariant = apps.get_model("products", "ProductVariant")
     database = schema_editor.connection.alias
     for product in Product.objects.using(database).all().iterator():
-        if ProductVariant.objects.using(database).filter(product_id=product.pk).exists():
+        if (
+            ProductVariant.objects.using(database)
+            .filter(product_id=product.pk)
+            .exists()
+        ):
             continue
         ProductVariant.objects.using(database).create(
             product_id=product.pk,
@@ -23,35 +27,36 @@ def move_legacy_product_options_to_variants(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('products', '0001_initial'),
+        ("products", "0001_initial"),
     ]
 
     operations = [
-        migrations.RunPython(move_legacy_product_options_to_variants, migrations.RunPython.noop),
-        migrations.RemoveField(
-            model_name='product',
-            name='color',
+        migrations.RunPython(
+            move_legacy_product_options_to_variants, migrations.RunPython.noop
         ),
         migrations.RemoveField(
-            model_name='product',
-            name='discount_price',
+            model_name="product",
+            name="color",
         ),
         migrations.RemoveField(
-            model_name='product',
-            name='product_code',
+            model_name="product",
+            name="discount_price",
         ),
         migrations.RemoveField(
-            model_name='product',
-            name='quantity',
+            model_name="product",
+            name="product_code",
         ),
         migrations.RemoveField(
-            model_name='product',
-            name='sale_price',
+            model_name="product",
+            name="quantity",
         ),
         migrations.RemoveField(
-            model_name='product',
-            name='size',
+            model_name="product",
+            name="sale_price",
+        ),
+        migrations.RemoveField(
+            model_name="product",
+            name="size",
         ),
     ]
