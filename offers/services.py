@@ -1,15 +1,20 @@
+import secrets
 from dataclasses import dataclass
 from datetime import timedelta
-from decimal import Decimal, ROUND_HALF_UP
-import secrets
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.db import transaction
 from django.utils import timezone
 
 from orders.models import Coupon
 
-from .models import CategoryOffer, ProductOffer, ReferralOffer, ReferralProfile, ReferralReward
-
+from .models import (
+    CategoryOffer,
+    ProductOffer,
+    ReferralOffer,
+    ReferralProfile,
+    ReferralReward,
+)
 
 MONEY = Decimal("0.01")
 DEFAULT_REFERRAL_DISCOUNT = Decimal("10.00")
@@ -35,13 +40,16 @@ class PriceBreakdown:
 
 
 def _valid_offer(queryset, today):
-    return queryset.filter(is_active=True, start_date__lte=today, end_date__gte=today).first()
+    return queryset.filter(
+        is_active=True, start_date__lte=today, end_date__gte=today
+    ).first()
 
 
 def get_effective_price(product, variant=None, on_date=None):
     if variant is None:
-
-        variant = product.variants.filter(is_active=True).order_by("sale_price", "id").first()
+        variant = (
+            product.variants.filter(is_active=True).order_by("sale_price", "id").first()
+        )
         if variant is None:
             return None
     today = on_date or timezone.localdate()
@@ -52,31 +60,49 @@ def get_effective_price(product, variant=None, on_date=None):
     stored_discount_price = getattr(source, "discount_price", None)
     if stored_discount_price is not None and stored_discount_price < original_price:
         stored_price = Decimal(stored_discount_price).quantize(MONEY)
-        stored_percentage = ((original_price - stored_price) / original_price * 100)
+        stored_percentage = (original_price - stored_price) / original_price * 100
         candidates.append((stored_percentage, stored_price, "Special price", "stored"))
 
     product_offer = _valid_offer(ProductOffer.objects.filter(product=product), today)
     if product_offer:
-        candidates.append((
-            Decimal(product_offer.discount_percentage),
-            (original_price * (Decimal("100") - Decimal(product_offer.discount_percentage)) / Decimal("100")).quantize(MONEY, rounding=ROUND_HALF_UP),
-            product_offer.name,
-            "product",
-        ))
+        candidates.append(
+            (
+                Decimal(product_offer.discount_percentage),
+                (
+                    original_price
+                    * (Decimal("100") - Decimal(product_offer.discount_percentage))
+                    / Decimal("100")
+                ).quantize(MONEY, rounding=ROUND_HALF_UP),
+                product_offer.name,
+                "product",
+            )
+        )
 
-    category_offer = _valid_offer(CategoryOffer.objects.filter(category=product.category), today)
+    category_offer = _valid_offer(
+        CategoryOffer.objects.filter(category=product.category), today
+    )
     if category_offer:
-        candidates.append((
-            Decimal(category_offer.discount_percentage),
-            (original_price * (Decimal("100") - Decimal(category_offer.discount_percentage)) / Decimal("100")).quantize(MONEY, rounding=ROUND_HALF_UP),
-            category_offer.name,
-            "category",
-        ))
+        candidates.append(
+            (
+                Decimal(category_offer.discount_percentage),
+                (
+                    original_price
+                    * (Decimal("100") - Decimal(category_offer.discount_percentage))
+                    / Decimal("100")
+                ).quantize(MONEY, rounding=ROUND_HALF_UP),
+                category_offer.name,
+                "category",
+            )
+        )
 
     if not candidates:
-        return PriceBreakdown(original_price, original_price, Decimal("0.00"), Decimal("0.00"), "", "")
+        return PriceBreakdown(
+            original_price, original_price, Decimal("0.00"), Decimal("0.00"), "", ""
+        )
 
-    percentage, unit_price, offer_name, offer_type = max(candidates, key=lambda candidate: candidate[0])
+    percentage, unit_price, offer_name, offer_type = max(
+        candidates, key=lambda candidate: candidate[0]
+    )
     discount_amount = (original_price - unit_price).quantize(MONEY)
     return PriceBreakdown(
         original_price=original_price,
@@ -92,7 +118,9 @@ def add_pricing(product, variant=None):
     pricing = get_effective_price(product, variant)
     if variant is None:
         product.pricing = pricing
-        product.display_variant = product.variants.filter(is_active=True).order_by("sale_price", "id").first()
+        product.display_variant = (
+            product.variants.filter(is_active=True).order_by("sale_price", "id").first()
+        )
         if product.display_variant:
             product.display_variant.pricing = pricing
     else:
@@ -101,7 +129,9 @@ def add_pricing(product, variant=None):
 
 
 def get_referral_profile(user):
-    profile, _ = ReferralProfile.objects.get_or_create(user=user, defaults={"code": generate_unique_referral_code()})
+    profile, _ = ReferralProfile.objects.get_or_create(
+        user=user, defaults={"code": generate_unique_referral_code()}
+    )
     return profile
 
 
@@ -135,7 +165,11 @@ def award_referral_coupon(referred_user, referral_code):
     if not referral_code:
         return None
 
-    referrer_profile = ReferralProfile.objects.select_related("user").filter(code__iexact=referral_code).first()
+    referrer_profile = (
+        ReferralProfile.objects.select_related("user")
+        .filter(code__iexact=referral_code)
+        .first()
+    )
     if not referrer_profile or referrer_profile.user_id == referred_user.id:
         return None
 

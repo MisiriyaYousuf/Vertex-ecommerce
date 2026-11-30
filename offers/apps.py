@@ -6,4 +6,4 @@ class OffersConfig(AppConfig):
     name = "offers"
 
     def ready(self):
-        from . import signals 
+        from . import signals

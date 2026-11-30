@@ -4,15 +4,22 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('orders', '0006_coupon'),
+        ("orders", "0006_coupon"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='order',
-            name='payment_method',
-            field=models.CharField(choices=[('COD', 'Cash on Delivery'), ('RAZORPAY', 'Online Payment'), ('WALLET', 'Wallet')], default='COD', max_length=20),
+            model_name="order",
+            name="payment_method",
+            field=models.CharField(
+                choices=[
+                    ("COD", "Cash on Delivery"),
+                    ("RAZORPAY", "Online Payment"),
+                    ("WALLET", "Wallet"),
+                ],
+                default="COD",
+                max_length=20,
+            ),
         ),
     ]

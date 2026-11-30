@@ -39,11 +39,17 @@ class WalletTransaction(models.Model):
     balance_after = models.DecimalField(max_digits=12, decimal_places=2)
     description = models.CharField(max_length=255)
     order = models.ForeignKey(
-        "orders.Order", null=True, blank=True, on_delete=models.SET_NULL,
+        "orders.Order",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
         related_name="wallet_transactions",
     )
     order_item = models.ForeignKey(
-        "orders.OrderItem", null=True, blank=True, on_delete=models.SET_NULL,
+        "orders.OrderItem",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
         related_name="wallet_transactions",
     )
     created_at = models.DateTimeField(auto_now_add=True)
@@ -81,7 +87,8 @@ class ReturnRequest(models.Model):
     ]
 
     order_item = models.OneToOneField(
-        "orders.OrderItem", on_delete=models.CASCADE,
+        "orders.OrderItem",
+        on_delete=models.CASCADE,
         related_name="return_request",
     )
     reason = models.TextField()
@@ -89,8 +96,11 @@ class ReturnRequest(models.Model):
     requested_at = models.DateTimeField(auto_now_add=True)
     reviewed_at = models.DateTimeField(null=True, blank=True)
     reviewed_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, null=True, blank=True,
-        on_delete=models.SET_NULL, related_name="reviewed_return_requests",
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="reviewed_return_requests",
     )
     review_note = models.TextField(blank=True)
 

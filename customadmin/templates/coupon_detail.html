@@ -1,14 +1,11 @@
 {% extends "admin_base.html" %}
-
 {% block title %}
     Coupon Details
 {% endblock %}
 {% block navbar_icon %}ticket-alt{% endblock %}
 {% block navbar_title %}Coupon Details{% endblock %}
-
 {% block content %}
-
-<style>
+    <style>
 
 .coupon-detail-page {
     padding: 30px;
@@ -172,242 +169,102 @@
 .back-btn:hover { border-color:#263f58; background:#263f58; color:#fff; }
 @media(max-width:767.98px) { .coupon-detail-page { padding:14px 10px 25px; } .coupon-detail-header { padding:16px; } .coupon-detail-title { font-size:20px; } .coupon-detail-grid { grid-template-columns:1fr; } .detail-item { padding:13px 16px; } .coupon-detail-actions { padding:13px 16px; } .back-btn { width:100%; justify-content:center; } }
 
-</style>
-
-
-<section class="coupon-detail-page">
-
-    <div class="coupon-detail-wrapper">
-
-        <div class="coupon-detail-card">
-
-            <div class="coupon-detail-header">
-
-                <div class="coupon-detail-icon"><i class="fas fa-ticket-alt"></i></div>
-
-                <div>
-
-                    <span class="coupon-detail-eyebrow">COUPON MANAGEMENT</span>
-
-                    <h1 class="coupon-detail-title">
-                        Coupon Details
-                    </h1>
-
-                    <div class="coupon-detail-subtitle">
-                        Complete information about this coupon.
+    </style>
+    <section class="coupon-detail-page">
+        <div class="coupon-detail-wrapper">
+            <div class="coupon-detail-card">
+                <div class="coupon-detail-header">
+                    <div class="coupon-detail-icon">
+                        <i class="fas fa-ticket-alt"></i>
                     </div>
-
+                    <div>
+                        <span class="coupon-detail-eyebrow">COUPON MANAGEMENT</span>
+                        <h1 class="coupon-detail-title">Coupon Details</h1>
+                        <div class="coupon-detail-subtitle">
+                            Complete information about this coupon.
+                        </div>
+                    </div>
                 </div>
-
-            </div>
-
-
-            <div class="coupon-detail-grid">
-
-
-                <!-- CODE -->
-
-                <div class="detail-item">
-
-                    <span class="detail-label">
-                        Coupon Code
-                    </span>
-
-                    <span class="coupon-code-detail">
-                        {{ coupon.code }}
-                    </span>
-
-                </div>
-
-
-                <!-- DISCOUNT TYPE -->
-
-                <div class="detail-item">
-
-                    <span class="detail-label">
-                        Discount Type
-                    </span>
-
-                    <span class="detail-value">
-                        {{ coupon.get_discount_type_display }}
-                    </span>
-
-                </div>
-
-
-                <!-- DISCOUNT VALUE -->
-
-                <div class="detail-item">
-
-                    <span class="detail-label">
-                        Discount Value
-                    </span>
-
-                    <span class="detail-value">
-
-                        {% if coupon.discount_type == "PERCENTAGE" %}
-
-                            {{ coupon.discount_value|floatformat:0 }}%
-
+                <div class="coupon-detail-grid">
+                    <!-- CODE -->
+                    <div class="detail-item">
+                        <span class="detail-label">Coupon Code</span>
+                        <span class="coupon-code-detail">{{ coupon.code }}</span>
+                    </div>
+                    <!-- DISCOUNT TYPE -->
+                    <div class="detail-item">
+                        <span class="detail-label">Discount Type</span>
+                        <span class="detail-value">{{ coupon.get_discount_type_display }}</span>
+                    </div>
+                    <!-- DISCOUNT VALUE -->
+                    <div class="detail-item">
+                        <span class="detail-label">Discount Value</span>
+                        <span class="detail-value">
+                            {% if coupon.discount_type == "PERCENTAGE" %}
+                                {{ coupon.discount_value|floatformat:0 }}%
+                            {% else %}
+                                ₹{{ coupon.discount_value|floatformat:2 }}
+                            {% endif %}
+                        </span>
+                    </div>
+                    <!-- MINIMUM PURCHASE -->
+                    <div class="detail-item">
+                        <span class="detail-label">Minimum Purchase</span>
+                        <span class="detail-value">
+                            ₹{{ coupon.minimum_purchase|floatformat:2 }}
+                        </span>
+                    </div>
+                    <!-- MAXIMUM DISCOUNT -->
+                    <div class="detail-item">
+                        <span class="detail-label">Maximum Discount</span>
+                        <span class="detail-value">
+                            {% if coupon.maximum_discount %}
+                                ₹{{ coupon.maximum_discount|floatformat:2 }}
+                            {% else %}
+                                No Limit
+                            {% endif %}
+                        </span>
+                    </div>
+                    <!-- USAGE LIMIT -->
+                    <div class="detail-item">
+                        <span class="detail-label">Usage Limit</span>
+                        <span class="detail-value">{{ coupon.usage_limit }}</span>
+                    </div>
+                    <!-- START DATE -->
+                    <div class="detail-item">
+                        <span class="detail-label">Start Date</span>
+                        <span class="detail-value">{{ coupon.start_date|date:"d M Y" }}</span>
+                    </div>
+                    <!-- END DATE -->
+                    <div class="detail-item">
+                        <span class="detail-label">End Date</span>
+                        <span class="detail-value">{{ coupon.end_date|date:"d M Y" }}</span>
+                    </div>
+                    <!-- STATUS -->
+                    <div class="detail-item">
+                        <span class="detail-label">Status</span>
+                        {% if not coupon.is_active %}
+                            <span class="status-badge status-inactive">Inactive</span>
+                        {% elif coupon.is_expired %}
+                            <span class="status-badge status-expired">Expired</span>
                         {% else %}
-
-                            ₹{{ coupon.discount_value|floatformat:2 }}
-
+                            <span class="status-badge status-active">Active</span>
                         {% endif %}
-
-                    </span>
-
-                </div>
-
-
-                <!-- MINIMUM PURCHASE -->
-
-                <div class="detail-item">
-
-                    <span class="detail-label">
-                        Minimum Purchase
-                    </span>
-
-                    <span class="detail-value">
-                        ₹{{ coupon.minimum_purchase|floatformat:2 }}
-                    </span>
-
-                </div>
-
-
-                <!-- MAXIMUM DISCOUNT -->
-
-                <div class="detail-item">
-
-                    <span class="detail-label">
-                        Maximum Discount
-                    </span>
-
-                    <span class="detail-value">
-
-                        {% if coupon.maximum_discount %}
-
-                            ₹{{ coupon.maximum_discount|floatformat:2 }}
-
-                        {% else %}
-
-                            No Limit
-
-                        {% endif %}
-
-                    </span>
-
-                </div>
-
-
-                <!-- USAGE LIMIT -->
-
-                <div class="detail-item">
-
-                    <span class="detail-label">
-                        Usage Limit
-                    </span>
-
-                    <span class="detail-value">
-                        {{ coupon.usage_limit }}
-                    </span>
-
-                </div>
-
-
-                <!-- START DATE -->
-
-                <div class="detail-item">
-
-                    <span class="detail-label">
-                        Start Date
-                    </span>
-
-                    <span class="detail-value">
-                        {{ coupon.start_date|date:"d M Y" }}
-                    </span>
-
-                </div>
-
-
-                <!-- END DATE -->
-
-                <div class="detail-item">
-
-                    <span class="detail-label">
-                        End Date
-                    </span>
-
-                    <span class="detail-value">
-                        {{ coupon.end_date|date:"d M Y" }}
-                    </span>
-
-                </div>
-
-                <!-- STATUS -->
-
-                <div class="detail-item">
-
-                    <span class="detail-label">
-                        Status
-                    </span>
-
-                    {% if not coupon.is_active %}
-
-                        <span class="status-badge status-inactive">
-                            Inactive
+                    </div>
+                    <!-- CREATED -->
+                    <div class="detail-item">
+                        <span class="detail-label">Created At</span>
+                        <span class="detail-value">
+                            {{ coupon.created_at|date:"d M Y, h:i A" }}
                         </span>
-
-                    {% elif coupon.is_expired %}
-
-                        <span class="status-badge status-expired">
-                            Expired
-                        </span>
-
-                    {% else %}
-
-                        <span class="status-badge status-active">
-                            Active
-                        </span>
-
-                    {% endif %}
-
+                    </div>
                 </div>
-
-
-                <!-- CREATED -->
-
-                <div class="detail-item">
-
-                    <span class="detail-label">
-                        Created At
-                    </span>
-
-                    <span class="detail-value">
-                        {{ coupon.created_at|date:"d M Y, h:i A" }}
-                    </span>
-
+                <div class="coupon-detail-actions">
+                    <a href="{% url 'customadmin:coupon_list' %}" class="back-btn">
+                        ← Back to Coupons
+                    </a>
                 </div>
-
-
             </div>
-
-
-            <div class="coupon-detail-actions">
-
-                <a
-                    href="{% url 'customadmin:coupon_list' %}"
-                    class="back-btn"
-                >
-                    ← Back to Coupons
-                </a>
-
-            </div>
-
         </div>
-
-    </div>
-
-</section>
-
+    </section>
 {% endblock %}
