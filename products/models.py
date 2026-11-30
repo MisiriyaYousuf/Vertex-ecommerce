@@ -2,16 +2,11 @@ from django.db import models
 
 
 class Product(models.Model):
-
     category = models.ForeignKey(
-        'customadmin.Category',
-        on_delete=models.CASCADE,
-        related_name='products'
+        "customadmin.Category", on_delete=models.CASCADE, related_name="products"
     )
 
-    name = models.CharField(
-        max_length=200
-    )
+    name = models.CharField(max_length=200)
 
     brand = models.CharField(
         max_length=120,
@@ -21,25 +16,15 @@ class Product(models.Model):
 
     description = models.TextField()
 
-    is_active = models.BooleanField(
-        default=True
-    )
+    is_active = models.BooleanField(default=True)
 
-    is_deleted = models.BooleanField(
-        default=False
-    )
+    is_deleted = models.BooleanField(default=False)
 
-    featured = models.BooleanField(
-        default=False
-    )
+    featured = models.BooleanField(default=False)
 
-    created_at = models.DateTimeField(
-        auto_now_add=True
-    )
+    created_at = models.DateTimeField(auto_now_add=True)
 
-    updated_at = models.DateTimeField(
-        auto_now=True
-    )
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.name
@@ -56,44 +41,31 @@ class Product(models.Model):
 
 
 class ProductImage(models.Model):
-
     IMAGE_TYPES = (
-        ('main', 'Main'),
-        ('front', 'Front'),
-        ('side', 'Side'),
-        ('back', 'Back'),
+        ("main", "Main"),
+        ("front", "Front"),
+        ("side", "Side"),
+        ("back", "Back"),
     )
 
     product = models.ForeignKey(
-        Product,
-        on_delete=models.CASCADE,
-        related_name='images'
+        Product, on_delete=models.CASCADE, related_name="images"
     )
 
-    image_type = models.CharField(
-        max_length=20,
-        choices=IMAGE_TYPES
-    )
+    image_type = models.CharField(max_length=20, choices=IMAGE_TYPES)
 
-    image = models.ImageField(
-        upload_to='products/'
-    )
+    image = models.ImageField(upload_to="products/")
 
-    position = models.PositiveIntegerField(
-        default=0
-    )
+    position = models.PositiveIntegerField(default=0)
 
-    created_at = models.DateTimeField(
-        auto_now_add=True
-    )
+    created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ['position', 'id']
+        ordering = ["position", "id"]
 
         constraints = [
             models.UniqueConstraint(
-                fields=['product', 'image_type'],
-                name='unique_product_image_type'
+                fields=["product", "image_type"], name="unique_product_image_type"
             )
         ]
 
@@ -102,60 +74,29 @@ class ProductImage(models.Model):
 
 
 class ProductVariant(models.Model):
-
     product = models.ForeignKey(
-        Product,
-        on_delete=models.CASCADE,
-        related_name='variants'
+        Product, on_delete=models.CASCADE, related_name="variants"
     )
 
-    sale_price = models.DecimalField(
-        max_digits=10,
-        decimal_places=2
-    )
+    sale_price = models.DecimalField(max_digits=10, decimal_places=2)
 
     discount_price = models.DecimalField(
-        max_digits=10,
-        decimal_places=2,
-        null=True,
-        blank=True
+        max_digits=10, decimal_places=2, null=True, blank=True
     )
 
+    color = models.CharField(max_length=100, blank=True, null=True)
 
-    color = models.CharField(
-        max_length=100,
-        blank=True,
-        null=True
-    )
+    size = models.CharField(max_length=100, blank=True, null=True)
 
-    size = models.CharField(
-        max_length=100,
-        blank=True,
-        null=True
-    )
+    product_code = models.CharField(max_length=100, unique=True, blank=True, null=True)
 
-    product_code = models.CharField(
-        max_length=100,
-        unique=True,
-        blank=True,
-        null=True
-    )
+    quantity = models.PositiveIntegerField(default=0)
 
-    quantity = models.PositiveIntegerField(
-        default=0
-    )
+    is_active = models.BooleanField(default=True)
 
-    is_active = models.BooleanField(
-        default=True
-    )
+    created_at = models.DateTimeField(auto_now_add=True)
 
-    created_at = models.DateTimeField(
-        auto_now_add=True
-    )
-
-    updated_at = models.DateTimeField(
-        auto_now=True
-    )
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         variant_info = []
@@ -173,44 +114,31 @@ class ProductVariant(models.Model):
 
 
 class ProductVariantImage(models.Model):
-
     IMAGE_TYPES = (
-        ('main', 'Main'),
-        ('front', 'Front'),
-        ('side', 'Side'),
-        ('back', 'Back'),
+        ("main", "Main"),
+        ("front", "Front"),
+        ("side", "Side"),
+        ("back", "Back"),
     )
 
     variant = models.ForeignKey(
-        ProductVariant,
-        on_delete=models.CASCADE,
-        related_name='images'
+        ProductVariant, on_delete=models.CASCADE, related_name="images"
     )
 
-    image_type = models.CharField(
-        max_length=20,
-        choices=IMAGE_TYPES
-    )
+    image_type = models.CharField(max_length=20, choices=IMAGE_TYPES)
 
-    image = models.ImageField(
-        upload_to='product_variants/'
-    )
+    image = models.ImageField(upload_to="product_variants/")
 
-    position = models.PositiveIntegerField(
-        default=0
-    )
+    position = models.PositiveIntegerField(default=0)
 
-    created_at = models.DateTimeField(
-        auto_now_add=True
-    )
+    created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ['position', 'id']
+        ordering = ["position", "id"]
 
         constraints = [
             models.UniqueConstraint(
-                fields=['variant', 'image_type'],
-                name='unique_variant_image_type'
+                fields=["variant", "image_type"], name="unique_variant_image_type"
             )
         ]
 

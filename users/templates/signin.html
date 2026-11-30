@@ -1,22 +1,17 @@
 {% load static %}
 {% load socialaccount %}
-
 <!DOCTYPE html>
-
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Sign In</title>
-
-<link rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-
-<link rel="stylesheet" href="{% static 'css/signin.css' %}">
-
-<style>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Sign In</title>
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+        >
+        <link rel="stylesheet" href="{% static 'css/signin.css' %}">
+        <style>
     * {
         box-sizing: border-box;
     }
@@ -338,121 +333,75 @@
             height: 43px;
         }
     }
-</style>
-
-
-</head>
-
-<body>
-
-<div class="login-container">
-
-<div class="login-card">
-
-    <div class="login-title">
-        <h2>Welcome Back !</h2>
-       <br>
-    </div>
-
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert {{ message.tags }}">
-                {{ message }}
+        </style>
+    </head>
+    <body>
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-title">
+                    <h2>Welcome Back !</h2>
+                    <br>
+                </div>
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert {{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+                <div class="google-login-wrapper">
+                    <div class="google-login-wrapper">
+                        <form method="post" action="{% provider_login_url 'google' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="google-login">
+                                <i class="fa-brands fa-google"></i>
+                                <span>Continue with Google</span>
+                            </button>
+                        </form>
+                        <p class="google-caption">Sign in securely with your Google account</p>
+                    </div>
+                </div>
+                <div class="divider">
+                    <span>OR</span>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="eg: xyz@gmail.com"
+                            autocomplete="off"
+                            required
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+                    <div class="forgot-password">
+                        <a
+                            href="{% url 'users:forgot_password' %}"
+                            onclick="window.location.replace(this.href); return false;"
+                        >Forgot Password?</a>
+                    </div>
+                    <button type="submit" class="signin-btn">Sign In</button>
+                </form>
+                <p class="signup-text">
+                    Don't have an account?
+                    <a href="{% url 'users:signup' %}">Create Account</a>
+                </p>
             </div>
-        {% endfor %}
-    {% endif %}
-
-    <div class="google-login-wrapper">
-
-        <a href="{% provider_login_url 'google' %}"
-           class="google-login">
-
-            <i class="fa-brands fa-google"></i>
-
-            <span>Continue with Google</span>
-
-        </a>
-
-        <p class="google-caption">
-            Sign in securely with your Google account
-        </p>
-
-    </div>
-
-    <div class="divider">
-        <span>OR</span>
-    </div>
-
-    <form method="POST">
-
-        {% csrf_token %}
-
-        <div class="form-group">
-
-            <label for="email">
-                Email Address
-            </label>
-
-            <input
-                type="email"
-                id="email"
-                name="email"
-                placeholder="eg: xyz@gmail.com"
-                autocomplete="off"
-                required
-            >
-
         </div>
-
-        <div class="form-group">
-
-            <label for="password">
-                Password
-            </label>
-
-            <input
-                type="password"
-                id="password"
-                name="password"
-                placeholder="Enter your password"
-                autocomplete="current-password"
-                required
-            >
-
-        </div>
-
-        <div class="forgot-password">
-
-            <a href="{% url 'users:forgot_password' %}"
-               onclick="window.location.replace(this.href); return false;">
-                Forgot Password?
-            </a>
-
-        </div>
-
-        <button type="submit" class="signin-btn">
-            Sign In
-        </button>
-
-    </form>
-
-    <p class="signup-text">
-
-        Don't have an account?
-
-        <a href="{% url 'users:signup' %}">
-            Create Account
-        </a>
-
-    </p>
-
-</div>
-
-
-</div>
-
-</body>
-<script>
+    </body>
+    <script>
     document.addEventListener("DOMContentLoaded", function () {
         const alerts = document.querySelectorAll(".alert");
 
@@ -466,5 +415,5 @@
             }, 3000);
         });
     });
-</script>
+    </script>
 </html>

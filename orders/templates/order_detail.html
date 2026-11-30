@@ -1,13 +1,10 @@
 {% extends "user_base.html" %}
 {% load static %}
-
 {% block title %}
-Order Review
+    Order Review
 {% endblock %}
-
 {% block content %}
-
-<style>
+    <style>
 
     /* =========================================================
        ORDER REVIEW PAGE
@@ -1224,361 +1221,190 @@ Order Review
         --bs-alert-border-color: rgba(155,187,211,.75) !important;
         --bs-alert-color: #244766 !important;
     }
-</style>
-
-
-<section class="order-review-page">
-
-    <div class="order-review-wrapper">
-
-        <h1 class="order-review-title">
-            Review Your Order
-        </h1>
-
-        <p class="order-review-subtitle">
-            Please check your products, delivery address and order total before placing your order.
-        </p>
-
-
-        <div class="review-layout">
-
-
-            <!-- =================================================
+    </style>
+    <section class="order-review-page">
+        <div class="order-review-wrapper">
+            <h1 class="order-review-title">Review Your Order</h1>
+            <p class="order-review-subtitle">
+                Please check your products, delivery address and order total before placing your order.
+            </p>
+            <div class="review-layout">
+                <!-- =================================================
                  LEFT
             ================================================== -->
-
-            <div>
-
-
-                <!-- =================================================
+                <div>
+                    <!-- =================================================
                      DELIVERY
                 ================================================== -->
-
-                <div class="review-card">
-
-                    <div class="review-section-title">
-
-                        <div class="review-section-number">
-                            1
+                    <div class="review-card">
+                        <div class="review-section-title">
+                            <div class="review-section-number">1</div>
+                            Delivery Details
                         </div>
-
-                        Delivery Details
-
-                    </div>
-
-
-                    <div class="address-review">
-
-                        <div class="address-review-type">
-                            📍 {{ address.address_type }}
-                        </div>
-
-
-                        <div class="address-review-name">
-                            {{ request.user.get_full_name }}
-                        </div>
-
-
-                        <div class="address-review-text">
-
-                            {{ address.building }},
-                            {{ address.area }}
-
-                            {% if address.landmark %}
+                        <div class="address-review">
+                            <div class="address-review-type">📍 {{ address.address_type }}</div>
+                            <div class="address-review-name">{{ request.user.get_full_name }}</div>
+                            <div class="address-review-text">
+                                {{ address.building }},
+                                {{ address.area }}
+                                {% if address.landmark %}
+                                    <br>
+                                    {{ address.landmark }}
+                                {% endif %}
                                 <br>
-                                {{ address.landmark }}
-                            {% endif %}
-
-                            <br>
-
-                            {{ address.city }},
-                            {{ address.state }}
-                            - {{ address.pincode }}
-
-                            <br>
-
-                            {{ address.country }}
-
-                        </div>
-
-
-                        {% if address.phone %}
-
-                            <div class="address-review-phone">
-                                📞 {{ address.phone }}
+                                {{ address.city }},
+                                {{ address.state }}
+                                - {{ address.pincode }}
+                                <br>
+                                {{ address.country }}
                             </div>
-
-                        {% endif %}
-
+                            {% if address.phone %}
+                                <div class="address-review-phone">📞 {{ address.phone }}</div>
+                            {% endif %}
+                        </div>
                     </div>
-
-                </div>
-
-
-                <!-- =================================================
+                    <!-- =================================================
                      DELIVERY DATE / PAYMENT
                 ================================================== -->
-
-                <div class="review-card">
-
-                    <div class="review-section-title">
-
-                        <div class="review-section-number">
-                            2
+                    <div class="review-card">
+                        <div class="review-section-title">
+                            <div class="review-section-number">2</div>
+                            Order Information
                         </div>
-
-                        Order Information
-
+                        <div class="delivery-info">
+                            <div class="delivery-box">
+                                <div class="delivery-label">Expected Delivery</div>
+                                <div class="delivery-value">{{ delivery_date|date:"d M Y" }}</div>
+                            </div>
+                            <div class="delivery-box">
+                                <div class="delivery-label">Payment Method</div>
+                                <div class="delivery-value">{{ payment_method_display }}</div>
+                            </div>
+                        </div>
                     </div>
-
-
-                    <div class="delivery-info">
-
-                        <div class="delivery-box">
-
-                            <div class="delivery-label">
-                                Expected Delivery
-                            </div>
-
-                            <div class="delivery-value">
-
-                                {{ delivery_date|date:"d M Y" }}
-
-                            </div>
-
-                        </div>
-
-
-                        <div class="delivery-box">
-
-                            <div class="delivery-label">
-                                Payment Method
-                            </div>
-
-                            <div class="delivery-value">
-
-                                {{ payment_method_display }}
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- =================================================
+                    <!-- =================================================
                      PRODUCTS
                 ================================================== -->
-
-                <div class="review-card">
-
-                   <div class="review-section-title">
-
-                        <div class="review-section-number">
-                            3
+                    <div class="review-card">
+                        <div class="review-section-title">
+                            <div class="review-section-number">3</div>
+                            <span>Products</span>
+                            <a href="{% url 'products:products' %}" class="add-more-products-btn">
+                                + Add More Products
+                            </a>
                         </div>
-
-                        <span>
-                            Products
-                        </span>
-
-                        <a
-                            href="{% url 'products:products' %}"
-                            class="add-more-products-btn"
-                        >
-                            + Add More Products
-                        </a>
-
-                    </div>
-
-
-                    {% for item in review_items %}
-                    
-                        <div class="review-product">
-
-
-                            <!-- =================================================
+                        {% for item in review_items %}
+                            <div class="review-product">
+                                <!-- =================================================
                                  IMAGE
                             ================================================== -->
-
-                            <div class="product-image-area">
-
-                                <div class="main-product-image">
-
-                                    {% if item.main_image %}
-
-                                        <img
-                                            id="main-image-{{ item.cart_id }}"
-                                            src="{{ item.main_image.image.url }}"
-                                            alt="{{ item.product_name }}"
-                                        >
-
-                                    {% else %}
-
-                                        <img
-                                            id="main-image-{{ item.cart_id }}"
-                                            src="{% static 'images/no-image.png' %}"
-                                            alt="No image"
-                                        >
-
-                                    {% endif %}
-
-                                </div>
-
-
-                                <!-- =================================================
+                                <div class="product-image-area">
+                                    <div class="main-product-image">
+                                        {% if item.main_image %}
+                                            <img
+                                                id="main-image-{{ item.cart_id }}"
+                                                src="{{ item.main_image.image.url }}"
+                                                alt="{{ item.product_name }}"
+                                            >
+                                        {% else %}
+                                            <img
+                                                id="main-image-{{ item.cart_id }}"
+                                                src="{% static 'images/no-image.png' %}"
+                                                alt="No image"
+                                            >
+                                        {% endif %}
+                                    </div>
+                                    <!-- =================================================
                                      THUMBNAILS
                                 ================================================== -->
-
-                                <div class="product-thumbnails">
-
-
-                                    <!-- MAIN IMAGE AS FIRST THUMBNAIL -->
-
-                                    {% if item.main_image %}
-
-                                        <button
-                                            type="button"
-                                            class="product-thumbnail active"
-                                            onclick="changeProductImage(
+                                    <div class="product-thumbnails">
+                                        <!-- MAIN IMAGE AS FIRST THUMBNAIL -->
+                                        {% if item.main_image %}
+                                            <button
+                                                type="button"
+                                                class="product-thumbnail active"
+                                                onclick="changeProductImage(
                                                 '{{ item.cart_id }}',
                                                 '{{ item.main_image.image.url|escapejs }}',
                                                 this
                                             )"
-                                        >
-
-                                            <img
-                                                src="{{ item.main_image.image.url }}"
-                                                alt="{{ item.product_name }}"
                                             >
-
-                                        </button>
-
-                                    {% endif %}
-
-
-                                    <!-- OTHER IMAGES -->
-
-                                    {% for image in item.thumbnails %}
-
-                                        {% if item.main_image %}
-
-                                            {% if image.id != item.main_image.id %}
-
-                                                <button
-                                                    type="button"
-                                                    class="product-thumbnail"
-                                                    onclick="changeProductImage(
+                                                <img
+                                                    src="{{ item.main_image.image.url }}"
+                                                    alt="{{ item.product_name }}"
+                                                >
+                                            </button>
+                                        {% endif %}
+                                        <!-- OTHER IMAGES -->
+                                        {% for image in item.thumbnails %}
+                                            {% if item.main_image %}
+                                                {% if image.id != item.main_image.id %}
+                                                    <button
+                                                        type="button"
+                                                        class="product-thumbnail"
+                                                        onclick="changeProductImage(
                                                         '{{ item.cart_id }}',
                                                         '{{ image.image.url|escapejs }}',
                                                         this
                                                     )"
-                                                >
-
-                                                    <img
-                                                        src="{{ image.image.url }}"
-                                                        alt="{{ item.product_name }}"
                                                     >
-
-                                                </button>
-
-                                            {% endif %}
-
-                                        {% else %}
-
-                                            <button
-                                                type="button"
-                                                class="product-thumbnail {% if forloop.first %}active{% endif %}"
-                                                onclick="changeProductImage(
+                                                        <img
+                                                            src="{{ image.image.url }}"
+                                                            alt="{{ item.product_name }}"
+                                                        >
+                                                    </button>
+                                                {% endif %}
+                                            {% else %}
+                                                <button
+                                                    type="button"
+                                                    class="product-thumbnail {% if forloop.first %}active{% endif %}"
+                                                    onclick="changeProductImage(
                                                     '{{ item.cart_id }}',
                                                     '{{ image.image.url|escapejs }}',
                                                     this
                                                 )"
-                                            >
-
-                                                <img
-                                                    src="{{ image.image.url }}"
-                                                    alt="{{ item.product_name }}"
                                                 >
-
-                                            </button>
-
-                                        {% endif %}
-
-                                    {% endfor %}
-
+                                                    <img
+                                                        src="{{ image.image.url }}"
+                                                        alt="{{ item.product_name }}"
+                                                    >
+                                                </button>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
                                 </div>
-
-                            </div>
-
-
-                            <!-- =================================================
+                                <!-- =================================================
                                  PRODUCT DETAILS
                             ================================================== -->
-
-                            <div class="review-product-info">
-
-                                <h3 class="review-product-name">
-
-                                    {{ item.product_name }}
-
-                                </h3>
-
-
-                                <div class="review-product-id">
-
-                                    Product ID:
-                                    #{{ item.product_id }}
-
-                                </div>
-
-
-                                <div class="review-product-description">
-
-                                    {{ item.description }}
-
-                                </div>
-
-
-                                <div class="review-product-price">
-
-                                    ₹{{ item.unit_price|floatformat:2 }}
-
-                                    <span style="
-                                        color: rgba(255,255,255,.42);
-                                        font-size: 11px;
-                                        font-weight: 500;
-                                    ">
-                                        / item
-                                    </span>
-
-                                </div>
-
+                                <div class="review-product-info">
+                                    <h3 class="review-product-name">{{ item.product_name }}</h3>
+                                    <div class="review-product-id">
+                                        Product ID:
+                                        #{{ item.product_id }}
+                                    </div>
+                                    <div class="review-product-description">
+                                        {{ item.description }}
+                                    </div>
+                                    <div class="review-product-price">
+                                        ₹{{ item.unit_price|floatformat:2 }}
+                                        <span style="color: rgba(255,255,255,.42); font-size: 11px; font-weight: 500;">
+                                            / item
+                                        </span>
+                                    </div>
                                     <!-- =================================================
                                         QUANTITY
                                     ================================================= -->
-
                                     <div class="quantity-area">
-
-                                        <span class="quantity-label">
-                                            Item Count:
-                                        </span>
-
+                                        <span class="quantity-label">Item Count:</span>
                                         <div class="quantity-control">
-
                                             <!-- =============================================
                                                 DECREASE
                                             ============================================== -->
-
                                             <form
-                                                method="POST"
+                                                method="post"
                                                 action="{% url 'orders:order_detail' %}"
                                             >
-
                                                 {% csrf_token %}
-
                                                 <!-- IMPORTANT:
                                                     Send the exact Cart row ID.
                                                     The view expects cart_id.
@@ -1588,44 +1414,25 @@ Order Review
                                                     name="cart_id"
                                                     value="{{ item.cart_id }}"
                                                 >
-
-                                                <input
-                                                    type="hidden"
-                                                    name="action"
-                                                    value="decrease"
-                                                >
-
+                                                <input type="hidden" name="action" value="decrease">
                                                 <button
                                                     type="submit"
                                                     class="quantity-btn"
                                                     {% if item.quantity <= 1 %}title="Remove item"{% endif %}
-                                                >
-                                                    −
-                                                </button>
-
+                                                >−</button>
                                             </form>
-
-
                                             <!-- =============================================
                                                 CURRENT QUANTITY
                                             ============================================== -->
-
-                                            <div class="quantity-value">
-                                                {{ item.quantity }}
-                                            </div>
-
-
+                                            <div class="quantity-value">{{ item.quantity }}</div>
                                             <!-- =============================================
                                                 INCREASE
                                             ============================================== -->
-
                                             <form
-                                                method="POST"
+                                                method="post"
                                                 action="{% url 'orders:order_detail' %}"
                                             >
-
                                                 {% csrf_token %}
-
                                                 <!-- IMPORTANT:
                                                     Use cart_id, NOT product_id.
                                                 -->
@@ -1634,276 +1441,128 @@ Order Review
                                                     name="cart_id"
                                                     value="{{ item.cart_id }}"
                                                 >
-
-                                                <input
-                                                    type="hidden"
-                                                    name="action"
-                                                    value="increase"
-                                                >
-
+                                                <input type="hidden" name="action" value="increase">
                                                 <button
                                                     type="submit"
                                                     class="quantity-btn"
                                                     {% if item.quantity >= item.max_quantity %}disabled{% endif %}
-                                                >
-                                                    +
-                                                </button>
-
+                                                >+</button>
                                             </form>
-
                                         </div>
-
-                                            {% if item.max_quantity %}
-                                                <span class="max-note">
-                                                    Max {{ item.max_quantity }}
-                                                </span>
-                                            {% endif %}
-
-                                            </div>
-
-
-                                            <!-- =================================================
+                                        {% if item.max_quantity %}
+                                            <span class="max-note">
+                                                Max {{ item.max_quantity }}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                    <!-- =================================================
                                                 DELETE PRODUCT
                                             ================================================== -->
-
-                                            <form
-                                                method="POST"
-                                                action="{% url 'orders:order_detail' %}"
-                                                class="delete-product-form"
-                                                onsubmit="return confirm('Remove this product from your order?');"
-                                            >
-
-                                                {% csrf_token %}
-
-                                                <input
-                                                    type="hidden"
-                                                    name="cart_id"
-                                                    value="{{ item.cart_id }}"
-                                                >
-
-                                                <input
-                                                    type="hidden"
-                                                    name="action"
-                                                    value="delete"
-                                                >
-
-                                                <button
-                                                    type="submit"
-                                                    class="delete-product-btn"
-                                                    title="Remove product"
-                                                >
-                                                    🗑 Remove Product
-                                                </button>
-
-                                            </form>
-
-
-                                            <div class="item-total">
-                                    Item Total:
-                                    ₹{{ item.item_total|floatformat:2 }}
-
+                                    <form
+                                        method="post"
+                                        action="{% url 'orders:order_detail' %}"
+                                        class="delete-product-form"
+                                        onsubmit="return confirm('Remove this product from your order?');"
+                                    >
+                                        {% csrf_token %}
+                                        <input
+                                            type="hidden"
+                                            name="cart_id"
+                                            value="{{ item.cart_id }}"
+                                        >
+                                        <input type="hidden" name="action" value="delete">
+                                        <button
+                                            type="submit"
+                                            class="delete-product-btn"
+                                            title="Remove product"
+                                        >🗑 Remove Product</button>
+                                    </form>
+                                    <div class="item-total">
+                                        Item Total:
+                                        ₹{{ item.item_total|floatformat:2 }}
+                                    </div>
                                 </div>
-
                             </div>
-
-                        </div>
-
-                        
-                    {% endfor %}
-
+                        {% endfor %}
+                    </div>
                 </div>
-                
-            </div>
-
-
-            <!-- =================================================
+                <!-- =================================================
                  RIGHT — SUMMARY
             ================================================== -->
-
-            <div class="review-card summary-card">
-
-                <h2 class="summary-title">
-
-                    Order Summary
-
-                </h2>
-
-
-                <div class="summary-row">
-
-                    <span>
-                        Item Count
-                    </span>
-
-                    <span>
-                        {{ total_items }}
-                    </span>
-
-                </div>
-
-
-                <div class="summary-row">
-
-                    <span>
-                        Subtotal
-                    </span>
-
-                    <span>
-                        ₹{{ subtotal|floatformat:2 }}
-                    </span>
-
-                </div>
-
-
-                {% if order.discount > 0 %}
-
+                <div class="review-card summary-card">
+                    <h2 class="summary-title">Order Summary</h2>
                     <div class="summary-row">
-
-                        <span>
-                            Discount
-                        </span>
-
-                        <span>
-                            - ₹{{ order.discount|floatformat:2 }}
-                        </span>
-
+                        <span>Item Count</span>
+                        <span>{{ total_items }}</span>
                     </div>
-
-                {% endif %}
-
-                {% if order.coupon_discount > 0 %}
-
                     <div class="summary-row">
-
+                        <span>Subtotal</span>
+                        <span>₹{{ subtotal|floatformat:2 }}</span>
+                    </div>
+                    {% if order.discount > 0 %}
+                        <div class="summary-row">
+                            <span>Discount</span>
+                            <span>- ₹{{ order.discount|floatformat:2 }}</span>
+                        </div>
+                    {% endif %}
+                    {% if order.coupon_discount > 0 %}
+                        <div class="summary-row">
+                            <span>
+                                Coupon Discount
+                                {% if order.coupon_discount %}
+                                    ({{ coupon.code }})
+                                {% endif %}
+                            </span>
+                            <span>- ₹{{ order.coupon_discount|floatformat:2 }}</span>
+                        </div>
+                    {% endif %}
+                    <div class="summary-row">
+                        <span>Tax</span>
+                        <span>₹{{ tax|floatformat:2 }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping</span>
                         <span>
-                            Coupon Discount
-                            {% if order.coupon_discount %}
-                                ({{ coupon.code }})
+                            {% if shipping_charge == 0 %}
+                                FREE
+                            {% else %}
+                                ₹{{ shipping_charge|floatformat:2 }}
                             {% endif %}
                         </span>
-
-                       <span> - ₹{{ order.coupon_discount|floatformat:2 }}</span>
-
                     </div>
-
-                    {% endif %}
-
-
-                <div class="summary-row">
-
-                    <span>
-                        Tax
-                    </span>
-
-                    <span>
-                        ₹{{ tax|floatformat:2 }}
-                    </span>
-
-                </div>
-
-
-                <div class="summary-row">
-
-                    <span>
-                        Shipping
-                    </span>
-
-                    <span>
-
-                        {% if shipping_charge == 0 %}
-
-                            FREE
-
-                        {% else %}
-
-                            ₹{{ shipping_charge|floatformat:2 }}
-
-                        {% endif %}
-
-                    </span>
-
-                </div>
-
-
-                <div class="summary-row">
-
-                    <span>
-                        Payment
-                    </span>
-
-                    <span>
-                        {{ payment_method_display }}
-                    </span>
-
-                </div>
-
-
-                <div class="summary-total">
-
-                    <span>
-                        Total
-                    </span>
-
-                    <span>
-                        ₹{{ grand_total|floatformat:2 }}
-                    </span>
-
-                </div>
-
-
-                <!-- =================================================
+                    <div class="summary-row">
+                        <span>Payment</span>
+                        <span>{{ payment_method_display }}</span>
+                    </div>
+                    <div class="summary-total">
+                        <span>Total</span>
+                        <span>₹{{ grand_total|floatformat:2 }}</span>
+                    </div>
+                    <!-- =================================================
                      PLACE ORDER
                 ================================================== -->
-                <br>
-                <form
-                    method="POST"
-                    action="{% url 'orders:place_order' %}"
-                >
-
-                    {% csrf_token %}
-
-                    <button
-                        type="submit"
-                        class="place-order-btn"
-                    >
-                        Confirm Order
-                    </button>
-
-                </form>
-
-
-                <!-- =================================================
+                    <br>
+                    <form method="post" action="{% url 'orders:place_order' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="place-order-btn">Confirm Order</button>
+                    </form>
+                    <!-- =================================================
                      BACK TO CHECKOUT
                 ================================================== -->
-
-                <a
-                    href="{% url 'orders:checkout' %}"
-                    class="back-checkout-btn"
-                >
-                    ← Back to Checkout
-                </a>
-
-
-                <div style="
-                    margin-top: 13px;
-                    text-align: center;
-                    color: rgba(255,255,255,.42);
-                    font-size: 10px;
-                ">
-
-                    🔒 Your order information is securely processed.
-
+                    <a href="{% url 'orders:checkout' %}" class="back-checkout-btn">
+                        ← Back to Checkout
+                    </a>
+                    <div
+                        style="margin-top: 13px;
+                               text-align: center;
+                               color: rgba(255,255,255,.42);
+                               font-size: 10px"
+                    >🔒 Your order information is securely processed.</div>
                 </div>
-
             </div>
-
         </div>
-
-    </div>
-
-</section>
-
-<script>
+    </section>
+    <script>
 
 /* =========================================================
    CHANGE PRODUCT IMAGE
@@ -1975,6 +1634,5 @@ function changeProductImage(
     thumbnail.classList.add("active");
 }
 
-</script>
-
+    </script>
 {% endblock %}

@@ -1,7 +1,7 @@
 from django import forms
 
-from products.models import Product
 from customadmin.models import Category
+from products.models import Product
 
 from .models import CategoryOffer, ProductOffer, ReferralOffer
 
@@ -19,39 +19,68 @@ class BootstrapModelForm(forms.ModelForm):
 class ProductOfferForm(BootstrapModelForm):
     class Meta:
         model = ProductOffer
-        fields = ["name", "product", "discount_percentage", "start_date", "end_date", "is_active"]
+        fields = [
+            "name",
+            "product",
+            "discount_percentage",
+            "start_date",
+            "end_date",
+            "is_active",
+        ]
         widgets = {
             "start_date": forms.DateInput(attrs={"type": "date"}),
             "end_date": forms.DateInput(attrs={"type": "date"}),
-            "discount_percentage": forms.NumberInput(attrs={"min": "0.01", "max": "100", "step": "0.01"}),
+            "discount_percentage": forms.NumberInput(
+                attrs={"min": "0.01", "max": "100", "step": "0.01"}
+            ),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["product"].queryset = Product.objects.filter(is_active=True, is_deleted=False).order_by("name")
+        self.fields["product"].queryset = Product.objects.filter(
+            is_active=True, is_deleted=False
+        ).order_by("name")
 
 
 class CategoryOfferForm(BootstrapModelForm):
     class Meta:
         model = CategoryOffer
-        fields = ["name", "category", "discount_percentage", "start_date", "end_date", "is_active"]
+        fields = [
+            "name",
+            "category",
+            "discount_percentage",
+            "start_date",
+            "end_date",
+            "is_active",
+        ]
         widgets = {
             "start_date": forms.DateInput(attrs={"type": "date"}),
             "end_date": forms.DateInput(attrs={"type": "date"}),
-            "discount_percentage": forms.NumberInput(attrs={"min": "0.01", "max": "100", "step": "0.01"}),
+            "discount_percentage": forms.NumberInput(
+                attrs={"min": "0.01", "max": "100", "step": "0.01"}
+            ),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["category"].queryset = Category.objects.filter(is_trashed=False).order_by("name")
+        self.fields["category"].queryset = Category.objects.filter(
+            is_trashed=False
+        ).order_by("name")
 
 
 class ReferralOfferForm(BootstrapModelForm):
     class Meta:
         model = ReferralOffer
         fields = [
-            "name", "discount_type", "discount_value", "minimum_purchase",
-            "maximum_discount", "valid_days", "start_date", "end_date", "is_active",
+            "name",
+            "discount_type",
+            "discount_value",
+            "minimum_purchase",
+            "maximum_discount",
+            "valid_days",
+            "start_date",
+            "end_date",
+            "is_active",
         ]
         widgets = {
             "start_date": forms.DateInput(attrs={"type": "date"}),

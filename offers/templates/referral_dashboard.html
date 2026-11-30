@@ -1,7 +1,7 @@
 {% extends "user_base.html" %}
-
+{% load static %}
 {% block content %}
-<style>
+    <style>
     .referrals-page {
         width: min(960px, 94%);
         margin: 35px auto 60px;
@@ -58,50 +58,116 @@
     @media (max-width: 520px) {
         .referral-card { padding: 16px; }
     }
-</style>
-
-<div class="referrals-page">
-    <div class="referral-card">
-        <h1 class="h3 mb-3">Invite friends and earn rewards</h1>
-        <p class="mb-3">Share your link or referral code. When a friend verifies a new account with it, you receive a single-use coupon.</p>
-        <label class="form-label" for="referral-code">Your referral code</label>
-        <div class="input-group mb-3">
-            <input id="referral-code" class="form-control" value="{{ referral_profile.code }}" readonly>
-            <button class="btn btn-light" type="button" onclick="copyValue('referral-code')">Copy code</button>
+    body:has(.referrals-page) {
+        background: url("{% static 'images/hero.png' %}") center center / cover fixed no-repeat !important;
+        background-color: #315170 !important;
+    }
+    body:has(.referrals-page) .main-content { background: transparent !important; }
+    body:has(.referrals-page) .main-content .referrals-page {
+        padding: 24px !important;
+        border: 1px solid #9bbbd3 !important;
+        border-radius: 16px !important;
+        background: #dce8f1 !important;
+        color: #263f58 !important;
+        box-shadow: 0 8px 24px rgba(38,63,88,.12) !important;
+        box-sizing: border-box;
+    }
+    body:has(.referrals-page) .main-content .referral-card {
+        border: 1px solid #c5d4e0 !important;
+        border-radius: 12px !important;
+        background: #fff !important;
+        color: #263f58 !important;
+        box-shadow: 0 5px 16px rgba(38,63,88,.08) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+    body:has(.referrals-page) .main-content .referral-card :is(h1,h2,p,label,th,td,strong,.text-muted) { color: #263f58 !important; }
+    body:has(.referrals-page) .main-content .referral-card .form-control {
+        border: 1px solid #789dbb !important;
+        background: #fff !important;
+        color: #263f58 !important;
+        -webkit-text-fill-color: #263f58 !important;
+    }
+    body:has(.referrals-page) .main-content .referral-card .form-label { color: #315170 !important; }
+    body:has(.referrals-page) .main-content .referral-card .btn {
+        border: 1px solid #315170 !important;
+        background: #315170 !important;
+        color: #fff !important;
+    }
+    body:has(.referrals-page) .main-content .referral-card .referral-table th {
+        border-bottom: 1px solid #9bbbd3 !important;
+        background: #eaf1f6 !important;
+        color: #315170 !important;
+    }
+    body:has(.referrals-page) .main-content .referral-card .referral-table td { border-color: #c5d4e0 !important; }
+    </style>
+    <div class="referrals-page">
+        <header class="referral-page-header">
+            <h1 class="h3">Invite friends and earn rewards</h1>
+            <p>Share your link or referral code. When a friend verifies a new account with it, you receive a single-use coupon.</p>
+        </header>
+        <div class="referral-card">
+            <label class="form-label" for="referral-code">Your referral code</label>
+            <div class="input-group mb-3">
+                <input
+                    id="referral-code"
+                    class="form-control"
+                    value="{{ referral_profile.code }}"
+                    readonly
+                >
+                <button
+                    class="btn btn-light"
+                    type="button"
+                    onclick="copyValue('referral-code')"
+                >Copy code</button>
+            </div>
+            <label class="form-label" for="referral-link">Your invitation link</label>
+            <div class="input-group">
+                <input id="referral-link" class="form-control" value="{{ invite_url }}" readonly>
+                <button
+                    class="btn btn-light"
+                    type="button"
+                    onclick="copyValue('referral-link')"
+                >Copy link</button>
+            </div>
         </div>
-        <label class="form-label" for="referral-link">Your invitation link</label>
-        <div class="input-group">
-            <input id="referral-link" class="form-control" value="{{ invite_url }}" readonly>
-            <button class="btn btn-light" type="button" onclick="copyValue('referral-link')">Copy link</button>
-        </div>
-    </div>
-
-    <div class="referral-card">
-        <h2 class="h4 mb-3">Your referral coupons</h2>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle referral-table">
-                <thead><tr><th>Friend</th><th>Coupon</th><th>Reward</th><th>Expires</th></tr></thead>
-                <tbody>
-                    {% for reward in rewards %}
+        <div class="referral-card">
+            <h2 class="h4 mb-3">Your referral coupons</h2>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle referral-table">
+                    <thead>
                         <tr>
-                            <td>{{ reward.referred_user.get_full_name|default:reward.referred_user.username }}</td>
-                            <td><strong>{{ reward.coupon.code }}</strong></td>
-                            <td>{% if reward.coupon.discount_type == "PERCENTAGE" %}{{ reward.coupon.discount_value }}% off{% else %}₹{{ reward.coupon.discount_value }} off{% endif %}</td>
-                            <td>{{ reward.coupon.end_date }}</td>
+                            <th>Friend</th>
+                            <th>Coupon</th>
+                            <th>Reward</th>
+                            <th>Expires</th>
                         </tr>
-                    {% empty %}
-                        <tr><td colspan="4" class="text-center text-muted py-4">No referral rewards yet.</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {% for reward in rewards %}
+                            <tr>
+                                <td>{{ reward.referred_user.get_full_name|default:reward.referred_user.username }}</td>
+                                <td><strong>{{ reward.coupon.code }}</strong></td>
+                                <td>{% if reward.coupon.discount_type == "PERCENTAGE" %}{{ reward.coupon.discount_value }}% off{% else %}₹{{ reward.coupon.discount_value }} off{% endif %}</td>
+                                <td>{{ reward.coupon.end_date }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td
+                                    colspan="4"
+                                    class="text-center text-muted py-4"
+                                >No referral rewards yet.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
-</div>
-
-<script>
+    <script>
 function copyValue(id) {
     const input = document.getElementById(id);
     navigator.clipboard.writeText(input.value);
 }
-</script>
+    </script>
 {% endblock %}

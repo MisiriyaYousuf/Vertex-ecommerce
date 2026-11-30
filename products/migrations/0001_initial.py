@@ -5,89 +5,200 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
-        ('customadmin', '0001_initial'),
+        ("customadmin", "0001_initial"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Product',
+            name="Product",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('name', models.CharField(max_length=200)),
-                ('description', models.TextField()),
-                ('sale_price', models.DecimalField(decimal_places=2, max_digits=10)),
-                ('discount_price', models.DecimalField(blank=True, decimal_places=2, max_digits=10, null=True)),
-                ('color', models.CharField(blank=True, max_length=100, null=True)),
-                ('size', models.CharField(blank=True, max_length=100, null=True)),
-                ('product_code', models.CharField(blank=True, max_length=100, null=True, unique=True)),
-                ('quantity', models.PositiveIntegerField(default=0)),
-                ('is_active', models.BooleanField(default=True)),
-                ('is_deleted', models.BooleanField(default=False)),
-                ('featured', models.BooleanField(default=False)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('category', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='products', to='customadmin.category')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("name", models.CharField(max_length=200)),
+                ("description", models.TextField()),
+                ("sale_price", models.DecimalField(decimal_places=2, max_digits=10)),
+                (
+                    "discount_price",
+                    models.DecimalField(
+                        blank=True, decimal_places=2, max_digits=10, null=True
+                    ),
+                ),
+                ("color", models.CharField(blank=True, max_length=100, null=True)),
+                ("size", models.CharField(blank=True, max_length=100, null=True)),
+                (
+                    "product_code",
+                    models.CharField(
+                        blank=True, max_length=100, null=True, unique=True
+                    ),
+                ),
+                ("quantity", models.PositiveIntegerField(default=0)),
+                ("is_active", models.BooleanField(default=True)),
+                ("is_deleted", models.BooleanField(default=False)),
+                ("featured", models.BooleanField(default=False)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                (
+                    "category",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="products",
+                        to="customadmin.category",
+                    ),
+                ),
             ],
         ),
         migrations.CreateModel(
-            name='ProductImage',
+            name="ProductImage",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('image_type', models.CharField(choices=[('main', 'Main'), ('front', 'Front'), ('side', 'Side'), ('back', 'Back')], max_length=20)),
-                ('image', models.ImageField(upload_to='products/')),
-                ('position', models.PositiveIntegerField(default=0)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('product', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='images', to='products.product')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "image_type",
+                    models.CharField(
+                        choices=[
+                            ("main", "Main"),
+                            ("front", "Front"),
+                            ("side", "Side"),
+                            ("back", "Back"),
+                        ],
+                        max_length=20,
+                    ),
+                ),
+                ("image", models.ImageField(upload_to="products/")),
+                ("position", models.PositiveIntegerField(default=0)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                (
+                    "product",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="images",
+                        to="products.product",
+                    ),
+                ),
             ],
             options={
-                'ordering': ['position', 'id'],
+                "ordering": ["position", "id"],
             },
         ),
         migrations.AddField(
-            model_name='product',
-            name='main_image',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='main_for_products', to='products.productimage'),
+            model_name="product",
+            name="main_image",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name="main_for_products",
+                to="products.productimage",
+            ),
         ),
         migrations.CreateModel(
-            name='ProductVariant',
+            name="ProductVariant",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('sale_price', models.DecimalField(decimal_places=2, max_digits=10)),
-                ('discount_price', models.DecimalField(blank=True, decimal_places=2, max_digits=10, null=True)),
-                ('color', models.CharField(blank=True, max_length=100, null=True)),
-                ('size', models.CharField(blank=True, max_length=100, null=True)),
-                ('product_code', models.CharField(blank=True, max_length=100, null=True, unique=True)),
-                ('quantity', models.PositiveIntegerField(default=0)),
-                ('is_active', models.BooleanField(default=True)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('product', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='variants', to='products.product')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("sale_price", models.DecimalField(decimal_places=2, max_digits=10)),
+                (
+                    "discount_price",
+                    models.DecimalField(
+                        blank=True, decimal_places=2, max_digits=10, null=True
+                    ),
+                ),
+                ("color", models.CharField(blank=True, max_length=100, null=True)),
+                ("size", models.CharField(blank=True, max_length=100, null=True)),
+                (
+                    "product_code",
+                    models.CharField(
+                        blank=True, max_length=100, null=True, unique=True
+                    ),
+                ),
+                ("quantity", models.PositiveIntegerField(default=0)),
+                ("is_active", models.BooleanField(default=True)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                (
+                    "product",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="variants",
+                        to="products.product",
+                    ),
+                ),
             ],
         ),
         migrations.CreateModel(
-            name='ProductVariantImage',
+            name="ProductVariantImage",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('image_type', models.CharField(choices=[('main', 'Main'), ('front', 'Front'), ('side', 'Side'), ('back', 'Back')], max_length=20)),
-                ('image', models.ImageField(upload_to='product_variants/')),
-                ('position', models.PositiveIntegerField(default=0)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('variant', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='images', to='products.productvariant')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "image_type",
+                    models.CharField(
+                        choices=[
+                            ("main", "Main"),
+                            ("front", "Front"),
+                            ("side", "Side"),
+                            ("back", "Back"),
+                        ],
+                        max_length=20,
+                    ),
+                ),
+                ("image", models.ImageField(upload_to="product_variants/")),
+                ("position", models.PositiveIntegerField(default=0)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                (
+                    "variant",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="images",
+                        to="products.productvariant",
+                    ),
+                ),
             ],
             options={
-                'ordering': ['position', 'id'],
+                "ordering": ["position", "id"],
             },
         ),
         migrations.AddConstraint(
-            model_name='productimage',
-            constraint=models.UniqueConstraint(fields=('product', 'image_type'), name='unique_product_image_type'),
+            model_name="productimage",
+            constraint=models.UniqueConstraint(
+                fields=("product", "image_type"), name="unique_product_image_type"
+            ),
         ),
         migrations.AddConstraint(
-            model_name='productvariantimage',
-            constraint=models.UniqueConstraint(fields=('variant', 'image_type'), name='unique_variant_image_type'),
+            model_name="productvariantimage",
+            constraint=models.UniqueConstraint(
+                fields=("variant", "image_type"), name="unique_variant_image_type"
+            ),
         ),
     ]

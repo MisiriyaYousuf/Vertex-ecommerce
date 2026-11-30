@@ -1,8 +1,7 @@
 {% extends "user_base.html" %}
-
+{% load static %}
 {% block content %}
-
-<style>
+    <style>
 
 /* =========================================================
    RETURN PAGE
@@ -30,20 +29,19 @@
 
 .return-header p {
     margin: 0;
-    color: rgba(255,255,255,0.60);
+    color: rgba(255, 255, 255, 0.68);
     font-size: 14px;
 }
 
 /* =========================================================
-   GLASS CARD
+   CARDS
 ========================================================= */
 
-.glass-card {
-    background: rgba(38, 23, 52, 0.78);
-    border: 1px solid rgba(255,255,255,0.10);
-    border-radius: 18px;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
-    backdrop-filter: blur(15px);
+.content-card {
+    background: #fff;
+    border: 1px solid #c5d4e0;
+    border-radius: 12px;
+    box-shadow: 0 5px 16px rgba(38,63,88,.08);
 }
 
 /* =========================================================
@@ -56,20 +54,29 @@
 }
 
 .order-info-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     justify-content: space-between;
-    align-items: center;
+    align-items: stretch;
     gap: 20px;
 }
 
+.order-info-item {
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid #c5d4e0;
+    border-radius: 9px;
+    background: #eaf1f6;
+}
+
 .order-info-label {
-    color: rgba(255,255,255,0.50);
+    color: #526b80;
     font-size: 13px;
     margin-bottom: 4px;
 }
 
 .order-info-value {
-    color: #ffffff;
+    color: #263f58;
     font-size: 14px;
     font-weight: 600;
 }
@@ -84,7 +91,7 @@
 
 .section-title {
     margin: 0 0 20px;
-    color: #ffffff;
+    color: #263f58;
     font-size: 20px;
 }
 
@@ -93,11 +100,14 @@
 ========================================================= */
 
 .product-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: 18px 90px minmax(0, 1fr) 110px;
     align-items: center;
     gap: 18px;
     padding: 18px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
+    border: 1px solid #c5d4e0;
+    border-radius: 10px;
+    background: #eaf1f6;
     cursor: pointer;
 }
 
@@ -112,7 +122,7 @@
 .product-checkbox {
     width: 18px;
     height: 18px;
-    accent-color: #9db1c3;
+    accent-color: #315170;
     cursor: pointer;
     flex-shrink: 0;
 }
@@ -126,8 +136,8 @@
     height: 90px;
     border-radius: 12px;
     object-fit: cover;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.08);
+    background: #fff;
+    border: 1px solid #c5d4e0;
     flex-shrink: 0;
     display: block;
 }
@@ -140,13 +150,13 @@
     width: 90px;
     height: 90px;
     border-radius: 12px;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.08);
+    background: #fff;
+    border: 1px solid #c5d4e0;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: rgba(255,255,255,0.30);
+    color: #6f8193;
     font-size: 12px;
 }
 
@@ -160,20 +170,20 @@
 }
 
 .product-name {
-    color: #ffffff;
+    color: #263f58;
     font-size: 16px;
     font-weight: 600;
     margin-bottom: 6px;
 }
 
 .product-id {
-    color: rgba(255,255,255,0.45);
+    color: #526b80;
     font-size: 12px;
     margin-bottom: 8px;
 }
 
 .product-description {
-    color: rgba(255,255,255,0.60);
+    color: #526b80;
     font-size: 13px;
     line-height: 1.5;
     margin-bottom: 8px;
@@ -187,7 +197,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 15px;
-    color: rgba(255,255,255,0.55);
+    color: #526b80;
     font-size: 12px;
 }
 
@@ -202,7 +212,7 @@
 .product-price {
     min-width: 110px;
     text-align: right;
-    color: #ffffff;
+    color: #263f58;
     font-size: 15px;
     font-weight: 600;
 }
@@ -218,7 +228,7 @@
 
 .reason-label {
     display: block;
-    color: #ffffff;
+    color: #263f58;
     font-size: 14px;
     font-weight: 600;
     margin-bottom: 10px;
@@ -228,21 +238,21 @@
     width: 100%;
     padding: 13px 15px;
     border-radius: 10px;
-    border: 1px solid rgba(255,255,255,0.12);
-    background: rgba(20, 12, 30, 0.75);
-    color: #ffffff;
+    border: 1px solid #c5d4e0;
+    background: #fff;
+    color: #263f58;
     outline: none;
     font-size: 14px;
     cursor: pointer;
 }
 
 .reason-select:focus {
-    border-color: rgba(197,164,255,0.65);
+    border-color: #789dbb;
 }
 
 .reason-select option {
-    background: #263f58;
-    color: #ffffff;
+    background: #fff;
+    color: #263f58;
 }
 
 /* =========================================================
@@ -274,24 +284,28 @@
 }
 
 .return-btn {
-    background: rgba(197,164,255,0.18);
-    border: 1px solid rgba(197,164,255,0.45);
-    color: #9db1c3;
+    background: #dce8f1;
+    border: 1px solid #315170;
+    color: #315170;
 }
 
 .return-btn:hover {
-    background: rgba(197,164,255,0.28);
+    background: #c9dceb;
+    border-color: #789dbb;
+    color: #244766;
     transform: translateY(-1px);
 }
 
 .back-btn {
-    background: rgba(255,255,255,0.07);
-    border: 1px solid rgba(255,255,255,0.10);
-    color: rgba(255,255,255,0.75);
+    background: #dce8f1;
+    border: 1px solid #315170;
+    color: #315170;
 }
 
 .back-btn:hover {
-    background: rgba(255,255,255,0.12);
+    background: #c9dceb;
+    border-color: #789dbb;
+    color: #244766;
 }
 
 /* =========================================================
@@ -315,8 +329,129 @@
 .empty-return-message {
     padding: 35px 20px;
     text-align: center;
-    color: rgba(255,255,255,0.55);
+    color: #526b80;
     font-size: 14px;
+}
+
+/* Match the cancellation page's clear hero image and blue surfaces. */
+body:has(.return-page) {
+    background: url("{% static 'images/hero.png' %}") center center / cover fixed no-repeat !important;
+    background-color: #315170 !important;
+}
+
+body:has(.return-page) .main-content { background: transparent !important; }
+
+.main-content .return-page {
+    color: #263f58;
+}
+
+.main-content .return-page .return-header h1,
+.main-content .return-page .return-header p {
+    color: #fff !important;
+    text-shadow: 0 2px 5px rgba(20, 38, 54, 0.9);
+}
+
+.main-content .return-page .content-card {
+    border: 1px solid #c5d4e0 !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    color: #263f58 !important;
+    box-shadow: 0 5px 16px rgba(38,63,88,.08) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+.main-content .return-page .content-card :is(h2,label,span,strong,small,div) {
+    color: #263f58 !important;
+    -webkit-text-fill-color: #263f58 !important;
+}
+
+.main-content .return-page :is(.section-title,.order-info-value,.product-name,
+    .product-id,.product-description,.product-meta,.product-price,.reason-label,
+    .empty-return-message) {
+    color: #263f58 !important;
+}
+
+.main-content .return-page .order-info-label,
+.main-content .return-page .product-meta,
+.main-content .return-page .product-id,
+.main-content .return-page .product-description {
+    color: #526b80 !important;
+}
+
+.main-content .return-page .product-row {
+    margin: 0 0 12px;
+    padding: 15px;
+    grid-template-columns: 18px 90px minmax(0, 1fr) 110px;
+    border: 1px solid #c5d4e0 !important;
+    border-radius: 10px;
+    background: #eaf1f6 !important;
+}
+
+.main-content .return-page .product-details {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: #263f58 !important;
+    box-shadow: none !important;
+}
+
+.main-content .return-page .product-row:last-child { margin-bottom: 0; }
+
+.main-content .return-page :is(.product-image,.product-image-placeholder) {
+    border: 1px solid #c5d4e0 !important;
+    border-radius: 10px;
+    background: #fff !important;
+    color: #6f8193 !important;
+}
+
+.main-content .return-page .product-checkbox { accent-color: #315170; }
+
+.main-content .return-page .reason-select {
+    border: 1px solid #c5d4e0 !important;
+    background: #fff !important;
+    color: #263f58 !important;
+}
+
+.main-content .return-page .reason-select:focus {
+    border-color: #789dbb !important;
+    background: #eaf1f6 !important;
+}
+
+.main-content .return-page .reason-select option {
+    background: #fff !important;
+    color: #263f58 !important;
+}
+
+.main-content .return-page :is(.return-btn,.back-btn) {
+    border: 1px solid #315170 !important;
+    border-radius: 8px;
+    background: #dce8f1 !important;
+    color: #315170 !important;
+    -webkit-text-fill-color: #315170 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+.main-content .return-page :is(.return-btn,.back-btn):hover {
+    border-color: #789dbb !important;
+    background: #c9dceb !important;
+    color: #244766 !important;
+    -webkit-text-fill-color: #244766 !important;
+}
+
+.main-content .return-page :is(.return-btn,.back-btn) :is(i,svg,span) {
+    color: inherit !important;
+    fill: currentColor !important;
+    -webkit-text-fill-color: inherit !important;
+}
+
+.main-content .return-page * {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
 }
 
 /* =========================================================
@@ -331,7 +466,18 @@
     }
 
     .product-row {
+        grid-template-columns: 18px 70px minmax(0, 1fr) !important;
         align-items: flex-start;
+        gap: 12px;
+    }
+
+    .product-price {
+        grid-column: 3;
+        text-align: left;
+    }
+
+    .order-info-row {
+        grid-template-columns: 1fr;
         gap: 12px;
     }
 
@@ -364,345 +510,164 @@
     }
 }
 
-</style>
-
-
-<div class="return-page">
-
-    <!-- =====================================================
+    </style>
+    <div class="return-page">
+        <!-- =====================================================
          PAGE HEADER
     ====================================================== -->
-
-    <div class="return-header">
-
-        <h1>
-            Return Order
-        </h1>
-
-        <p>
-            Select the product(s) you want to return.
-        </p>
-
-    </div>
-
-
-    <!-- =====================================================
+        <div class="return-header">
+            <h1>Return Order</h1>
+            <p>Select the product(s) you want to return.</p>
+        </div>
+        <!-- =====================================================
          MESSAGES
     ====================================================== -->
-
-    {% if messages %}
-
-        {% for message in messages %}
-
-            <div class="error-message">
-                {{ message }}
-            </div>
-
-        {% endfor %}
-
-    {% endif %}
-
-
-    <!-- =====================================================
+        {% if messages %}
+            {% for message in messages %}
+                <div class="error-message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        <!-- =====================================================
          ORDER INFORMATION
     ====================================================== -->
-
-    <div class="glass-card order-info">
-
-        <div class="order-info-row">
-
-            <div>
-
-                <div class="order-info-label">
-                    Order ID
+        <div class="content-card order-info">
+            <div class="order-info-row">
+                <div class="order-info-item">
+                    <div class="order-info-label">Order ID</div>
+                    <div class="order-info-value">{{ order.id }}</div>
                 </div>
-
-                <div class="order-info-value">
-                    {{ order.id }}
+                <div class="order-info-item">
+                    <div class="order-info-label">Order Status</div>
+                    <div class="order-info-value">{{ order.status }}</div>
                 </div>
-
             </div>
-
-
-            <div>
-
-                <div class="order-info-label">
-                    Order Status
-                </div>
-
-                <div class="order-info-value">
-                    {{ order.status }}
-                </div>
-
-            </div>
-
         </div>
-
-    </div>
-
-
-    <!-- =====================================================
+        <!-- =====================================================
          RETURN FORM
     ====================================================== -->
-
-    <form method="POST">
-
-        {% csrf_token %}
-
-
-        <!-- =================================================
+        <form method="post">
+            {% csrf_token %}
+            <!-- =================================================
              PRODUCTS
         ================================================== -->
-
-        <div class="glass-card products-card">
-
-            <h2 class="section-title">
-                Select Products
-            </h2>
-
-
-            {% if returnable_items %}
-
-                {% for item in returnable_items %}
-
-                    <label class="product-row">
-
-                        <!-- =================================
+            <div class="content-card products-card">
+                <h2 class="section-title">Select Products</h2>
+                {% if returnable_items %}
+                    {% for item in returnable_items %}
+                        <label class="product-row">
+                            <!-- =================================
                              SELECT PRODUCT
                         ================================== -->
-
-                        <input
-                            type="checkbox"
-                            class="product-checkbox"
-                            name="selected_items"
-                            value="{{ item.id }}"
-                        >
-
-
-                        <!-- =================================
+                            <input
+                                type="checkbox"
+                                class="product-checkbox"
+                                name="selected_items"
+                                value="{{ item.id }}"
+                            >
+                            <!-- =================================
                              PRODUCT / VARIANT IMAGE
 
                              main_display_image is prepared
                              inside return_order().
                         ================================== -->
-
-                        {% if item.main_display_image %}
-
-                            <img
-                                src="{{ item.main_display_image.image.url }}"
-                                alt="{{ item.product_name }}"
-                                class="product-image"
-                            >
-
-                        {% else %}
-
-                            <div class="product-image-placeholder">
-                                No Image
-                            </div>
-
-                        {% endif %}
-
-
-                        <!-- =================================
+                            {% if item.main_display_image %}
+                                <img
+                                    src="{{ item.main_display_image.image.url }}"
+                                    alt="{{ item.product_name }}"
+                                    class="product-image"
+                                >
+                            {% else %}
+                                <div class="product-image-placeholder">No Image</div>
+                            {% endif %}
+                            <!-- =================================
                              PRODUCT DETAILS
                         ================================== -->
-
-                        <div class="product-details">
-
-                            <div class="product-name">
-                                {{ item.product_name }}
-                            </div>
-
-
-                            <div class="product-id">
-                                Product ID: {{ item.product.id }}
-                            </div>
-
-
-                            {% if item.product.description %}
-
-                                <div class="product-description">
-                                    {{ item.product.description }}
-                                </div>
-
-                            {% endif %}
-
-
-                            <!-- =============================
+                            <div class="product-details">
+                                <div class="product-name">{{ item.product_name }}</div>
+                                <div class="product-id">Product ID: {{ item.product.id }}</div>
+                                {% if item.product.description %}
+                                    <div class="product-description">
+                                        {{ item.product.description }}
+                                    </div>
+                                {% endif %}
+                                <!-- =============================
                                  PRODUCT / VARIANT META
                             ============================== -->
-
-                            <div class="product-meta">
-
-                                <span>
-                                    Quantity: {{ item.quantity }}
-                                </span>
-
-
-                                {% if item.variant %}
-
-                                    <!-- =====================
+                                <div class="product-meta">
+                                    <span>Quantity: {{ item.quantity }}</span>
+                                    {% if item.variant %}
+                                        <!-- =====================
                                          VARIANT
                                     ====================== -->
-
-                                    {% if item.variant.color %}
-
-                                        <span>
-                                            Color: {{ item.variant.color }}
-                                        </span>
-
-                                    {% endif %}
-
-
-                                    {% if item.variant.size %}
-
-                                        <span>
-                                            Size: {{ item.variant.size }}
-                                        </span>
-
-                                    {% endif %}
-
-                                {% else %}
-
-                                    <!-- =====================
+                                        {% if item.variant.color %}
+                                            <span>Color: {{ item.variant.color }}</span>
+                                        {% endif %}
+                                        {% if item.variant.size %}
+                                            <span>Size: {{ item.variant.size }}</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <!-- =====================
                                          BASE PRODUCT
                                     ====================== -->
-
-                                    {% if item.variant.color %}
-
-                                        <span>
-                                            Color: {{ item.variant.color }}
-                                        </span>
-
+                                        {% if item.variant.color %}
+                                            <span>Color: {{ item.variant.color }}</span>
+                                        {% endif %}
+                                        {% if item.variant.size %}
+                                            <span>Size: {{ item.variant.size }}</span>
+                                        {% endif %}
                                     {% endif %}
-
-
-                                    {% if item.variant.size %}
-
-                                        <span>
-                                            Size: {{ item.variant.size }}
-                                        </span>
-
-                                    {% endif %}
-
-                                {% endif %}
-
+                                </div>
                             </div>
-
-                        </div>
-
-
-                        <!-- =================================
+                            <!-- =================================
                              PRODUCT PRICE
                         ================================== -->
-
-                        <div class="product-price">
-                            ₹{{ item.item_total }}
-                        </div>
-
-                    </label>
-
-                {% endfor %}
-
-            {% else %}
-
-                <div class="empty-return-message">
-                    No products are available for return.
-                </div>
-
-            {% endif %}
-
-        </div>
-
-
-        <!-- =================================================
+                            <div class="product-price">₹{{ item.item_total }}</div>
+                        </label>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-return-message">No products are available for return.</div>
+                {% endif %}
+            </div>
+            <!-- =================================================
              RETURN REASON
         ================================================== -->
-
-        <div class="glass-card return-form-card">
-
-            <label
-                for="return_reason"
-                class="reason-label"
-            >
-                Return Reason
-            </label>
-
-
-            <select
-                name="return_reason"
-                id="return_reason"
-                class="reason-select"
-                required
-            >
-
-                <option value="">
-                    Select a reason
-                </option>
-
-                <option value="Product damaged">
-                    Product damaged
-                </option>
-
-                <option value="Wrong product received">
-                    Wrong product received
-                </option>
-
-                <option value="Product is defective">
-                    Product is defective
-                </option>
-
-                <option value="Product does not match description">
-                    Product does not match description
-                </option>
-
-                <option value="Received different size or color">
-                    Received different size or color
-                </option>
-
-                <option value="Changed my mind">
-                    Changed my mind
-                </option>
-
-                <option value="Other">
-                    Other
-                </option>
-
-            </select>
-
-
-            <!-- =================================================
+            <div class="content-card return-form-card">
+                <label for="return_reason" class="reason-label">Return Reason</label>
+                <select name="return_reason" id="return_reason" class="reason-select" required>
+                    <option value="">Select a reason</option>
+                    <option value="Product damaged">Product damaged</option>
+                    <option value="Wrong product received">Wrong product received</option>
+                    <option value="Product is defective">Product is defective</option>
+                    <option value="Product does not match description">
+                        Product does not match description
+                    </option>
+                    <option value="Received different size or color">
+                        Received different size or color
+                    </option>
+                    <option value="Changed my mind">Changed my mind</option>
+                    <option value="Other">Other</option>
+                </select>
+                <!-- =================================================
                  ACTION BUTTONS
             ================================================== -->
-
-            <div class="form-actions">
-
-                <a href="{% url 'orders:view_order_detail' order.id %}" class="back-btn">Back to Order</a>
-
-
-                <!-- =============================================
+                <div class="form-actions">
+                    <a
+                        href="{% url 'orders:view_order_detail' order.id %}"
+                        class="back-btn"
+                    >Back to Order</a>
+                    <!-- =============================================
                      REQUEST RETURN
                 ============================================== -->
-
-                <button
-                    type="submit"
-                    class="return-btn"
-                >
-                    Request Return
-                </button>
-
+                    <button type="submit" class="return-btn">Request Return</button>
+                </div>
             </div>
-
-        </div>
-
-    </form>
-
-</div>
-<script>
+        </form>
+    </div>
+    <script>
 
 function goBackToOrder() {
     window.location.href = "{% url 'orders:view_order_detail' order.id %}";
 }
 
-</script>
+    </script>
 {% endblock %}
