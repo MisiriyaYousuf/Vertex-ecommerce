@@ -1,922 +1,343 @@
 {% extends "admin_base.html" %}
-
 {% block content %}
-
-<div class="inventory-page">
-<!-- =====================================================
+    <div class="inventory-page">
+        <!-- =====================================================
      PAGE HEADER
 ====================================================== -->
-
-<div class="inventory-header">
-
-    <div>
-        <div class="inventory-eyebrow">
-            INVENTORY MANAGEMENT
+        <div class="inventory-header">
+            <div>
+                <div class="inventory-eyebrow">INVENTORY MANAGEMENT</div>
+                <h2>Product Inventory</h2>
+                <p>Manage variant pricing and stock levels by product.</p>
+            </div>
         </div>
-
-        <h2>
-            Product Inventory
-        </h2>
-
-        <p>
-            Manage base products, variants, pricing and stock levels.
-        </p>
-    </div>
-
-</div>
-
-
-<!-- =====================================================
+        <!-- =====================================================
      SUMMARY CARDS
 ====================================================== -->
-
-<div class="inventory-stats">
-
-    <div class="inventory-stat">
-
-        <div class="stat-icon">
-            <i class="fas fa-box"></i>
+        <div class="inventory-stats">
+            <div class="inventory-stat">
+                <div class="stat-icon">
+                    <i class="fas fa-box"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Total Products</span>
+                    <strong class="stat-value">{{ total_products }}</strong>
+                </div>
+            </div>
+            <div class="inventory-stat">
+                <div class="stat-icon">
+                    <i class="fas fa-cubes"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Available Stock</span>
+                    <strong class="stat-value">{{ available_stock }}</strong>
+                </div>
+            </div>
+            <div class="inventory-stat">
+                <div class="stat-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Low Stock</span>
+                    <strong class="stat-value">{{ low_stock }}</strong>
+                </div>
+            </div>
+            <div class="inventory-stat">
+                <div class="stat-icon">
+                    <i class="fas fa-box-open"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Out of Stock</span>
+                    <strong class="stat-value">{{ out_of_stock }}</strong>
+                </div>
+            </div>
         </div>
-
-        <div class="stat-content">
-
-            <span class="stat-label">
-                Total Products
-            </span>
-
-            <strong class="stat-value">
-                {{ total_products }}
-            </strong>
-
-        </div>
-
-    </div>
-
-
-    <div class="inventory-stat">
-
-        <div class="stat-icon">
-            <i class="fas fa-cubes"></i>
-        </div>
-
-        <div class="stat-content">
-
-            <span class="stat-label">
-                Available Stock
-            </span>
-
-            <strong class="stat-value">
-                {{ available_stock }}
-            </strong>
-
-        </div>
-
-    </div>
-
-
-    <div class="inventory-stat">
-
-        <div class="stat-icon">
-            <i class="fas fa-exclamation-triangle"></i>
-        </div>
-
-        <div class="stat-content">
-
-            <span class="stat-label">
-                Low Stock
-            </span>
-
-            <strong class="stat-value">
-                {{ low_stock }}
-            </strong>
-
-        </div>
-
-    </div>
-
-
-    <div class="inventory-stat">
-
-        <div class="stat-icon">
-            <i class="fas fa-box-open"></i>
-        </div>
-
-        <div class="stat-content">
-
-            <span class="stat-label">
-                Out of Stock
-            </span>
-
-            <strong class="stat-value">
-                {{ out_of_stock }}
-            </strong>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- =====================================================
+        <!-- =====================================================
      FILTERS
 ====================================================== -->
-
-<div class="inventory-filter-card">
-
-    <form method="get">
-
-        <div class="filter-grid">
-
-            <!-- SEARCH -->
-
-            <div class="filter-field">
-
-                <label>
-                    Search
-                </label>
-
-                <div class="search-input-wrapper">
-
-                    <i class="fas fa-search"></i>
-
-                    <input
-                        type="text"
-                        name="search"
-                        value="{{ search }}"
-                        placeholder="Search product, category, code, color or size"
-                    >
-
+        <div class="inventory-filter-card">
+            <form method="get">
+                <div class="filter-grid">
+                    <!-- SEARCH -->
+                    <div class="filter-field">
+                        <label>Search</label>
+                        <div class="search-input-wrapper">
+                            <i class="fas fa-search"></i>
+                            <input
+                                type="text"
+                                name="search"
+                                value="{{ search }}"
+                                placeholder="Search product, category, code, color or size"
+                            >
+                        </div>
+                    </div>
+                    <!-- STOCK -->
+                    <div class="filter-field">
+                        <label>Stock</label>
+                        <select name="stock">
+                            <option value="" {% if not stock_filter %}selected{% endif %}>
+                                All Stock
+                            </option>
+                            <option
+                                value="available"
+                                {% if stock_filter == "available" %}selected{% endif %}
+                            >Available</option>
+                            <option value="low" {% if stock_filter == "low" %}selected{% endif %}>
+                                Low Stock
+                            </option>
+                            <option value="out" {% if stock_filter == "out" %}selected{% endif %}>
+                                Out of Stock
+                            </option>
+                        </select>
+                    </div>
+                    <!-- SORT -->
+                    <div class="filter-field">
+                        <label>Sort By</label>
+                        <select name="sort">
+                            <option
+                                value="name"
+                                {% if selected_sort == "name" %}selected{% endif %}
+                            >Product Name</option>
+                            <option
+                                value="stock_low"
+                                {% if selected_sort == "stock_low" %}selected{% endif %}
+                            >Stock: Low to High</option>
+                            <option
+                                value="stock_high"
+                                {% if selected_sort == "stock_high" %}selected{% endif %}
+                            >Stock: High to Low</option>
+                            <option
+                                value="newest"
+                                {% if selected_sort == "newest" %}selected{% endif %}
+                            >Newest</option>
+                            <option
+                                value="updated"
+                                {% if selected_sort == "updated" %}selected{% endif %}
+                            >Recently Updated</option>
+                        </select>
+                    </div>
+                    <!-- ACTIONS -->
+                    <div class="filter-actions">
+                        <button type="submit" class="inventory-search-btn">
+                            <i class="fas fa-search"></i>
+                            Apply
+                        </button>
+                        <a
+                            href="{% url 'customadmin:inventory_management' %}"
+                            class="inventory-clear-btn"
+                        >Clear</a>
+                    </div>
                 </div>
-
-            </div>
-
-
-            <!-- STOCK -->
-
-            <div class="filter-field">
-
-                <label>
-                    Stock
-                </label>
-
-                <select name="stock">
-
-                    <option value=""
-                        {% if not stock_filter %}selected{% endif %}
-                    >
-                        All Stock
-                    </option>
-
-                    <option value="available"
-                        {% if stock_filter == "available" %}selected{% endif %}
-                    >
-                        Available
-                    </option>
-
-                    <option value="low"
-                        {% if stock_filter == "low" %}selected{% endif %}
-                    >
-                        Low Stock
-                    </option>
-
-                    <option value="out"
-                        {% if stock_filter == "out" %}selected{% endif %}
-                    >
-                        Out of Stock
-                    </option>
-
-                </select>
-
-            </div>
-
-
-            <!-- SORT -->
-
-            <div class="filter-field">
-
-                <label>
-                    Sort By
-                </label>
-
-                <select name="sort">
-
-                    <option value="name"
-                        {% if selected_sort == "name" %}selected{% endif %}
-                    >
-                        Product Name
-                    </option>
-
-                    <option value="stock_low"
-                        {% if selected_sort == "stock_low" %}selected{% endif %}
-                    >
-                        Stock: Low to High
-                    </option>
-
-                    <option value="stock_high"
-                        {% if selected_sort == "stock_high" %}selected{% endif %}
-                    >
-                        Stock: High to Low
-                    </option>
-
-                    <option value="newest"
-                        {% if selected_sort == "newest" %}selected{% endif %}
-                    >
-                        Newest
-                    </option>
-
-                    <option value="updated"
-                        {% if selected_sort == "updated" %}selected{% endif %}
-                    >
-                        Recently Updated
-                    </option>
-
-                </select>
-
-            </div>
-
-
-            <!-- ACTIONS -->
-
-            <div class="filter-actions">
-
-                <button
-                    type="submit"
-                    class="inventory-search-btn"
-                >
-                    <i class="fas fa-search"></i>
-                    Apply
-                </button>
-
-                <a
-                    href="{% url 'customadmin:inventory_management' %}"
-                    class="inventory-clear-btn"
-                >
-                    Clear
-                </a>
-
-            </div>
-
+            </form>
         </div>
-
-    </form>
-
-</div>
-
-
-<!-- =====================================================
+        <!-- =====================================================
      INVENTORY CARD
 ====================================================== -->
-
-<div class="inventory-card">
-
-    <div class="inventory-card-header">
-
-        <div>
-
-            <h3>
-                Products
-            </h3>
-
-            <span>
-
-                {% if filtered_product_count == total_products %}
-
-                    {{ total_products }}
-                    product{{ total_products|pluralize }}
-
-                {% else %}
-
-                    {{ filtered_product_count }}
-                    of
-                    {{ total_products }}
-                    products
-
-                {% endif %}
-
-            </span>
-
-        </div>
-
-    </div>
-
-
-    <!-- =================================================
+        <div class="inventory-card">
+            <div class="inventory-card-header">
+                <div>
+                    <h3>Products</h3>
+                    <span>
+                        {% if filtered_product_count == total_products %}
+                            {{ total_products }}
+                            product{{ total_products|pluralize }}
+                        {% else %}
+                            {{ filtered_product_count }}
+                            of
+                            {{ total_products }}
+                            products
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            <!-- =================================================
          INVENTORY LIST
     ================================================== -->
-
-    <div class="inventory-list">
-
-
-        {% for product in products %}
-
-            <!-- =================================================
-                 BASE PRODUCT
-            ================================================== -->
-
-            <div class="inventory-row base-product-row">
-
-                <!-- PRODUCT -->
-
-                <div class="inventory-product">
-
-                    <div class="product-image-wrapper">
-
-                        {% if product.main_image %}
-
-                            <img
-                                src="{{ product.main_image.image.url }}"
-                                class="product-image"
-                                alt="{{ product.name }}"
-                            >
-
-                        {% else %}
-
-                            {% with first_image=product.images.first %}
-
-                                {% if first_image %}
-
-                                    <img
-                                        src="{{ first_image.image.url }}"
-                                        class="product-image"
-                                        alt="{{ product.name }}"
-                                    >
-
-                                {% else %}
-
-                                    <div class="product-placeholder">
-                                        <i class="fas fa-image"></i>
-                                    </div>
-
-                                {% endif %}
-
-                            {% endwith %}
-
-                        {% endif %}
-
-                    </div>
-
-
-                    <div class="product-details">
-
-                        <div class="product-name">
-                            {{ product.name }}
-                        </div>
-
-                        <div class="product-meta">
-
-                            Product {{ product.id }}
-
-                            <span class="base-product-label">
-                                BASE PRODUCT
-                            </span>
-
-                        </div>
-
-
-                        <div class="variant-code">
-
-                            <span class="inventory-label">
-                                Code
-                            </span>
-
-                            {% if product.product_code %}
-
-                                <span class="product-code">
-                                    {{ product.product_code }}
-                                </span>
-
-                            {% else %}
-
-                                <span class="muted-text">
-                                    —
-                                </span>
-
-                            {% endif %}
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- PRICE -->
-
-                <div class="inventory-section price-section">
-
-                    <div class="inventory-label">
-                        Price
-                    </div>
-
-                    {% if product.discount_price %}
-
-                        <div class="discount-price">
-                            ₹{{ product.discount_price }}
-                        </div>
-
-                        <div class="original-price">
-                            ₹{{ product.sale_price }}
-                        </div>
-
-                    {% else %}
-
-                        <div class="discount-price">
-                            ₹{{ product.sale_price }}
-                        </div>
-
-                    {% endif %}
-
-                </div>
-
-
-                <!-- VARIANT -->
-
-                <div class="inventory-section variant-section">
-
-                    <div class="inventory-label">
-                        Variant
-                    </div>
-
-                    <div class="variant-info">
-
-                        {% if product.color %}
-
-                            <span class="variant-badge">
-
-                                <i class="fas fa-palette"></i>
-
-                                {{ product.color }}
-
-                            </span>
-
-                        {% endif %}
-
-
-                        {% if product.size %}
-
-                            <span class="variant-badge">
-
-                                <i class="fas fa-ruler"></i>
-
-                                {{ product.size }}
-
-                            </span>
-
-                        {% endif %}
-
-
-                        {% if not product.color and not product.size %}
-
-                            <span class="muted-text">
-                                Default
-                            </span>
-
-                        {% endif %}
-
-                    </div>
-
-                </div>
-
-
-                <!-- STOCK -->
-
-                <div class="inventory-section stock-section">
-
-                    <div class="inventory-label">
-                        Stock
-                    </div>
-
-                    <div class="stock-value">
-                        {{ product.quantity }}
-                    </div>
-
-                </div>
-
-
-                <!-- STATUS -->
-
-                <div class="inventory-section status-section">
-
-                    <div class="inventory-label">
-                        Status
-                    </div>
-
-                    <div class="status-group">
-
-                        {% if product.quantity == 0 %}
-
-                            <span class="stock-badge stock-out">
-
-                                <span class="stock-dot"></span>
-
-                                Out of Stock
-
-                            </span>
-
-                        {% elif product.quantity <= 5 %}
-
-                            <span class="stock-badge stock-low">
-
-                                <span class="stock-dot"></span>
-
-                                Low Stock
-
-                            </span>
-
-                        {% else %}
-
-                            <span class="stock-badge stock-available">
-
-                                <span class="stock-dot"></span>
-
-                                Available
-
-                            </span>
-
-                        {% endif %}
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- =================================================
+            <div class="inventory-list">
+                {% for product in products %}
+                    <!-- =================================================
                  VARIANTS
             ================================================== -->
-
-            {% for variant in product.inventory_variants %}
-
-                <div class="inventory-row variant-product-row">
-
-                    <!-- =================================================
+                    {% for variant in product.inventory_variants %}
+                        <div class="inventory-row variant-product-row">
+                            <!-- =================================================
                          VARIANT PRODUCT IMAGE
                     ================================================== -->
-
-                    <div class="inventory-product">
-
-                        <div class="product-image-wrapper variant-image-wrapper">
-
-                            {% with variant_main_image=variant.images.first %}
-
-                                {% if variant_main_image %}
-
-                                    <img
-                                        src="{{ variant_main_image.image.url }}"
-                                        class="product-image"
-                                        alt="{{ product.name }} - {{ variant }}"
-                                    >
-
-                                {% else %}
-
-                                    <!--
+                            <div class="inventory-product">
+                                <div class="product-image-wrapper variant-image-wrapper">
+                                    {% with variant_main_image=variant.images.first %}
+                                        {% if variant_main_image %}
+                                            <img
+                                                src="{{ variant_main_image.image.url }}"
+                                                class="product-image"
+                                                alt="{{ product.name }} - {{ variant }}"
+                                            >
+                                        {% else %}
+                                            <!--
                                         If the variant has no image,
                                         use the BASE product image as
                                         a fallback.
                                     -->
-
-                                    {% if product.main_image %}
-
-                                        <img
-                                            src="{{ product.main_image.image.url }}"
-                                            class="product-image variant-fallback-image"
-                                            alt="{{ product.name }}"
-                                        >
-
-                                    {% else %}
-
-                                        <div class="product-placeholder">
-                                            <i class="fas fa-image"></i>
-                                        </div>
-
-                                    {% endif %}
-
-                                {% endif %}
-
-                            {% endwith %}
-
-                        </div>
-
-
-                        <div class="product-details">
-
-                            <div class="product-name">
-                                {{ product.name }}
+                                            {% if product.primary_image %}
+                                                <img
+                                                    src="{{ product.primary_image.image.url }}"
+                                                    class="product-image variant-fallback-image"
+                                                    alt="{{ product.name }}"
+                                                >
+                                            {% else %}
+                                                <div class="product-placeholder">
+                                                    <i class="fas fa-image"></i>
+                                                </div>
+                                            {% endif %}
+                                        {% endif %}
+                                    {% endwith %}
+                                </div>
+                                <div class="product-details">
+                                    <div class="product-name">{{ product.name }}</div>
+                                    <div class="product-meta">
+                                        Variant {{ variant.id }}
+                                        <span class="variant-product-label">VARIANT</span>
+                                    </div>
+                                    <div class="variant-code">
+                                        <span class="inventory-label">Code</span>
+                                        {% if variant.product_code %}
+                                            <span class="product-code">
+                                                {{ variant.product_code }}
+                                            </span>
+                                        {% else %}
+                                            <span class="muted-text">—</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
                             </div>
-
-                            <div class="product-meta">
-
-                                Variant {{ variant.id }}
-
-                                <span class="variant-product-label">
-                                    VARIANT
-                                </span>
-
-                            </div>
-
-
-                            <div class="variant-code">
-
-                                <span class="inventory-label">
-                                    Code
-                                </span>
-
-                                {% if variant.product_code %}
-
-                                    <span class="product-code">
-                                        {{ variant.product_code }}
-                                    </span>
-
-                                {% else %}
-
-                                    <span class="muted-text">
-                                        —
-                                    </span>
-
-                                {% endif %}
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- =================================================
+                            <!-- =================================================
                          VARIANT PRICE
                     ================================================== -->
-
-                    <div class="inventory-section price-section">
-
-                        <div class="inventory-label">
-                            Price
-                        </div>
-
-                        {% if variant.discount_price %}
-
-                            <div class="discount-price">
-                                ₹{{ variant.discount_price }}
+                            <div class="inventory-section price-section">
+                                <div class="inventory-label">Price</div>
+                                {% if variant.discount_price %}
+                                    <div class="discount-price">₹{{ variant.discount_price }}</div>
+                                    <div class="original-price">₹{{ variant.sale_price }}</div>
+                                {% else %}
+                                    <div class="discount-price">₹{{ variant.sale_price }}</div>
+                                {% endif %}
                             </div>
-
-                            <div class="original-price">
-                                ₹{{ variant.sale_price }}
-                            </div>
-
-                        {% else %}
-
-                            <div class="discount-price">
-                                ₹{{ variant.sale_price }}
-                            </div>
-
-                        {% endif %}
-
-                    </div>
-
-
-                    <!-- =================================================
+                            <!-- =================================================
                          VARIANT ATTRIBUTES
                     ================================================== -->
-
-                    <div class="inventory-section variant-section">
-
-                        <div class="inventory-label">
-                            Variant
-                        </div>
-
-                        <div class="variant-info">
-
-                            {% if variant.color %}
-
-                                <span class="variant-badge">
-
-                                    <i class="fas fa-palette"></i>
-
-                                    {{ variant.color }}
-
-                                </span>
-
-                            {% endif %}
-
-
-                            {% if variant.size %}
-
-                                <span class="variant-badge">
-
-                                    <i class="fas fa-ruler"></i>
-
-                                    {{ variant.size }}
-
-                                </span>
-
-                            {% endif %}
-
-
-                            {% if not variant.color and not variant.size %}
-
-                                <span class="muted-text">
-                                    Default
-                                </span>
-
-                            {% endif %}
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- =================================================
+                            <div class="inventory-section variant-section">
+                                <div class="inventory-label">Variant</div>
+                                <div class="variant-info">
+                                    {% if variant.color %}
+                                        <span class="variant-badge">
+                                            <i class="fas fa-palette"></i>
+                                            {{ variant.color }}
+                                        </span>
+                                    {% endif %}
+                                    {% if variant.size %}
+                                        <span class="variant-badge">
+                                            <i class="fas fa-ruler"></i>
+                                            {{ variant.size }}
+                                        </span>
+                                    {% endif %}
+                                    {% if not variant.color and not variant.size %}
+                                        <span class="muted-text">Default</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <!-- =================================================
                          VARIANT STOCK
                     ================================================== -->
-
-                    <div class="inventory-section stock-section">
-
-                        <div class="inventory-label">
-                            Stock
-                        </div>
-
-                        <div class="stock-value">
-                            {{ variant.quantity }}
-                        </div>
-
-                    </div>
-
-
-                    <!-- =================================================
+                            <div class="inventory-section stock-section">
+                                <div class="inventory-label">Stock</div>
+                                <div class="stock-value">{{ variant.quantity }}</div>
+                            </div>
+                            <!-- =================================================
                          VARIANT STATUS
                     ================================================== -->
-
-                    <div class="inventory-section status-section">
-
-                        <div class="inventory-label">
-                            Status
+                            <div class="inventory-section status-section">
+                                <div class="inventory-label">Status</div>
+                                <div class="status-group">
+                                    {% if variant.quantity == 0 %}
+                                        <span class="stock-badge stock-out">
+                                            <span class="stock-dot"></span>
+                                            Out of Stock
+                                        </span>
+                                    {% elif variant.quantity <= 5 %}
+                                        <span class="stock-badge stock-low">
+                                            <span class="stock-dot"></span>
+                                            Low Stock
+                                        </span>
+                                    {% else %}
+                                        <span class="stock-badge stock-available">
+                                            <span class="stock-dot"></span>
+                                            Available
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
                         </div>
-
-                        <div class="status-group">
-
-                            {% if variant.quantity == 0 %}
-
-                                <span class="stock-badge stock-out">
-
-                                    <span class="stock-dot"></span>
-
-                                    Out of Stock
-
-                                </span>
-
-                            {% elif variant.quantity <= 5 %}
-
-                                <span class="stock-badge stock-low">
-
-                                    <span class="stock-dot"></span>
-
-                                    Low Stock
-
-                                </span>
-
-                            {% else %}
-
-                                <span class="stock-badge stock-available">
-
-                                    <span class="stock-dot"></span>
-
-                                    Available
-
-                                </span>
-
-                            {% endif %}
-
+                    {% endfor %}
+                {% empty %}
+                    <div class="inventory-empty">
+                        <div class="empty-icon">
+                            <i class="fas fa-box-open"></i>
                         </div>
-
+                        <h4>No products found</h4>
+                        <p>Try changing your search or filter options.</p>
                     </div>
-
-                </div>
-
-            {% endfor %}
-
-        {% empty %}
-
-            <div class="inventory-empty">
-
-                <div class="empty-icon">
-                    <i class="fas fa-box-open"></i>
-                </div>
-
-                <h4>
-                    No products found
-                </h4>
-
-                <p>
-                    Try changing your search or filter options.
-                </p>
-
+                {% endfor %}
             </div>
-
-        {% endfor %}
-
-    </div>
-
-
-    <!-- =================================================
+            <!-- =================================================
          PAGINATION
     ================================================== -->
-
-    {% if products.has_other_pages %}
-
-        <div class="inventory-pagination">
-
-            <div class="pagination-info">
-
-                Page
-
-                <strong>
-                    {{ products.number }}
-                </strong>
-
-                of
-
-                <strong>
-                    {{ products.paginator.num_pages }}
-                </strong>
-
-            </div>
-
-
-            <div class="pagination-buttons">
-
-                {% if products.has_previous %}
-
-                    <a
-                        href="?page={{ products.previous_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}{% if stock_filter %}&stock={{ stock_filter }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}"
-                        class="pagination-btn"
-                    >
-
-                        <i class="fas fa-chevron-left"></i>
-
-                        Previous
-
-                    </a>
-
-                {% else %}
-
-                    <span class="pagination-btn disabled">
-
-                        <i class="fas fa-chevron-left"></i>
-
-                        Previous
-
-                    </span>
-
-                {% endif %}
-
-
-                <span class="pagination-current">
-                    {{ products.number }}
-                </span>
-
-
-                {% if products.has_next %}
-
-                    <a
-                        href="?page={{ products.next_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}{% if stock_filter %}&stock={{ stock_filter }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}"
-                        class="pagination-btn"
-                    >
-
-                        Next
-
-                        <i class="fas fa-chevron-right"></i>
-
-                    </a>
-
-                {% else %}
-
-                    <span class="pagination-btn disabled">
-
-                        Next
-
-                        <i class="fas fa-chevron-right"></i>
-
-                    </span>
-
-                {% endif %}
-
-            </div>
-
+            {% if products.has_other_pages %}
+                <div class="inventory-pagination">
+                    <div class="pagination-info">
+                        Page
+                        <strong>{{ products.number }}</strong>
+                        of
+                        <strong>{{ products.paginator.num_pages }}</strong>
+                    </div>
+                    <div class="pagination-buttons">
+                        {% if products.has_previous %}
+                            <a
+                                href="?page={{ products.previous_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}{% if stock_filter %}&stock={{ stock_filter }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}"
+                                class="pagination-btn"
+                            >
+                                <i class="fas fa-chevron-left"></i>
+                                Previous
+                            </a>
+                        {% else %}
+                            <span class="pagination-btn disabled">
+                                <i class="fas fa-chevron-left"></i>
+                                Previous
+                            </span>
+                        {% endif %}
+                        <span class="pagination-current">{{ products.number }}</span>
+                        {% if products.has_next %}
+                            <a
+                                href="?page={{ products.next_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}{% if stock_filter %}&stock={{ stock_filter }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}"
+                                class="pagination-btn"
+                            >
+                                Next
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        {% else %}
+                            <span class="pagination-btn disabled">
+                                Next
+                                <i class="fas fa-chevron-right"></i>
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
         </div>
-
-    {% endif %}
-
-</div>
-
-
-</div>
-
-<!-- =========================================================
+    </div>
+    <!-- =========================================================
      INVENTORY PAGE STYLES
 ========================================================= -->
-
-<style>
+    <style>
 
 /* =========================================================
    PAGE
@@ -1948,6 +1369,5 @@
 
 }
 
-</style>
-
+    </style>
 {% endblock %}

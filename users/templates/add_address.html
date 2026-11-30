@@ -1,12 +1,8 @@
 {% extends "user_base.html" %}
 {% load static %}
-
 {% block title %}Add Address - Vertex{% endblock %}
-
-
 {% block extra_css %}
-
-<style>
+    <style>
 
 /* ========================================
    ADD ADDRESS PAGE
@@ -507,341 +503,238 @@
 
 }
 
-</style>
+body:has(.add-address-section) {
+    background: url("{% static 'images/hero.png' %}") center center / cover fixed no-repeat !important;
+    background-color: #315170 !important;
+}
+body:has(.add-address-section) .main-content { background: transparent !important; }
+body:has(.add-address-section) .main-content .add-address-wrapper {
+    padding: 24px !important;
+    border: 1px solid #9bbbd3 !important;
+    border-radius: 16px !important;
+    background: #dce8f1 !important;
+    box-shadow: 0 8px 24px rgba(38,63,88,.12) !important;
+    box-sizing: border-box;
+}
+body:has(.add-address-section) .main-content .address-page-header :is(h2,p) { color: #315170 !important; }
+body:has(.add-address-section) .main-content .address-form-card {
+    border: 1px solid #9bbbd3 !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    color: #263f58 !important;
+    box-shadow: 0 5px 16px rgba(38,63,88,.08) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+body:has(.add-address-section) .main-content .form-card-header {
+    border-bottom: 1px solid #9bbbd3 !important;
+}
+body:has(.add-address-section) .main-content .form-card-header :is(h4,p),
+body:has(.add-address-section) .main-content .address-form-card form .form-group label { color: #315170 !important; }
+body:has(.add-address-section) .main-content .address-form-card form :is(input,select,textarea) {
+    border: 1px solid #789dbb !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    color: #263f58 !important;
+    box-shadow: none !important;
+}
+body:has(.add-address-section) .main-content .address-form-card form .form-group input::placeholder,
+body:has(.add-address-section) .main-content .address-form-card form .form-group textarea::placeholder,
+body:has(.add-address-section) .main-content .address-form-card form .form-group input:focus::placeholder,
+body:has(.add-address-section) .main-content .address-form-card form .form-group textarea:focus::placeholder {
+    color: #526579 !important;
+    -webkit-text-fill-color: #526579 !important;
+    opacity: 1 !important;
+}
+body:has(.add-address-section) .main-content .address-form-card form :is(input,select,textarea):focus {
+    border-color: #315170 !important;
+    box-shadow: 0 0 0 3px rgba(49,81,112,.14) !important;
+}
+body:has(.add-address-section) .main-content .address-type-options label,
+body:has(.add-address-section) .main-content .default-address {
+    border-color: #9bbbd3 !important;
+    border-radius: 8px !important;
+    background: #eaf1f6 !important;
+    color: #263f58 !important;
+}
+body:has(.add-address-section) .main-content .address-form-card form :is(input[type="checkbox"],input[type="radio"]) { accent-color: #315170 !important; }
+body:has(.add-address-section) .main-content :is(.add-address-btn,.cancel-btn) {
+    border: 1px solid #315170 !important;
+    border-radius: 8px !important;
+    background: #315170 !important;
+    color: #fff !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+}
+body:has(.add-address-section) .main-content :is(.add-address-btn,.cancel-btn):hover {
+    border-color: #263f58 !important;
+    background: #263f58 !important;
+    color: #fff !important;
+}
 
+    </style>
 {% endblock %}
-
-
 {% block content %}
-
-<section class="add-address-section">
-
-    <div class="container add-address-wrapper">
-
-
-        <!-- ========================================
+    <section class="add-address-section">
+        <div class="container add-address-wrapper">
+            <!-- ========================================
              PAGE HEADER
         ========================================= -->
-
-        <div class="address-page-header">
-
-            <h2>Add New Address</h2>
-
-            <p>
-                Enter your address details for delivery and billing.
-            </p>
-
-        </div>
-
-
-        <!-- ========================================
+            <div class="address-page-header">
+                <h2>Add New Address</h2>
+                <p>Enter your address details for delivery and billing.</p>
+            </div>
+            <!-- ========================================
              ADDRESS FORM CARD
         ========================================= -->
-
-        <div class="address-form-card">
-
-
-            <!-- CARD HEADER -->
-
-            <div class="form-card-header">
-
-                <h4>Address Details</h4>
-
-                <p>
-                    Please provide accurate information for smooth delivery.
-                </p>
-
-            </div>
-
-
-            <!-- FORM -->
-
-            <form method="POST">
-
-                {% csrf_token %}
-
-
-                <div class="address-form-grid">
-
-
-                    <!-- COUNTRY -->
-
-                    <div class="form-group">
-
-                        <label for="country">
-                            Country / Region
-                        </label>
-
-                        {{ form.country }}
-
-                        {% if form.country.errors %}
-                            <div class="field-error">
-                                {{ form.country.errors.0 }}
+            <div class="address-form-card">
+                <!-- CARD HEADER -->
+                <div class="form-card-header">
+                    <h4>Address Details</h4>
+                    <p>Please provide accurate information for smooth delivery.</p>
+                </div>
+                <!-- FORM -->
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="address-form-grid">
+                        <!-- COUNTRY -->
+                        <div class="form-group">
+                            <label for="country">Country / Region</label>
+                            {{ form.country }}
+                            {% if form.country.errors %}
+                                <div class="field-error">{{ form.country.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <!-- PINCODE -->
+                        <div class="form-group">
+                            <label for="pincode">Pincode</label>
+                            {{ form.pincode }}
+                            {% if form.pincode.errors %}
+                                <div class="field-error">{{ form.pincode.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <!-- ADDRESS TYPE -->
+                        <div class="form-group full-width">
+                            <div class="address-type-options">
+                                <label class="radio-option">
+                                    <input
+                                        type="radio"
+                                        name="address_type"
+                                        value="Home"
+                                        required
+                                        {% if form.address_type.value == "Home" %}checked{% endif %}
+                                    >
+                                    <span>
+                                        <i class="fas fa-home me-1"></i>
+                                        Home
+                                    </span>
+                                </label>
+                                <label class="radio-option">
+                                    <input
+                                        type="radio"
+                                        name="address_type"
+                                        value="Office"
+                                        {% if form.address_type.value == "Office" %}checked{% endif %}
+                                    >
+                                    <span>
+                                        <i class="fas fa-building me-1"></i>
+                                        Office
+                                    </span>
+                                </label>
+                                <label class="radio-option">
+                                    <input
+                                        type="radio"
+                                        name="address_type"
+                                        value="Apartment"
+                                        {% if form.address_type.value == "Apartment" %}checked{% endif %}
+                                    >
+                                    <span>
+                                        <i class="fas fa-city me-1"></i>
+                                        Apartment
+                                    </span>
+                                </label>
+                                <label class="radio-option">
+                                    <input
+                                        type="radio"
+                                        name="address_type"
+                                        value="Others"
+                                        {% if form.address_type.value == "Others" %}checked{% endif %}
+                                    >
+                                    <span>
+                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                        Others
+                                    </span>
+                                </label>
                             </div>
+                        </div>
+                        {% if form.address_type.errors %}
+                            <div class="field-error">{{ form.address_type.errors.0 }}</div>
                         {% endif %}
-
+                        <!-- BUILDING -->
+                        <div class="form-group full-width">
+                            <label for="building">
+                                Flat, House no., Building, Company, Apartment
+                            </label>
+                            {{ form.building }}
+                            {% if form.building.errors %}
+                                <div class="field-error">{{ form.building.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <!-- AREA -->
+                        <div class="form-group full-width">
+                            <label for="area">Area, Street, Sector, Village</label>
+                            {{ form.area }}
+                            {% if form.area.errors %}
+                                <div class="field-error">{{ form.area.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <!-- LANDMARK -->
+                        <div class="form-group full-width">
+                            <label for="landmark">Landmark</label>
+                            {{ form.landmark }}
+                            {% if form.landmark.errors %}
+                                <div class="field-error">{{ form.landmark.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <!-- CITY -->
+                        <div class="form-group">
+                            <label for="city">Town / City</label>
+                            {{ form.city }}
+                            {% if form.city.errors %}
+                                <div class="field-error">{{ form.city.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <!-- STATE -->
+                        <div class="form-group">
+                            <label for="state">State</label>
+                            {{ form.state }}
+                            {% if form.state.errors %}
+                                <div class="field-error">{{ form.state.errors.0 }}</div>
+                            {% endif %}
+                        </div>
                     </div>
-
-
-                    <!-- PINCODE -->
-
-                    <div class="form-group">
-
-                        <label for="pincode">
-                            Pincode
-                        </label>
-
-                        {{ form.pincode }}
-
-                        {% if form.pincode.errors %}
-                            <div class="field-error">
-                                {{ form.pincode.errors.0 }}
-                            </div>
-                        {% endif %}
-
-                    </div>
-
-
-                    <!-- ADDRESS TYPE -->
-
-                    <div class="form-group full-width">
-                        <div class="address-type-options">
-
-                        <label class="radio-option">
-
-                            <input
-                                type="radio"
-                                name="address_type"
-                                value="Home"
-                                required
-                                {% if form.address_type.value == "Home" %}checked{% endif %}
-                            >
-
-                            <span>
-                                <i class="fas fa-home me-1"></i>
-                                Home
-                            </span>
-
-                        </label>
-
-
-                        <label class="radio-option">
-
-                            <input
-                                type="radio"
-                                name="address_type"
-                                value="Office"
-                                {% if form.address_type.value == "Office" %}checked{% endif %}
-                            >
-
-                            <span>
-                                <i class="fas fa-building me-1"></i>
-                                Office
-                            </span>
-
-                        </label>
-
-
-                        <label class="radio-option">
-
-                            <input
-                                type="radio"
-                                name="address_type"
-                                value="Apartment"
-                                {% if form.address_type.value == "Apartment" %}checked{% endif %}
-                            >
-
-                            <span>
-                                <i class="fas fa-city me-1"></i>
-                                Apartment
-                            </span>
-
-                        </label>
-
-
-                        <label class="radio-option">
-
-                            <input
-                                type="radio"
-                                name="address_type"
-                                value="Others"
-                                {% if form.address_type.value == "Others" %}checked{% endif %}
-                            >
-
-                            <span>
-                                <i class="fas fa-map-marker-alt me-1"></i>
-                                Others
-                            </span>
-
-                        </label>
-
-                    </div>
-                    </div>
-                    {% if form.address_type.errors %}
-                        <div class="field-error">
-                            {{ form.address_type.errors.0 }}
+                    <!-- DEFAULT ADDRESS -->
+                    {% if not has_default_address %}
+                        <div class="default-address">
+                            {{ form.is_default }}
+                            <label for="{{ form.is_default.id_for_label }}">
+                                Make this my default address
+                            </label>
+                            {% if form.is_default.errors %}
+                                <div class="field-error">{{ form.is_default.errors.0 }}</div>
+                            {% endif %}
                         </div>
                     {% endif %}
-
-
-                    <!-- BUILDING -->
-
-                    <div class="form-group full-width">
-
-                        <label for="building">
-
-                            Flat, House no., Building, Company, Apartment
-
-                        </label>
-
-                        {{ form.building }}
-
-                        {% if form.building.errors %}
-                            <div class="field-error">
-                                {{ form.building.errors.0 }}
-                            </div>
-                        {% endif %}
-
+                    <!-- FORM ACTIONS -->
+                    <div class="form-actions">
+                        <a href="{% url 'users:address' %}" class="cancel-btn">Cancel</a>
+                        <button type="submit" class="add-address-btn">
+                            <i class="fas fa-plus"></i>
+                            Add Address
+                        </button>
                     </div>
-
-
-                    <!-- AREA -->
-
-                    <div class="form-group full-width">
-
-                        <label for="area">
-
-                            Area, Street, Sector, Village
-
-                        </label>
-
-                       {{ form.area }}
-
-                        {% if form.area.errors %}
-                            <div class="field-error">
-                                {{ form.area.errors.0 }}
-                            </div>
-                        {% endif %}
-
-                    </div>
-
-
-                    <!-- LANDMARK -->
-
-                    <div class="form-group full-width">
-
-                        <label for="landmark">
-                            Landmark
-                        </label>
-
-                        {{ form.landmark }}
-
-                        {% if form.landmark.errors %}
-                            <div class="field-error">
-                                {{ form.landmark.errors.0 }}
-                            </div>
-                        {% endif %}
-
-                    </div>
-
-
-                    <!-- CITY -->
-
-                    <div class="form-group">
-
-                        <label for="city">
-                            Town / City
-                        </label>
-
-                        {{ form.city }}
-
-                        {% if form.city.errors %}
-                            <div class="field-error">
-                                {{ form.city.errors.0 }}
-                            </div>
-                        {% endif %}
-                    </div>
-
-
-                    <!-- STATE -->
-
-                    <div class="form-group">
-
-                        <label for="state">
-                            State
-                        </label>
-
-                        {{ form.state }}
-
-                            {% if form.state.errors %}
-                                <div class="field-error">
-                                    {{ form.state.errors.0 }}
-                                </div>
-                            {% endif %}
-
-                    </div>
-
-
-                </div>
-
-
-                <!-- DEFAULT ADDRESS -->
-
-                {% if not has_default_address %}
-
-                    <div class="default-address">
-
-                        {{ form.is_default }}
-
-                        <label for="{{ form.is_default.id_for_label }}">
-                            Make this my default address
-                        </label>
-
-                        {% if form.is_default.errors %}
-                            <div class="field-error">
-                                {{ form.is_default.errors.0 }}
-                            </div>
-                        {% endif %}
-
-                    </div>
-
-                {% endif %}
-
-
-                <!-- FORM ACTIONS -->
-
-                <div class="form-actions">
-
-                    <a
-                        href="{% url 'users:address' %}"
-                        class="cancel-btn"
-                    >
-
-                        Cancel
-
-                    </a>
-
-
-                    <button
-                        type="submit"
-                        class="add-address-btn"
-                    >
-
-                        <i class="fas fa-plus"></i>
-
-                        Add Address
-
-                    </button>
-
-                </div>
-
-
-            </form>
-
+                </form>
+            </div>
         </div>
-
-    </div>
-
-</section>
-
+    </section>
 {% endblock %}

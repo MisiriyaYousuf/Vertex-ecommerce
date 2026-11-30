@@ -1,9 +1,7 @@
 {% load static %}
-
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
+{% block title %}Secure Payment | Vertex{% endblock %}
+{% block extra_css %}
+    <style>
 
     <meta charset="UTF-8">
 
@@ -210,73 +208,27 @@
         }
 
     </style>
-
-</head>
-
-
-<body>
-
-
-<div class="payment-container">
-
-    <h1>
-        Secure Payment
-    </h1>
-
-
-    <p>
-        You are being redirected to
-        Razorpay's secure payment checkout.
-    </p>
-
-
-    <button
-        id="payButton"
-        type="button"
-    >
-        Pay with Razorpay
-    </button>
-
-
-    <div id="paymentStatus">
-        Ready for secure payment.
+{% endblock %}
+{% block content %}
+    <div class="payment-page">
+        <div class="payment-container">
+            <h1>Secure Payment</h1>
+            <p>
+                You are being redirected to
+                Razorpay's secure payment checkout.
+            </p>
+            <button id="payButton" type="button">Pay with Razorpay</button>
+            <div id="paymentStatus">Ready for secure payment.</div>
+            <div id="paymentError"></div>
+            <button id="retryButton" type="button">Try Payment Again</button>
+            <p class="secure-text">🔒 Secured by Razorpay</p>
+        </div>
     </div>
-
-
-    <div id="paymentError"></div>
-
-
-    <button
-        id="retryButton"
-        type="button"
-    >
-        Try Payment Again
-    </button>
-
-
-    <p class="secure-text">
-        🔒 Secured by Razorpay
-    </p>
-
-</div>
-
-
-<form
-    id="csrfForm"
-    style="display:none;"
->
-
-    {% csrf_token %}
-
-</form>
-
-
-<script
-    src="https://checkout.razorpay.com/v1/checkout.js"
-></script>
-
-
-<script>
+    <form id="csrfForm" style="display:none;">
+        {% csrf_token %}
+    </form>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
 
 "use strict";
 
@@ -1012,9 +964,5 @@ retryButton.addEventListener(
     }
 );
 
-</script>
-
-
-</body>
-
-</html>
+    </script>
+{% endblock %}

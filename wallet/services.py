@@ -1,4 +1,4 @@
-from decimal import Decimal, ROUND_DOWN
+from decimal import ROUND_DOWN, Decimal
 
 from django.db import transaction
 from django.utils import timezone
@@ -19,7 +19,7 @@ def get_wallet(user):
 
 
 def refund_amount_for_item(item):
-    
+
     order = item.order
     items = sorted(order.items.all(), key=lambda row: row.pk)
     item_value = sum((row.item_total for row in items), Decimal("0.00"))
@@ -31,16 +31,19 @@ def refund_amount_for_item(item):
         exact = paid_total * row.item_total / item_value
         rounded_down = exact.quantize(CENT, rounding=ROUND_DOWN)
         shares.append([row.pk, rounded_down, exact - rounded_down])
-    cents_left = int((paid_total - sum((share[1] for share in shares), Decimal("0.00"))) / CENT)
+    cents_left = int(
+        (paid_total - sum((share[1] for share in shares), Decimal("0.00"))) / CENT
+    )
     for share in sorted(shares, key=lambda value: (-value[2], value[0]))[:cents_left]:
         share[1] += CENT
     return next(amount for item_id, amount, _remainder in shares if item_id == item.pk)
 
 
 def mark_fully_refunded(order):
-    if order.payment_status == "Paid" and not order.items.exclude(
-        status__in=["Cancelled", "Returned"]
-    ).exists():
+    if (
+        order.payment_status == "Paid"
+        and not order.items.exclude(status__in=["Cancelled", "Returned"]).exists()
+    ):
         order.payment_status = "Refunded"
         order.save(update_fields=["payment_status", "updated_at"])
 
@@ -101,7 +104,9 @@ def restock_item(item):
 def approve_return_request(return_request_id, admin_user):
     request = (
         ReturnRequest.objects.select_for_update()
-        .select_related("order_item__order", "order_item__product", "order_item__variant")
+        .select_related(
+            "order_item__order", "order_item__product", "order_item__variant"
+        )
         .get(pk=return_request_id)
     )
     if request.status != ReturnRequest.PENDING:
@@ -119,6 +124,7 @@ def approve_return_request(return_request_id, admin_user):
     restock_item(item)
 
     from orders.views import update_status
+
     update_status(order)
     credit_item_refund(
         item,
@@ -195,7 +201,15 @@ def approve_cancellation_request(cancellation_request_id, admin_user):
     request.reviewed_by = admin_user
     request.reviewed_at = timezone.now()
     request.save(update_fields=["status", "reviewed_by", "reviewed_at"])
-    return True, f"Cancellation for order #{order.pk} approved and refunded to wallet."
+    if order.payment_status == "Paid":
+        return (
+            True,
+            f"Cancellation for order #{order.pk} approved and refunded to wallet.",
+        )
+    return (
+        True,
+        f"Cancellation for order #{order.pk} approved. No payment refund was due.",
+    )
 
 
 @transaction.atomic
@@ -211,4 +225,7 @@ def reject_cancellation_request(cancellation_request_id, admin_user, note=""):
     request.reviewed_at = timezone.now()
     request.review_note = note
     request.save(update_fields=["status", "reviewed_by", "reviewed_at", "review_note"])
-    return True, f"Cancellation request for order item #{request.order_item_id} rejected."
+    return (
+        True,
+        f"Cancellation request for order item #{request.order_item_id} rejected.",
+    )

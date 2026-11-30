@@ -1,11 +1,8 @@
 {% extends "admin_base.html" %}
 {% load static %}
-
 {% block title %}View Product - {{ product.name|default:"Product" }}{% endblock %}
-
 {% block content %}
-
-<style>
+    <style>
 
 /* =========================================================
    VIEW PRODUCT PAGE
@@ -934,913 +931,339 @@
     }
 }
 
-</style>
-
-
-<div class="product-view-page">
-
-    <!-- =====================================================
+    </style>
+    <div class="product-view-page">
+        <!-- =====================================================
          PAGE HEADER
          ===================================================== -->
-
-    <div class="product-page-heading">
-
-        <div class="product-page-heading-left">
-
-            <h1>
-                Product Details
-            </h1>
-
-            <p>
-                Product information, inventory and variants
-            </p>
-
+        <div class="product-page-heading">
+            <div class="product-page-heading-left">
+                <h1>Product Details</h1>
+                <p>Product information, inventory and variants</p>
+            </div>
+            <div class="product-page-actions">
+                <a href="{% url 'customadmin:list_product' %}" class="pv-btn pv-btn-primary">
+                    ←
+                    Products
+                </a>
+            </div>
         </div>
-
-
-        <div class="product-page-actions">
-
-            <a
-                href="{% url 'customadmin:list_product' %}"
-                class="pv-btn pv-btn-primary"
-            >
-                ←
-                Products
-            </a>
-
-        </div>
-
-    </div>
-
-
-    {% if error %}
-
-        <div class="product-error">
-
-            <strong>
-                Unable to load product
-            </strong>
-
-            {{ error }}
-
-        </div>
-
-    {% else %}
-
-        <!-- =================================================
+        {% if error %}
+            <div class="product-error">
+                <strong>Unable to load product</strong>
+                {{ error }}
+            </div>
+        {% else %}
+            <!-- =================================================
              MAIN PRODUCT CARD
              ================================================= -->
-
-        <div class="product-main-card">
-
-            <div class="product-main-grid">
-
-
-                <!-- =========================================
+            <div class="product-main-card">
+                <div class="product-main-grid">
+                    <!-- =========================================
                      LEFT : GALLERY
                      ========================================= -->
-
-                <div class="product-gallery-column">
-
-                    <div class="gallery-main-wrapper">
-
-                        {% if product_images %}
-
-                            <img
-                                id="mainProductImage"
-                                class="gallery-main-image"
-                                src="{{ product_images.0.image.url }}"
-                                alt="{{ product.name }}"
-                            >
-
-                        {% else %}
-
-                            <div
-                                class="gallery-empty"
-                                id="galleryEmpty"
-                            >
-
-                                <strong>
-                                    No product image
-                                </strong>
-
-                                <span>
-                                    No images have been uploaded.
-                                </span>
-
-                            </div>
-
-                        {% endif %}
-
-
-                        <div class="gallery-zoom-controls">
-
-                            <button
-                                type="button"
-                                class="zoom-btn"
-                                id="zoomOutBtn"
-                                title="Zoom out"
-                            >
-                                −
-                            </button>
-
-
-                            <span
-                                class="zoom-level"
-                                id="zoomLevel"
-                            >
-                                100%
-                            </span>
-
-
-                            <button
-                                type="button"
-                                class="zoom-btn"
-                                id="zoomInBtn"
-                                title="Zoom in"
-                            >
-                                +
-                            </button>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="gallery-info-row">
-
-                        <span
-                            class="gallery-source"
-                            id="gallerySource"
-                        >
-                            Base Product
-                        </span>
-
-
-                        <span
-                            class="gallery-count"
-                            id="galleryCount"
-                        >
+                    <div class="product-gallery-column">
+                        <div class="gallery-main-wrapper">
                             {% if product_images %}
-                                {{ product_images|length }}
-                                image{{ product_images|length|pluralize }}
+                                <img
+                                    id="mainProductImage"
+                                    class="gallery-main-image"
+                                    src="{{ product_images.0.image.url }}"
+                                    alt="{{ product.name }}"
+                                >
                             {% else %}
-                                0 images
+                                <div class="gallery-empty" id="galleryEmpty">
+                                    <strong>No product image</strong>
+                                    <span>No images have been uploaded.</span>
+                                </div>
                             {% endif %}
-                        </span>
-
+                            <div class="gallery-zoom-controls">
+                                <button
+                                    type="button"
+                                    class="zoom-btn"
+                                    id="zoomOutBtn"
+                                    title="Zoom out"
+                                >−</button>
+                                <span class="zoom-level" id="zoomLevel">100%</span>
+                                <button
+                                    type="button"
+                                    class="zoom-btn"
+                                    id="zoomInBtn"
+                                    title="Zoom in"
+                                >+</button>
+                            </div>
+                        </div>
+                        <div class="gallery-info-row">
+                            <span class="gallery-source" id="gallerySource">Product Images</span>
+                            <span class="gallery-count" id="galleryCount">
+                                {% if product_images %}
+                                    {{ product_images|length }}
+                                    image{{ product_images|length|pluralize }}
+                                {% else %}
+                                    0 images
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="gallery-thumbnails" id="galleryThumbnails"></div>
+                        <div class="gallery-hint">
+                            Select a variant below to preview its images. Use + / − or mouse wheel to zoom.
+                        </div>
                     </div>
-
-
-                    <div
-                        class="gallery-thumbnails"
-                        id="galleryThumbnails"
-                    ></div>
-
-
-                    <div class="gallery-hint">
-                        Select the base product or a variant below
-                        to preview its images. Use + / − or mouse wheel to zoom.
-                    </div>
-
-                </div>
-
-
-                <!-- =========================================
+                    <!-- =========================================
                      RIGHT : PRODUCT INFORMATION
                      ========================================= -->
-
-                <div class="product-info-column">
-
-
-                    <div class="product-info-top">
-
-                        {% if product.category %}
-
-                            <div class="product-category">
-                                {{ product.category.name }}
-                            </div>
-
-                        {% endif %}
-
-
-                        <h2 class="product-name">
-                            {{ product.name }}
-                        </h2>
-
-
-                        <!-- DESCRIPTION -->
-
-                        {% if product.description %}
-
-                            <div class="info-section">
-
-                                <div class="section-heading">
-                                    <h3>Description</h3>
+                    <div class="product-info-column">
+                        <div class="product-info-top">
+                            {% if product.category %}
+                                <div class="product-category">{{ product.category.name }}</div>
+                            {% endif %}
+                            <h2 class="product-name">{{ product.name }}</h2>
+                            <!-- DESCRIPTION -->
+                            {% if product.description %}
+                                <div class="info-section">
+                                    <div class="section-heading">
+                                        <h3>Description</h3>
+                                    </div>
+                                    <div class="description-box">
+                                        <p>{{ product.description }}</p>
+                                    </div>
                                 </div>
-
-
-                                <div class="description-box">
-
-                                    <p>
-                                        {{ product.description }}
-                                    </p>
-
-                                </div>
-
-                            </div>
-
-                        {% endif %}
-
-
-                        <!-- PRICE -->
-
-                        <div class="product-price-box">
-
-                            <div class="price-row">
-
-                                {% if product.discount_price %}
-
-                                    <span class="current-price">
-                                        ₹{{ product.discount_price }}
+                            {% endif %}
+                            <p class="text-muted">Price, stock and option details are managed on each variant below.</p>
+                            <!-- STATUS -->
+                            <div class="product-status-row">
+                                {% if product.is_active %}
+                                    <span class="product-status product-status-active">
+                                        ● Active
                                     </span>
-
-                                    <span class="original-price">
-                                        ₹{{ product.sale_price }}
-                                    </span>
-
-                                    <span class="discount-price-label">
-                                        Discounted
-                                    </span>
-
                                 {% else %}
-
-                                    <span class="current-price">
-                                        ₹{{ product.sale_price }}
+                                    <span class="product-status product-status-inactive">
+                                        ● Inactive
                                     </span>
-
                                 {% endif %}
-
+                                {% if product.is_deleted %}
+                                    <span class="product-status product-status-inactive">
+                                        Deleted
+                                    </span>
+                                {% endif %}
+                                {% if product.featured %}
+                                    <span class="product-status product-status-featured">
+                                        ★ Featured
+                                    </span>
+                                {% endif %}
                             </div>
-
                         </div>
-
-
-                        <!-- STATUS -->
-
-                        <div class="product-status-row">
-
-                            {% if product.is_active %}
-
-                                <span class="product-status product-status-active">
-                                    ● Active
-                                </span>
-
-                            {% else %}
-
-                                <span class="product-status product-status-inactive">
-                                    ● Inactive
-                                </span>
-
-                            {% endif %}
-
-
-                            {% if product.is_deleted %}
-
-                                <span class="product-status product-status-inactive">
-                                    Deleted
-                                </span>
-
-                            {% endif %}
-
-
-                            {% if product.featured %}
-
-                                <span class="product-status product-status-featured">
-                                    ★ Featured
-                                </span>
-
-                            {% endif %}
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- =====================================
+                        <!-- =====================================
                          STOCK SUMMARY
                          ===================================== -->
-
-                    <div class="info-section">
-
-                        <div class="section-heading">
-
-                            <h3>
-                                Inventory
-                            </h3>
-
-                            <span>
-                                Current stock overview
-                            </span>
-
+                        <div class="info-section">
+                            <div class="section-heading">
+                                <h3>Inventory</h3>
+                                <span>Current stock overview</span>
+                            </div>
+                            <div class="stock-summary">
+                                <div class="stock-box">
+                                    <div class="stock-box-label">Variants</div>
+                                    <div class="stock-box-value">{{ variants|length }}</div>
+                                </div>
+                                <div class="stock-box">
+                                    <div class="stock-box-label">Variant Stock</div>
+                                    <div class="stock-box-value" id="selectedVariantStock">
+                                        Select a variant
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-
-
-                        <div class="stock-summary">
-
-                            <div class="stock-box">
-
-                                <div class="stock-box-label">
-                                    Variants
-                                </div>
-
-                                <div class="stock-box-value">
-                                    {{ variants|length }}
-                                </div>
-
-                            </div>
-
-
-                            <div class="stock-box">
-
-                                <div class="stock-box-label">
-                                    Product Stock
-                                </div>
-
-                                <div class="stock-box-value">
-                                    {{ product.quantity|default:"0" }}
-                                </div>
-
-                            </div>
-
-
-                            <div class="stock-box">
-
-                                <div class="stock-box-label">
-                                    Variant Stock
-                                </div>
-
-                                <div
-                                    class="stock-box-value"
-                                    id="totalVariantStock"
-                                >
-                                    {{ total_variant_stock|default:"0" }}
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- =====================================
+                        <!-- =====================================
                          PRODUCT INFORMATION
                          ===================================== -->
-
-                    <div class="info-section">
-
-                        <div class="section-heading">
-
-                            <h3>
-                                Product Information
-                            </h3>
-
+                        <div class="info-section">
+                            <div class="section-heading">
+                                <h3>Product Information</h3>
+                            </div>
+                            <div class="product-meta-grid">
+                                <div class="meta-item">
+                                    <div class="meta-label">Brand</div>
+                                    <div class="meta-value">{{ product.brand|default:"—" }}</div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Product ID</div>
+                                    <div class="meta-value">{{ product.id }}</div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Product Code</div>
+                                    <div class="meta-value">Managed on each variant</div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Category</div>
+                                    <div class="meta-value">
+                                        {% if product.category %}
+                                            {{ product.category.name }}
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Color</div>
+                                    <div class="meta-value">Managed on each variant</div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Size</div>
+                                    <div class="meta-value">Managed on each variant</div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Created</div>
+                                    <div class="meta-value">
+                                        {{ product.created_at|date:"d M Y, h:i A" }}
+                                    </div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Updated</div>
+                                    <div class="meta-value">
+                                        {{ product.updated_at|date:"d M Y, h:i A" }}
+                                    </div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Images</div>
+                                    <div class="meta-value">
+                                        {% if product_images %}
+                                            {{ product_images|length }}
+                                            uploaded
+                                        {% else %}
+                                            None
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Featured</div>
+                                    <div class="meta-value">
+                                        {% if product.featured %}
+                                            Yes
+                                        {% else %}
+                                            No
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-
-
-                        <div class="product-meta-grid">
-
-
-                            <div class="meta-item">
-
-                                <div class="meta-label">
-                                    Product ID
-                                </div>
-
-                                <div class="meta-value">
-                                    {{ product.id }}
-                                </div>
-
-                            </div>
-
-
-                            <div class="meta-item">
-
-                                <div class="meta-label">
-                                    Product Code
-                                </div>
-
-                                <div class="meta-value">
-
-                                    {% if product.product_code %}
-                                        {{ product.product_code }}
-                                    {% else %}
-                                        —
-                                    {% endif %}
-
-                                </div>
-
-                            </div>
-
-
-                            <div class="meta-item">
-
-                                <div class="meta-label">
-                                    Category
-                                </div>
-
-                                <div class="meta-value">
-
-                                    {% if product.category %}
-                                        {{ product.category.name }}
-                                    {% else %}
-                                        —
-                                    {% endif %}
-
-                                </div>
-
-                            </div>
-
-
-                            <div class="meta-item">
-
-                                <div class="meta-label">
-                                    Color
-                                </div>
-
-                                <div class="meta-value">
-
-                                    {% if product.color %}
-                                        {{ product.color }}
-                                    {% else %}
-                                        —
-                                    {% endif %}
-
-                                </div>
-
-                            </div>
-
-
-                            <div class="meta-item">
-
-                                <div class="meta-label">
-                                    Size
-                                </div>
-
-                                <div class="meta-value">
-
-                                    {% if product.size %}
-                                        {{ product.size }}
-                                    {% else %}
-                                        —
-                                    {% endif %}
-
-                                </div>
-
-                            </div>
-
-
-                            <div class="meta-item">
-
-                                <div class="meta-label">
-                                    Product Stock
-                                </div>
-
-                                <div class="meta-value">
-                                    {{ product.quantity|default:"0" }}
-                                </div>
-
-                            </div>
-
-
-                            <div class="meta-item">
-
-                                <div class="meta-label">
-                                    Created
-                                </div>
-
-                                <div class="meta-value">
-                                    {{ product.created_at|date:"d M Y, h:i A" }}
-                                </div>
-
-                            </div>
-
-
-                            <div class="meta-item">
-
-                                <div class="meta-label">
-                                    Updated
-                                </div>
-
-                                <div class="meta-value">
-                                    {{ product.updated_at|date:"d M Y, h:i A" }}
-                                </div>
-
-                            </div>
-
-
-                            <div class="meta-item">
-
-                                <div class="meta-label">
-                                    Images
-                                </div>
-
-                                <div class="meta-value">
-
-                                    {% if product_images %}
-                                        {{ product_images|length }}
-                                        uploaded
-                                    {% else %}
-                                        None
-                                    {% endif %}
-
-                                </div>
-
-                            </div>
-
-
-                            <div class="meta-item">
-
-                                <div class="meta-label">
-                                    Featured
-                                </div>
-
-                                <div class="meta-value">
-
-                                    {% if product.featured %}
-                                        Yes
-                                    {% else %}
-                                        No
-                                    {% endif %}
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
                     </div>
-
                 </div>
-
-            </div>
-
-
-            <!-- =============================================
+                <!-- =============================================
                  VARIANTS
                  ============================================= -->
-
-            <div class="variant-section">
-
-                <div class="variant-header">
-
-                    <div class="variant-header-left">
-
-                        <h3>
-                            Product Variants
-                        </h3>
-
-                        <p>
-                            Select the base product or a variant
-                            to preview its images, price and inventory.
-                        </p>
-
-                    </div>
-
-
-                    <div class="variant-count">
-
-                        {{ variants|length|add:"1" }}
-                        item{{ variants|length|add:"1"|pluralize }}
-
-                    </div>
-
-                </div>
-
-
-                <div
-                    class="variant-list"
-                    id="variantList"
-                >
-
-
-                    <!-- =====================================
-                         BASE PRODUCT BUTTON
-                         ===================================== -->
-
-                    <button
-                        type="button"
-                        class="variant-button base-product active"
-                        data-variant-type="base"
-                        data-variant-index="-1"
-                    >
-
-                        <div class="variant-button-title">
-
-                            {% if product.color and product.size %}
-
-                                {{ product.color }} / {{ product.size }}
-
-                            {% elif product.color %}
-
-                                {{ product.color }}
-
-                            {% elif product.size %}
-
-                                {{ product.size }}
-
-                            {% else %}
-
-                                Base Product
-
-                            {% endif %}
-
+                <div class="variant-section">
+                    <div class="variant-header">
+                        <div class="variant-header-left">
+                            <h3>Product Variants</h3>
+                            <p>Select a variant to preview its images, price and inventory.</p>
                         </div>
-
-
-                        <div class="variant-button-meta">
-
-                            <span class="base-product-label">
-                                Base Product
-                            </span>
-
-
-                            {% if product.product_code %}
-
-                                <span>
-                                    {{ product.product_code }}
-                                </span>
-
-                            {% endif %}
-
-
-                            <span
-                                class="
-                                    {% if product.quantity > 0 %}
-                                        variant-stock
-                                    {% else %}
-                                        variant-stock-out
-                                    {% endif %}
-                                "
-                            >
-
-                                Stock:
-                                {{ product.quantity|default:"0" }}
-
-                            </span>
-
+                        <div class="variant-count">
+                            {{ variants|length }}
+                            variant{{ variants|length|pluralize }}
                         </div>
-
-                    </button>
-
-
-                    <!-- =====================================
+                    </div>
+                    <div class="variant-list" id="variantList">
+                        <!-- =====================================
                          ACTUAL PRODUCT VARIANTS
                          ===================================== -->
-
-                    {% for variant in variants %}
-
-                        <button
-                            type="button"
-                            class="variant-button"
-                            data-variant-type="variant"
-                            data-variant-index="{{ forloop.counter0 }}"
-                        >
-
-                            <div class="variant-button-title">
-
-                                {% if variant.color and variant.size %}
-
-                                    {{ variant.color }} /
-                                    {{ variant.size }}
-
-                                {% elif variant.color %}
-
-                                    {{ variant.color }}
-
-                                {% elif variant.size %}
-
-                                    {{ variant.size }}
-
-                                {% else %}
-
-                                    Variant {{ forloop.counter }}
-
-                                {% endif %}
-
-                            </div>
-
-
-                            <div class="variant-button-meta">
-
-                                {% if variant.product_code %}
-
-                                    <span>
-                                        {{ variant.product_code }}
+                        {% for variant in variants %}
+                            <button
+                                type="button"
+                                class="variant-button"
+                                data-variant-type="variant"
+                                data-variant-index="{{ forloop.counter0 }}"
+                            >
+                                <div class="variant-button-title">
+                                    {% if variant.color and variant.size %}
+                                        {{ variant.color }} /
+                                        {{ variant.size }}
+                                    {% elif variant.color %}
+                                        {{ variant.color }}
+                                    {% elif variant.size %}
+                                        {{ variant.size }}
+                                    {% else %}
+                                        Variant {{ forloop.counter }}
+                                    {% endif %}
+                                </div>
+                                <div class="variant-button-meta">
+                                    {% if variant.product_code %}
+                                        <span>{{ variant.product_code }}</span>
+                                    {% endif %}
+                                    <span
+                                        class="{% if variant.quantity > 0 %} variant-stock {% else %} variant-stock-out {% endif %}"
+                                    >
+                                        Stock:
+                                        {{ variant.quantity|default:"0" }}
                                     </span>
-
-                                {% endif %}
-
-
-                                <span
-                                    class="
-                                        {% if variant.quantity > 0 %}
-                                            variant-stock
-                                        {% else %}
-                                            variant-stock-out
-                                        {% endif %}
-                                    "
-                                >
-
-                                    Stock:
-                                    {{ variant.quantity|default:"0" }}
-
-                                </span>
-
-
-                                {% if not variant.is_active %}
-
-                                    <span class="variant-inactive">
-                                        Inactive
-                                    </span>
-
-                                {% endif %}
-
-                            </div>
-
-                        </button>
-
-                    {% endfor %}
-
-                </div>
-
-
-                <!-- =========================================
+                                    {% if not variant.is_active %}
+                                        <span class="variant-inactive">Inactive</span>
+                                    {% endif %}
+                                </div>
+                            </button>
+                        {% endfor %}
+                    </div>
+                    <!-- =========================================
                      SELECTED ITEM
                      ========================================= -->
-
-                <div
-                    class="selected-variant-panel show"
-                    id="selectedVariantPanel"
-                >
-
-                    <div class="selected-variant-heading">
-
-                        <strong id="selectedVariantTitle">
-                            Base Product
-                        </strong>
+                    <div class="selected-variant-panel show" id="selectedVariantPanel">
+                        <div class="selected-variant-heading">
+                            <strong id="selectedVariantTitle">Select a variant</strong>
+                        </div>
+                        <div class="selected-variant-grid">
+                            <div class="selected-variant-item">
+                                <div class="selected-variant-label">Sale Price</div>
+                                <div class="selected-variant-value" id="selectedVariantSalePrice">
+                                    —
+                                </div>
+                            </div>
+                            <div class="selected-variant-item">
+                                <div class="selected-variant-label">Discount Price</div>
+                                <div
+                                    class="selected-variant-value"
+                                    id="selectedVariantDiscountPrice"
+                                >—</div>
+                            </div>
+                            <div class="selected-variant-item">
+                                <div class="selected-variant-label">Color</div>
+                                <div class="selected-variant-value" id="selectedVariantColor">
+                                    —
+                                </div>
+                            </div>
+                            <div class="selected-variant-item">
+                                <div class="selected-variant-label">Size</div>
+                                <div class="selected-variant-value" id="selectedVariantSize">
+                                    —
+                                </div>
+                            </div>
+                            <div class="selected-variant-item">
+                                <div class="selected-variant-label">Product Code</div>
+                                <div class="selected-variant-value" id="selectedVariantCode">
+                                    —
+                                </div>
+                            </div>
+                            <div class="selected-variant-item">
+                                <div class="selected-variant-label">Status</div>
+                                <div class="selected-variant-value" id="selectedVariantStatus">
+                                    —
+                                </div>
+                            </div>
+                            <div class="selected-variant-item">
+                                <div class="selected-variant-label">Images</div>
+                                <div class="selected-variant-value" id="selectedVariantImages">
+                                    —
+                                </div>
+                            </div>
+                        </div>
                     </div>
-
-
-                    <div class="selected-variant-grid">
-
-
-                        <div class="selected-variant-item">
-
-                            <div class="selected-variant-label">
-                                Sale Price
-                            </div>
-
-                            <div
-                                class="selected-variant-value"
-                                id="selectedVariantSalePrice"
-                            >
-                                —
-                            </div>
-
-                        </div>
-
-
-                        <div class="selected-variant-item">
-
-                            <div class="selected-variant-label">
-                                Discount Price
-                            </div>
-
-                            <div
-                                class="selected-variant-value"
-                                id="selectedVariantDiscountPrice"
-                            >
-                                —
-                            </div>
-
-                        </div>
-
-
-                        <div class="selected-variant-item">
-
-                            <div class="selected-variant-label">
-                                Color
-                            </div>
-
-                            <div
-                                class="selected-variant-value"
-                                id="selectedVariantColor"
-                            >
-                                —
-                            </div>
-
-                        </div>
-
-
-                        <div class="selected-variant-item">
-
-                            <div class="selected-variant-label">
-                                Size
-                            </div>
-
-                            <div
-                                class="selected-variant-value"
-                                id="selectedVariantSize"
-                            >
-                                —
-                            </div>
-
-                        </div>
-
-
-                        <div class="selected-variant-item">
-
-                            <div class="selected-variant-label">
-                                Product Code
-                            </div>
-
-                            <div
-                                class="selected-variant-value"
-                                id="selectedVariantCode"
-                            >
-                                —
-                            </div>
-
-                        </div>
-
-
-                        <div class="selected-variant-item">
-
-                            <div class="selected-variant-label">
-                                Stock
-                            </div>
-
-                            <div
-                                class="selected-variant-value"
-                                id="selectedVariantStock"
-                            >
-                                —
-                            </div>
-
-                        </div>
-
-
-                        <div class="selected-variant-item">
-
-                            <div class="selected-variant-label">
-                                Status
-                            </div>
-
-                            <div
-                                class="selected-variant-value"
-                                id="selectedVariantStatus"
-                            >
-                                —
-                            </div>
-
-                        </div>
-
-
-                        <div class="selected-variant-item">
-
-                            <div class="selected-variant-label">
-                                Images
-                            </div>
-
-                            <div
-                                class="selected-variant-value"
-                                id="selectedVariantImages"
-                            >
-                                —
-                            </div>
-
-                        </div>
-
-                    </div>
-
                 </div>
-
             </div>
-
-        </div>
-
-    {% endif %}
-
-</div>
-
-
-<!-- =========================================================
+        {% endif %}
+    </div>
+    <!-- =========================================================
      JAVASCRIPT
      ========================================================= -->
-
-<script>
+    <script>
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -2819,6 +2242,5 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 
-</script>
-
+    </script>
 {% endblock %}

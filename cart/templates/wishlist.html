@@ -1,9 +1,7 @@
 {% extends "user_base.html" %}
 {% load static %}
-
 {% block content %}
-
-<style>
+    <style>
 .wishlist-page {
     padding-top: 38px;
     padding-bottom: 60px;
@@ -768,284 +766,206 @@
 
 }
 
-</style>
+body:has(.wishlist-page) {
+    background: url("{% static 'images/hero.png' %}") center center / cover fixed no-repeat !important;
+    background-color: #315170 !important;
+}
+body:has(.wishlist-page) .main-content { background: transparent !important; }
+body:has(.wishlist-page) .main-content .wishlist-page {
+    padding: 24px !important;
+    border: 1px solid #9bbbd3 !important;
+    border-radius: 16px !important;
+    background: #dce8f1 !important;
+    color: #263f58 !important;
+    box-shadow: 0 8px 24px rgba(38,63,88,.12) !important;
+}
+body:has(.wishlist-page) .main-content .wishlist-header :is(h2,p) { color: #315170 !important; }
+body:has(.wishlist-page) .main-content .wishlist-card {
+    border: 1px solid #9bbbd3 !important;
+    border-radius: 10px !important;
+    background: #fff !important;
+    color: #263f58 !important;
+    box-shadow: 0 5px 16px rgba(38,63,88,.08) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+body:has(.wishlist-page) .main-content .wishlist-image-wrapper { background: #fff !important; }
+body:has(.wishlist-page) .main-content .wishlist-details,
+body:has(.wishlist-page) .main-content .wishlist-footer { background: #eaf1f6 !important; color: #263f58 !important; }
+body:has(.wishlist-page) .main-content .wishlist-card :is(.wishlist-category,.wishlist-name,.wishlist-name a,.wishlist-description,.wishlist-current-price,.wishlist-old-price,.wishlist-stock) { color: #263f58 !important; }
+body:has(.wishlist-page) .main-content .wishlist-card .wishlist-stock {
+    border-color: #9bbbd3 !important;
+    background: #dce8f1 !important;
+}
+body:has(.wishlist-page) .main-content :is(.wishlist-cart-btn,.wishlist-view-btn,.wishlist-shopping-btn,.wishlist-remove-btn) {
+    border: 1px solid #315170 !important;
+    border-radius: 8px !important;
+    background: #315170 !important;
+    color: #fff !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+}
+body:has(.wishlist-page) .main-content :is(.wishlist-cart-btn,.wishlist-view-btn,.wishlist-shopping-btn,.wishlist-remove-btn):hover {
+    border-color: #263f58 !important;
+    background: #263f58 !important;
+    color: #fff !important;
+}
+body:has(.wishlist-page) .main-content .wishlist-empty {
+    border: 1px solid #c5d4e0 !important;
+    border-radius: 10px !important;
+    background: #fff !important;
+    color: #263f58 !important;
+}
+body:has(.wishlist-page) .main-content .wishlist-page * {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+body:has(.wishlist-page) .error-messages :is(h6,.alert) {
+    border: 1px solid rgba(155,187,211,.85) !important;
+    border-radius: 10px !important;
+    background: rgba(220,232,241,.96) !important;
+    color: #244766 !important;
+    box-shadow: 0 6px 18px rgba(38,63,88,.16) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    backdrop-filter: blur(8px) !important;
+}
+body:has(.wishlist-page) .error-messages :is(h6,.alert)::before,
+body:has(.wishlist-page) .error-messages :is(h6,.alert)::after {
+    background: transparent !important;
+}
+@media (max-width: 360px) {
+    body:has(.wishlist-page) .main-content .wishlist-actions { gap: 6px; }
+    body:has(.wishlist-page) .main-content .wishlist-btn { font-size: 10px; padding-inline: 4px; }
+}
 
-
-<div class="container wishlist-page">
-<div class="wishlist-header">
-
-    <h2>
-        My Wishlist
-    </h2>
-
-    <p>
-        Products you have saved for later
-    </p>
-
-</div>
-
-<div class="wishlist-grid">
-
-    {% for item in wishlist_items %}
-
-        <div class="wishlist-card">
-
-            <div class="wishlist-image-wrapper">
-
-                <a
-                    href="{% url 'products:products_details' item.product.name %}"
-                    class="text-decoration-none"
-                >
-
-                    {% if item.product.main_image %}
-
-                        <img
-                            src="{{ item.product.main_image.image.url }}"
-                            alt="{{ item.product.name }}"
-                            class="wishlist-image"
+    </style>
+    <div class="container wishlist-page">
+        <div class="wishlist-header">
+            <h2>My Wishlist</h2>
+            <p>Products you have saved for later</p>
+        </div>
+        <div class="wishlist-grid">
+            {% for item in wishlist_items %}
+                <div class="wishlist-card">
+                    <div class="wishlist-image-wrapper">
+                        <a
+                            href="{% url 'products:products_details' item.product.name %}"
+                            class="text-decoration-none"
                         >
-
-                    {% else %}
-
-                        <div class="wishlist-no-image">
-
-                            <span>
-                                No Image
-                            </span>
-
-                        </div>
-
-                    {% endif %}
-
-                </a>
-
-            </div>
-
-            <div class="wishlist-details">
-
-
-                <!-- CATEGORY -->
-
-                {% if item.product.category %}
-
-                    <div class="wishlist-category">
-
-                        {{ item.product.category.name }}
-
+                            {% if item.product.primary_image %}
+                                <img
+                                    src="{{ item.product.primary_image.image.url }}"
+                                    alt="{{ item.product.name }}"
+                                    class="wishlist-image"
+                                >
+                            {% else %}
+                                <div class="wishlist-no-image">
+                                    <span>No Image</span>
+                                </div>
+                            {% endif %}
+                        </a>
                     </div>
-
-                {% endif %}
-
-
-                <!-- PRODUCT NAME -->
-
-                <h5 class="wishlist-name">
-
-                    <a
-                        href="{% url 'products:products_details' item.product.name %}"
-                    >
-
-                        {{ item.product.name }}
-
-                    </a>
-
-                </h5>
-
-
-                <!-- DESCRIPTION -->
-
-                {% if item.product.description %}
-
-                    <p class="wishlist-description">
-
-                        {{ item.product.description|truncatechars:80 }}
-
-                    </p>
-
-                {% endif %}
-
-
-                <!-- PRICE -->
-
-                <div class="wishlist-price">
-
-                    {% if item.product.pricing.has_discount %}
-
-                        <span class="wishlist-current-price">
-
-                            ₹{{ item.product.pricing.unit_price }}
-
-                        </span>
-
-
-                        {% if item.product.pricing.has_discount %}
-
-                            <del class="wishlist-old-price">
-
-                                ₹{{ item.product.pricing.original_price }}
-
-                            </del>
-
+                    <div class="wishlist-details">
+                        <!-- CATEGORY -->
+                        {% if item.product.category %}
+                            <div class="wishlist-category">{{ item.product.category.name }}</div>
                         {% endif %}
-
-                    {% else %}
-
-                        <span class="wishlist-current-price">
-
-                            ₹{{ item.product.pricing.unit_price }}
-
-                        </span>
-
-                    {% endif %}
-
-                </div>
-
-            </div>
-            <div class="wishlist-footer">
-
-
-                <!-- STOCK STATUS -->
-
-                <div>
-
-                    {% if item.product.quantity > 0 %}
-
-                        <span class="wishlist-stock wishlist-in-stock">
-
-                            ✓ In Stock
-
-                        </span>
-
-                    {% else %}
-
-                        <span class="wishlist-stock wishlist-out-stock">
-
-                            ✕ Out of Stock
-
-                        </span>
-
-                    {% endif %}
-
-                </div>
-                <div class="wishlist-actions">
-
-
-                    <!-- VIEW PRODUCT -->
-
-                    <form
-                    method="POST"
-                    action="{% url 'cart:remove_from_wishlist' %}"
-                    class="wishlist-remove-form"
-                >
-
-                    {% csrf_token %}
-
-                    <input
-                        type="hidden"
-                        name="product_id"
-                        value="{{ item.product.id }}"
-                    >
-
-                    <button
-                        type="submit"
-                        class="wishlist-btn wishlist-remove-btn"
-                    >
-
-                        Remove 
-
-                    </button>
-
-                </form>
-
-
-                    <!-- ADD TO CART -->
-
-                    {% if item.product.quantity > 0 %}
-
-                        <form
-                            method="POST"
-                            action="{% url 'cart:add_to_cart' %}"
-                        >
-
-                            {% csrf_token %}
-
-                            <input
-                                type="hidden"
-                                name="product_id"
-                                value="{{ item.product.id }}"
+                        <!-- PRODUCT NAME -->
+                        <h5 class="wishlist-name">
+                            <a href="{% url 'products:products_details' item.product.name %}">
+                                {{ item.product.name }}
+                            </a>
+                        </h5>
+                        <!-- DESCRIPTION -->
+                        {% if item.product.description %}
+                            <p class="wishlist-description">
+                                {{ item.product.description|truncatechars:80 }}
+                            </p>
+                        {% endif %}
+                        <!-- PRICE -->
+                        <div class="wishlist-price">
+                            {% if item.product.pricing and item.product.pricing.has_discount %}
+                                <span class="wishlist-current-price">
+                                    ₹{{ item.product.pricing.unit_price }}
+                                </span>
+                                {% if item.product.pricing and item.product.pricing.has_discount %}
+                                    <del class="wishlist-old-price">
+                                        ₹{{ item.product.pricing.original_price }}
+                                    </del>
+                                {% endif %}
+                            {% elif item.product.pricing %}
+                                <span class="wishlist-current-price">
+                                    ₹{{ item.product.pricing.unit_price }}
+                                </span>
+                            {% elif item.display_variant %}
+                                <span class="wishlist-current-price">Unavailable</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="wishlist-footer">
+                        <!-- STOCK STATUS -->
+                        <div>
+                            {% if item.display_variant %}
+                                <span class="wishlist-stock wishlist-in-stock">✓ In Stock</span>
+                            {% else %}
+                                <span class="wishlist-stock wishlist-out-stock">Out of Stock</span>
+                            {% endif %}
+                        </div>
+                        <div class="wishlist-actions">
+                            <!-- VIEW PRODUCT -->
+                            <form
+                                method="post"
+                                action="{% url 'cart:remove_from_wishlist' %}"
+                                class="wishlist-remove-form"
                             >
-
-                            <button
-                                type="submit"
-                                class="wishlist-btn wishlist-cart-btn"
-                            >
-
-                                Add to Cart
-
-                            </button>
-
-                        </form>
-
-                    {% else %}
-
-                        <button
-                            type="button"
-                            class="wishlist-btn wishlist-cart-btn"
-                            disabled
-                        >
-
-                            Out of Stock
-
-                        </button>
-
-                    {% endif %}
-
+                                {% csrf_token %}
+                                <input
+                                    type="hidden"
+                                    name="product_id"
+                                    value="{{ item.product.id }}"
+                                >
+                                <button type="submit" class="wishlist-btn wishlist-remove-btn">
+                                    Remove
+                                </button>
+                            </form>
+                            <!-- ADD TO CART -->
+                            {% if item.display_variant %}
+                                <form method="post" action="{% url 'cart:add_to_cart' %}">
+                                    {% csrf_token %}
+                                    <input
+                                        type="hidden"
+                                        name="product_id"
+                                        value="{{ item.product.id }}"
+                                    >
+                                    <input
+                                        type="hidden"
+                                        name="variant_id"
+                                        value="{{ item.display_variant.id }}"
+                                    >
+                                    <button type="submit" class="wishlist-btn wishlist-cart-btn">
+                                        Add to Cart
+                                    </button>
+                                </form>
+                            {% else %}
+                                <button
+                                    type="button"
+                                    class="wishlist-btn wishlist-cart-btn"
+                                    disabled
+                                >Out of Stock</button>
+                            {% endif %}
+                        </div>
+                    </div>
                 </div>
-
-            </div>
-
+            {% empty %}
+                <div class="wishlist-empty">
+                    <div class="wishlist-empty-icon">♡</div>
+                    <h4>Your Wishlist is Empty</h4>
+                    <p>You haven't added any products to your wishlist yet.</p>
+                    <a href="{% url 'products:products' %}" class="wishlist-shopping-btn">
+                        Continue Shopping
+                    </a>
+                </div>
+            {% endfor %}
         </div>
-
-
-    {% empty %}
-
-        <div class="wishlist-empty">
-
-            <div class="wishlist-empty-icon">
-
-                ♡
-
-            </div>
-
-            <h4>
-
-                Your Wishlist is Empty
-
-            </h4>
-
-            <p>
-
-                You haven't added any products to your wishlist yet.
-
-            </p>
-
-            <a
-                href="{% url 'products:products' %}"
-                class="wishlist-shopping-btn"
-            >
-
-                Continue Shopping
-
-            </a>
-
-        </div>
-
-
-    {% endfor %}
-
-</div>
-
-</div>
-
+    </div>
 {% endblock %}
-

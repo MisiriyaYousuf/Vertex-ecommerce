@@ -1,12 +1,9 @@
 {% extends "admin_base.html" %}
-
 {% block title %}
-Order Details
+    Order Details
 {% endblock %}
-
 {% block content %}
-
-<style>
+    <style>
 
 /* =========================================================
    ORDER DETAIL PAGE
@@ -672,927 +669,410 @@ Order Details
 
 }
 
-</style>
-
-
-<div class="container-fluid order-detail-page">
-
-<!-- =====================================================
+    </style>
+    <div class="container-fluid order-detail-page">
+        <!-- =====================================================
      PAGE HEADER
 ====================================================== -->
-
-<div class="page-header">
-
-    <div class="page-header-left">
-
-        <div class="page-eyebrow">
-            <i class="fas fa-receipt"></i>
-            ORDER DETAILS
+        <div class="page-header">
+            <div class="page-header-left">
+                <div class="page-eyebrow">
+                    <i class="fas fa-receipt"></i>
+                    ORDER DETAILS
+                </div>
+                <h2>Order no.{{ order.id }}</h2>
+                <div class="order-created">
+                    <i class="far fa-calendar-alt"></i>
+                    <span>
+                        Placed on
+                        {{ order.created_at|date:"d M Y, h:i A" }}
+                    </span>
+                </div>
+            </div>
+            <a href="{% url 'customadmin:order_management' %}" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                Back to Orders
+            </a>
         </div>
-
-        <h2>
-            Order no.{{ order.id }}
-        </h2>
-
-        <div class="order-created">
-
-            <i class="far fa-calendar-alt"></i>
-
-            <span>
-                Placed on
-                {{ order.created_at|date:"d M Y, h:i A" }}
-            </span>
-
-        </div>
-
-    </div>
-
-
-    <a
-        href="{% url 'customadmin:order_management' %}"
-        class="back-btn"
-    >
-        <i class="fas fa-arrow-left"></i>
-        Back to Orders
-    </a>
-
-</div>
-
-
-<div class="row g-4">
-
-
-    <!-- =================================================
+        <div class="row g-4">
+            <!-- =================================================
          LEFT COLUMN
     ================================================== -->
-
-    <div class="col-lg-8">
-
-
-        <!-- =================================================
+            <div class="col-lg-8">
+                <!-- =================================================
              CUSTOMER DETAILS
         ================================================== -->
-
-        <div class="detail-card">
-
-            <div class="detail-title">
-
-                <div class="detail-title-icon">
-                    <i class="fas fa-user"></i>
-                </div>
-
-                <div class="detail-title-text">
-
-                    Customer Details
-
-                    <span>
-                        Customer account information
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <div class="row g-3">
-
-
-                <div class="col-md-4">
-
-                    <div class="info-box">
-
-                        <div class="info-label">
-                            Name
+                <div class="detail-card">
+                    <div class="detail-title">
+                        <div class="detail-title-icon">
+                            <i class="fas fa-user"></i>
                         </div>
-
-                        <div class="info-value">
-
-                            {% if order.user.get_full_name %}
-
-                                {{ order.user.get_full_name }}
-
-                            {% else %}
-
-                                {{ order.user.username }}
-
-                            {% endif %}
-
+                        <div class="detail-title-text">
+                            Customer Details
+                            <span>Customer account information</span>
                         </div>
-
                     </div>
-
-                </div>
-
-
-                <div class="col-md-4">
-
-                    <div class="info-box">
-
-                        <div class="info-label">
-                            Email
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="info-box">
+                                <div class="info-label">Name</div>
+                                <div class="info-value">
+                                    {% if order.user.get_full_name %}
+                                        {{ order.user.get_full_name }}
+                                    {% else %}
+                                        {{ order.user.username }}
+                                    {% endif %}
+                                </div>
+                            </div>
                         </div>
-
-                        <div class="info-value">
-                            {{ order.user.email }}
+                        <div class="col-md-4">
+                            <div class="info-box">
+                                <div class="info-label">Email</div>
+                                <div class="info-value">{{ order.user.email }}</div>
+                            </div>
                         </div>
-
+                        <div class="col-md-4">
+                            <div class="info-box">
+                                <div class="info-label">Username</div>
+                                <div class="info-value">{{ order.user.username }}</div>
+                            </div>
+                        </div>
                     </div>
-
                 </div>
-
-
-                <div class="col-md-4">
-
-                    <div class="info-box">
-
-                        <div class="info-label">
-                            Username
-                        </div>
-
-                        <div class="info-value">
-                            {{ order.user.username }}
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-            </div>
-
-        </div>
-
-
-
-        <!-- =================================================
+                <!-- =================================================
              DELIVERY ADDRESS
         ================================================== -->
-
-        <div class="detail-card">
-
-            <div class="detail-title">
-
-                <div class="detail-title-icon">
-                    <i class="fas fa-map-marker-alt"></i>
+                <div class="detail-card">
+                    <div class="detail-title">
+                        <div class="detail-title-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="detail-title-text">
+                            Delivery Address
+                            <span>Shipping information</span>
+                        </div>
+                    </div>
+                    <div class="address-box">
+                        <div class="address-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div class="address-content">
+                            {% if order.address.name %}
+                                <strong>{{ order.address.name }}</strong>
+                                <br>
+                            {% endif %}
+                            {% if order.address.address %}
+                                {{ order.address.address }}
+                                <br>
+                            {% endif %}
+                            {% if order.address.city %}
+                                {{ order.address.city }}
+                                <br>
+                            {% endif %}
+                            {% if order.address.state %}
+                                {{ order.address.state }}
+                                <br>
+                            {% endif %}
+                            {% if order.address.pincode %}
+                                {{ order.address.pincode }}
+                                <br>
+                            {% endif %}
+                            {% if order.address.phone %}
+                                Phone: {{ order.address.phone }}
+                            {% endif %}
+                        </div>
+                    </div>
                 </div>
-
-                <div class="detail-title-text">
-
-                    Delivery Address
-
-                    <span>
-                        Shipping information
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <div class="address-box">
-
-                <div class="address-icon">
-                    <i class="fas fa-home"></i>
-                </div>
-
-
-                <div class="address-content">
-
-                    {% if order.address.name %}
-
-                        <strong>
-                            {{ order.address.name }}
-                        </strong>
-
-                        <br>
-
-                    {% endif %}
-
-
-                    {% if order.address.address %}
-
-                        {{ order.address.address }}
-
-                        <br>
-
-                    {% endif %}
-
-
-                    {% if order.address.city %}
-
-                        {{ order.address.city }}
-
-                        <br>
-
-                    {% endif %}
-
-
-                    {% if order.address.state %}
-
-                        {{ order.address.state }}
-
-                        <br>
-
-                    {% endif %}
-
-
-                    {% if order.address.pincode %}
-
-                        {{ order.address.pincode }}
-
-                        <br>
-
-                    {% endif %}
-
-
-                    {% if order.address.phone %}
-
-                        Phone: {{ order.address.phone }}
-
-                    {% endif %}
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-
-        <!-- =================================================
+                <!-- =================================================
              ORDERED PRODUCTS
         ================================================== -->
-
-        <div class="detail-card">
-
-            <div class="detail-title">
-
-                <div class="detail-title-icon">
-                    <i class="fas fa-box-open"></i>
-                </div>
-
-                <div class="detail-title-text">
-
-                    Ordered Products
-
-                    <span>
-                        Update status for each product
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <div class="products-table-wrapper">
-
-                <table class="table products-table">
-
-                    <thead>
-
-                        <tr>
-
-                            <th>
-                                Product
-                            </th>
-
-                            <th>
-                                Price
-                            </th>
-
-                            <th>
-                                Quantity
-                            </th>
-
-                            <th>
-                                Total
-                            </th>
-
-                            <th>
-                                Status
-                            </th>
-
-                        </tr>
-
-                    </thead>
-
-
-                    <tbody>
-
-
-                        {% for item in order.items.all %}
-
-                        <tr>
-
-
-                            <!-- =================================
+                <div class="detail-card">
+                    <div class="detail-title">
+                        <div class="detail-title-icon">
+                            <i class="fas fa-box-open"></i>
+                        </div>
+                        <div class="detail-title-text">
+                            Ordered Products
+                            <span>Update status for each product</span>
+                        </div>
+                    </div>
+                    <div class="products-table-wrapper">
+                        <table class="table products-table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.items.all %}
+                                    <tr>
+                                        <!-- =================================
                                  PRODUCT
                             ================================== -->
-
-                            <td>
-
-                                <div class="product-wrapper">
-
-
-                                    {% if item.display_image %}
-
-                                        <img
-                                            src="{{ item.display_image.image.url }}"
-                                            class="product-image"
-                                            alt="{{ item.product_name }}"
-                                        >
-
-                                    {% else %}
-
-                                        <div class="product-placeholder">
-
-                                            <i class="fas fa-image"></i>
-
-                                        </div>
-
-                                    {% endif %}
-
-
-                                    <div class="product-info">
-
-                                        <div class="product-name">
-                                            {{ item.product_name }}
-                                        </div>
-
-
-                                        {% if item.variant %}
-
-                                            <div
-                                                style="
-                                                    margin-top:4px;
-                                                    color:#7b8794;
-                                                    font-size:9px;
-                                                    font-weight:650;
-                                                "
-                                            >
-
-                                                Variant
-
-                                                {% if item.variant.color %}
-                                                    · {{ item.variant.color }}
+                                        <td>
+                                            <div class="product-wrapper">
+                                                {% if item.display_image %}
+                                                    <img
+                                                        src="{{ item.display_image.image.url }}"
+                                                        class="product-image"
+                                                        alt="{{ item.product_name }}"
+                                                    >
+                                                {% else %}
+                                                    <div class="product-placeholder">
+                                                        <i class="fas fa-image"></i>
+                                                    </div>
                                                 {% endif %}
-
-                                                {% if item.variant.size %}
-                                                    · {{ item.variant.size }}
-                                                {% endif %}
-
+                                                <div class="product-info">
+                                                    <div class="product-name">
+                                                        {{ item.product_name }}
+                                                    </div>
+                                                    {% if item.variant %}
+                                                        <div style="margin-top:4px; color:#7b8794; font-size:9px; font-weight:650;">
+                                                            Variant
+                                                            {% if item.variant.color %}
+                                                                · {{ item.variant.color }}
+                                                            {% endif %}
+                                                            {% if item.variant.size %}
+                                                                · {{ item.variant.size }}
+                                                            {% endif %}
+                                                        </div>
+                                                    {% endif %}
+                                                    {% if item.discount > 0 %}
+                                                        <div class="product-discount">
+                                                            <i class="fas fa-tag"></i>
+                                                            Discount:
+                                                            ₹{{ item.discount }}
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
                                             </div>
-
-                                        {% endif %}
-
-
-                                        {% if item.discount > 0 %}
-
-                                            <div class="product-discount">
-
-                                                <i class="fas fa-tag"></i>
-
-                                                Discount:
-                                                ₹{{ item.discount }}
-
-                                            </div>
-
-                                        {% endif %}
-
-                                    </div>
-
-                                </div>
-
-                            </td>
-
-
-                            <!-- =================================
+                                        </td>
+                                        <!-- =================================
                                  PRICE
                             ================================== -->
-
-                            <td>
-
-                                <span class="product-price">
-                                    ₹{{ item.price }}
-                                </span>
-
-                            </td>
-
-
-                            <!-- =================================
+                                        <td>
+                                            <span class="product-price">₹{{ item.price }}</span>
+                                        </td>
+                                        <!-- =================================
                                  QUANTITY
                             ================================== -->
-
-                            <td>
-
-                                <span class="quantity-badge">
-                                    {{ item.quantity }}
-                                </span>
-
-                            </td>
-
-
-                            <!-- =================================
+                                        <td>
+                                            <span class="quantity-badge">{{ item.quantity }}</span>
+                                        </td>
+                                        <!-- =================================
                                  TOTAL
                             ================================== -->
-
-                            <td>
-
-                                <span class="product-total">
-                                    ₹{{ item.item_total }}
-                                </span>
-
-                            </td>
-
-
-                            <!-- =================================
+                                        <td>
+                                            <span class="product-total">
+                                                ₹{{ item.item_total }}
+                                            </span>
+                                        </td>
+                                        <!-- =================================
                                  PRODUCT STATUS
                             ================================== -->
-
-                            <td>
-
-                                <form
-                                    method="POST"
-                                    action="{% url 'customadmin:update_order_status' %}"
-                                    class="item-status-form"
-                                >
-
-                                    {% csrf_token %}
-
-
-                                    <input
-                                        type="hidden"
-                                        name="order_id"
-                                        value="{{ order.id }}"
-                                    >
-
-
-                                    <input
-                                        type="hidden"
-                                        name="item_id"
-                                        value="{{ item.id }}"
-                                    >
-
-
-                                    <select
-                                        name="status"
-                                        class="form-select item-status-select"
-                                        {% if item.status == "Delivered" or item.status == "Cancelled" or item.status == "Returned" %}
-                                            disabled
-                                        {% endif %}
-                                    >
-
-                                        <option
-                                            value="Pending"
-                                            {% if item.status == "Pending" %}
-                                                selected
-                                            {% endif %}
-                                        >
-                                            Pending
-                                        </option>
-
-
-                                        <option
-                                            value="Processing"
-                                            {% if item.status == "Processing" %}
-                                                selected
-                                            {% endif %}
-                                        >
-                                            Processing
-                                        </option>
-
-
-                                        <option
-                                            value="Shipped"
-                                            {% if item.status == "Shipped" %}
-                                                selected
-                                            {% endif %}
-                                        >
-                                            Shipped
-                                        </option>
-
-
-                                        <option
-                                            value="Out for Delivery"
-                                            {% if item.status == "Out for Delivery" %}
-                                                selected
-                                            {% endif %}
-                                        >
-                                            Out for Delivery
-                                        </option>
-
-
-                                        <option
-                                            value="Delivered"
-                                            {% if item.status == "Delivered" %}
-                                                selected
-                                            {% endif %}
-                                        >
-                                            Delivered
-                                        </option>
-
-
-                                        <option
-                                            value="Cancelled"
-                                            {% if item.status == "Cancelled" %}
-                                                selected
-                                            {% endif %}
-                                        >
-                                            Cancelled
-                                        </option>
-
-
-                                        <option
-                                            value="Returned"
-                                            {% if item.status == "Returned" %}
-                                                selected
-                                            {% endif %}
-                                        >
-                                            Returned
-                                        </option>
-
-                                    </select>
-
-
-                                    {% if item.status != "Delivered" and item.status != "Cancelled" and item.status != "Returned" %}
-
-                                        <button
-                                            type="submit"
-                                            class="btn item-update-btn"
-                                        >
-
-                                            <i class="fas fa-sync-alt"></i>
-
-                                            Update
-
-                                        </button>
-
-                                    {% else %}
-
-                                        <span class="item-status-locked">
-
-                                            <i class="fas fa-lock"></i>
-
-                                            {% if item.status == "Delivered" %}
-
-                                                Delivered
-
-                                            {% elif item.status == "Cancelled" %}
-
-                                                Cancelled
-
-                                            {% else %}
-
-                                                Returned
-
-                                            {% endif %}
-
-                                        </span>
-
-                                    {% endif %}
-
-                                </form>
-
-                            </td>
-
-
-                        </tr>
-
-
-                        {% empty %}
-
-                        <tr>
-
-                            <td
-                                colspan="5"
-                                class="text-center"
-                            >
-
-                                <div class="py-4 text-muted">
-
-                                    <i
-                                        class="fas fa-box-open mb-2"
-                                        style="font-size:20px;"
-                                    ></i>
-
-                                    <div>
-                                        No products found.
-                                    </div>
-
-                                </div>
-
-                            </td>
-
-                        </tr>
-
-                        {% endfor %}
-
-
-                    </tbody>
-
-                </table>
-
+                                        <td>
+                                            <form
+                                                method="post"
+                                                action="{% url 'customadmin:update_order_status' %}"
+                                                class="item-status-form"
+                                            >
+                                                {% csrf_token %}
+                                                <input
+                                                    type="hidden"
+                                                    name="order_id"
+                                                    value="{{ order.id }}"
+                                                >
+                                                <input
+                                                    type="hidden"
+                                                    name="item_id"
+                                                    value="{{ item.id }}"
+                                                >
+                                                <select
+                                                    name="status"
+                                                    class="form-select item-status-select"
+                                                    {% if item.status == "Delivered" or item.status == "Cancelled" or item.status == "Returned" %} disabled {% endif %}
+                                                >
+                                                    <option
+                                                        value="Pending"
+                                                        {% if item.status == "Pending" %} selected {% endif %}
+                                                    >Pending</option>
+                                                    <option
+                                                        value="Shipped"
+                                                        {% if item.status == "Shipped" %} selected {% endif %}
+                                                    >Shipped</option>
+                                                    <option
+                                                        value="Out for Delivery"
+                                                        {% if item.status == "Out for Delivery" %} selected {% endif %}
+                                                    >Out for Delivery</option>
+                                                    <option
+                                                        value="Delivered"
+                                                        {% if item.status == "Delivered" %} selected {% endif %}
+                                                    >Delivered</option>
+                                                    <option
+                                                        value="Cancelled"
+                                                        {% if item.status == "Cancelled" %} selected {% endif %}
+                                                    >Cancelled</option>
+                                                    <option
+                                                        value="Returned"
+                                                        {% if item.status == "Returned" %} selected {% endif %}
+                                                    >Returned</option>
+                                                </select>
+                                                {% if item.status != "Delivered" and item.status != "Cancelled" and item.status != "Returned" %}
+                                                    <button
+                                                        type="submit"
+                                                        class="btn item-update-btn"
+                                                    >
+                                                        <i class="fas fa-sync-alt"></i>
+                                                        Update
+                                                    </button>
+                                                {% else %}
+                                                    <span class="item-status-locked">
+                                                        <i class="fas fa-lock"></i>
+                                                        {% if item.status == "Delivered" %}
+                                                            Delivered
+                                                        {% elif item.status == "Cancelled" %}
+                                                            Cancelled
+                                                        {% else %}
+                                                            Returned
+                                                        {% endif %}
+                                                    </span>
+                                                {% endif %}
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center">
+                                            <div class="py-4 text-muted">
+                                                <i
+                                                    class="fas fa-box-open mb-2"
+                                                    style="font-size:20px"
+                                                ></i>
+                                                <div>No products found.</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
-
-        </div>
-
-
-    </div>
-
-
-
-    <!-- =================================================
+            <!-- =================================================
          RIGHT COLUMN
     ================================================== -->
-
-    <div class="col-lg-4">
-
-
-        <!-- =================================================
+            <div class="col-lg-4">
+                <!-- =================================================
              ORDER STATUS
         ================================================== -->
-
-        <div class="detail-card">
-
-            <div class="detail-title">
-
-                <div class="detail-title-icon">
-                    <i class="fas fa-truck"></i>
+                <div class="detail-card">
+                    <div class="detail-title">
+                        <div class="detail-title-icon">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <div class="detail-title-text">
+                            Order Status
+                            <span>Automatically calculated from product statuses</span>
+                        </div>
+                    </div>
+                    <div class="current-status-box">
+                        <div class="current-status-label">Current Order Status</div>
+                        {% if order.status == "Pending" %}
+                            <span class="status-badge pending">Pending</span>
+                        {% elif order.status == "Processing" %}
+                            <span class="status-badge pending">Processing</span>
+                        {% elif order.status == "Shipped" %}
+                            <span class="status-badge shipped">Shipped</span>
+                        {% elif order.status == "Partially Shipped" %}
+                            <span class="status-badge shipped">Partially Shipped</span>
+                        {% elif order.status == "Out for Delivery" %}
+                            <span class="status-badge out">Out for Delivery</span>
+                        {% elif order.status == "Delivered" %}
+                            <span class="status-badge delivered">Delivered</span>
+                        {% elif order.status == "Partially Delivered" %}
+                            <span class="status-badge delivered">Partially Delivered</span>
+                        {% elif order.status == "Cancelled" %}
+                            <span class="status-badge cancelled">Cancelled</span>
+                        {% elif order.status == "Returned" %}
+                            <span class="status-badge returned">Returned</span>
+                        {% endif %}
+                    </div>
                 </div>
-
-                <div class="detail-title-text">
-
-                    Order Status
-
-                    <span>
-                        Automatically calculated from product statuses
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <div class="current-status-box">
-
-                <div class="current-status-label">
-                    Current Order Status
-                </div>
-
-
-                {% if order.status == "Pending" %}
-
-                    <span class="status-badge pending">
-                        Pending
-                    </span>
-
-
-                {% elif order.status == "Processing" %}
-
-                    <span class="status-badge pending">
-                        Processing
-                    </span>
-
-
-                {% elif order.status == "Shipped" %}
-
-                    <span class="status-badge shipped">
-                        Shipped
-                    </span>
-
-
-                {% elif order.status == "Partially Shipped" %}
-
-                    <span class="status-badge shipped">
-                        Partially Shipped
-                    </span>
-
-
-                {% elif order.status == "Out for Delivery" %}
-
-                    <span class="status-badge out">
-                        Out for Delivery
-                    </span>
-
-
-                {% elif order.status == "Delivered" %}
-
-                    <span class="status-badge delivered">
-                        Delivered
-                    </span>
-
-
-                {% elif order.status == "Partially Delivered" %}
-
-                    <span class="status-badge delivered">
-                        Partially Delivered
-                    </span>
-
-
-                {% elif order.status == "Cancelled" %}
-
-                    <span class="status-badge cancelled">
-                        Cancelled
-                    </span>
-
-
-                {% elif order.status == "Returned" %}
-
-                    <span class="status-badge returned">
-                        Returned
-                    </span>
-
-                {% endif %}
-
-            </div>
-
-        </div>
-
-
-
-        <!-- =================================================
+                <!-- =================================================
              ORDER INFORMATION
         ================================================== -->
-
-        <div class="detail-card">
-
-            <div class="detail-title">
-
-                <div class="detail-title-icon">
-                    <i class="fas fa-info-circle"></i>
-                </div>
-
-                <div class="detail-title-text">
-
-                    Order Information
-
-                    <span>
-                        Basic order details
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <div class="order-info-item">
-
-                <div class="info-label">
-                    Order ID
-                </div>
-
-                <div class="order-info-value order-id-value">
-                    {{ order.id }}
-                </div>
-
-            </div>
-
-
-            <div class="order-info-item">
-
-                <div class="info-label">
-                    Payment Method
-                </div>
-
-                <div class="order-info-value">
-                    {{ order.get_payment_method_display }}
-                </div>
-
-            </div>
-
-
-            <div class="order-info-item">
-
-                <div class="info-label">
-                    Order Date
-                </div>
-
-                <div class="order-info-value">
-                    {{ order.created_at|date:"d M Y, h:i A" }}
-                </div>
-
-            </div>
-
-
-            {% if order.delivery_date %}
-
-                <div class="order-info-item">
-
-                    <div class="info-label">
-                        Expected Delivery
+                <div class="detail-card">
+                    <div class="detail-title">
+                        <div class="detail-title-icon">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="detail-title-text">
+                            Order Information
+                            <span>Basic order details</span>
+                        </div>
                     </div>
-
-                    <div class="order-info-value">
-                        {{ order.delivery_date|date:"d M Y" }}
+                    <div class="order-info-item">
+                        <div class="info-label">Order ID</div>
+                        <div class="order-info-value order-id-value">{{ order.id }}</div>
                     </div>
-
+                    <div class="order-info-item">
+                        <div class="info-label">Payment Method</div>
+                        <div class="order-info-value">{{ order.get_payment_method_display }}</div>
+                    </div>
+                    <div class="order-info-item">
+                        <div class="info-label">Order Date</div>
+                        <div class="order-info-value">
+                            {{ order.created_at|date:"d M Y, h:i A" }}
+                        </div>
+                    </div>
+                    {% if order.delivery_date %}
+                        <div class="order-info-item">
+                            <div class="info-label">Expected Delivery</div>
+                            <div class="order-info-value">
+                                {{ order.delivery_date|date:"d M Y" }}
+                            </div>
+                        </div>
+                    {% endif %}
                 </div>
-
-            {% endif %}
-
-
-        </div>
-
-
-
-        <!-- =================================================
+                <!-- =================================================
              ORDER SUMMARY
         ================================================== -->
-
-        <div class="detail-card">
-
-            <div class="detail-title">
-
-                <div class="detail-title-icon">
-                    <i class="fas fa-file-invoice-dollar"></i>
+                <div class="detail-card">
+                    <div class="detail-title">
+                        <div class="detail-title-icon">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                        </div>
+                        <div class="detail-title-text">
+                            Order Summary
+                            <span>Payment breakdown</span>
+                        </div>
+                    </div>
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span class="summary-value">₹{{ order.subtotal }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Discount</span>
+                        <span class="summary-value discount-value">- ₹{{ order.discount }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax</span>
+                        <span class="summary-value">₹{{ order.tax }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <span class="summary-value">₹{{ order.shipping_charge }}</span>
+                    </div>
+                    <div class="grand-total">
+                        <span class="grand-total-label">Total</span>
+                        <span class="grand-total-value">₹{{ order.total_amount }}</span>
+                    </div>
                 </div>
-
-                <div class="detail-title-text">
-
-                    Order Summary
-
-                    <span>
-                        Payment breakdown
-                    </span>
-
-                </div>
-
             </div>
-
-
-            <div class="summary-row">
-
-                <span>
-                    Subtotal
-                </span>
-
-                <span class="summary-value">
-                    ₹{{ order.subtotal }}
-                </span>
-
-            </div>
-
-
-            <div class="summary-row">
-
-                <span>
-                    Discount
-                </span>
-
-                <span class="summary-value discount-value">
-                    - ₹{{ order.discount }}
-                </span>
-
-            </div>
-
-
-            <div class="summary-row">
-
-                <span>
-                    Tax
-                </span>
-
-                <span class="summary-value">
-                    ₹{{ order.tax }}
-                </span>
-
-            </div>
-
-
-            <div class="summary-row">
-
-                <span>
-                    Shipping
-                </span>
-
-                <span class="summary-value">
-                    ₹{{ order.shipping_charge }}
-                </span>
-
-            </div>
-
-
-            <div class="grand-total">
-
-                <span class="grand-total-label">
-                    Total
-                </span>
-
-                <span class="grand-total-value">
-                    ₹{{ order.total_amount }}
-                </span>
-
-            </div>
-
-
         </div>
-
-
     </div>
-
-
-</div>
-
-</div>
-
 {% endblock %}

@@ -1,18 +1,14 @@
 {% extends "admin_base.html" %}
 {% load static %}
-
 {% block title %}
-Edit Product
+    Edit Product
 {% endblock %}
-
 {% block extra_css %}
-
-<link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css"
->
-
-<style>
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css"
+    >
+    <style>
 
 .edit-product-page {
     padding: 20px 24px 35px;
@@ -634,1066 +630,650 @@ body.crop-modal-open {
     }
 }
 
-</style>
+/* Match the Add Product form layout and palette */
+.edit-product-page { padding:28px 30px 45px; background:#f6f8fb; }
+.edit-product-container { max-width:1250px; }
+.edit-product-card { border-color:#e8ecf1; border-radius:18px; box-shadow:0 8px 30px rgba(25,35,50,.06); }
+.edit-product-header { display:flex; align-items:center; justify-content:flex-start; gap:16px; padding:28px 32px; border-bottom:1px solid #e9edf2; background:linear-gradient(135deg,#fff 0%,#f8fafc 100%); }
+.edit-header-icon { width:48px; height:48px; display:flex; align-items:center; justify-content:center; flex:0 0 48px; border-radius:12px; background:#26384a; color:#fff; font-size:19px; box-shadow:0 5px 14px rgba(38,56,74,.18); }
+.edit-header-copy .form-eyebrow { display:block; margin-bottom:4px; color:#7a8794; font-size:10px; font-weight:700; letter-spacing:1.6px; }
+.edit-product-header h2 { margin:0; color:#243447; font-size:24px; font-weight:700; }
+.edit-product-header p { margin:4px 0 0; color:#7b8794; font-size:13px; }
+.edit-product-body { padding:30px 32px 34px; }
+.section { margin-bottom:20px; padding:20px; border-color:#e8ecf1; border-radius:12px; background:#fff; }
+.section-title { gap:13px; margin-bottom:18px; padding-bottom:14px; border-color:#edf0f3; }
+.section-number { width:36px; height:36px; flex:0 0 36px; border-radius:10px; background:#eef2f6; color:#26384a; font-size:11px; font-weight:800; }
+.section-title h5 { color:#26384a; font-size:16px; font-weight:700; }
+.section-title p { color:#8894a0; font-size:12px; }
+.edit-product-page .form-label,.edit-product-page .modern-label { margin-bottom:7px; color:#354052; font-size:12px; font-weight:700; }
+.edit-product-page .form-control,.edit-product-page .form-select,.edit-product-page select,.edit-product-page textarea,.edit-product-page input[type="text"],.edit-product-page input[type="number"],.edit-product-page input[type="email"] { border-color:#dce2e8; border-radius:8px; color:#273444; font-size:13px; }
+.edit-product-page .form-control,.edit-product-page .form-select,.edit-product-page select,.edit-product-page input[type="text"],.edit-product-page input[type="number"],.edit-product-page input[type="email"] { min-height:43px; padding:9px 12px; }
+.edit-product-page .form-control:focus,.edit-product-page .form-select:focus,.edit-product-page select:focus,.edit-product-page textarea:focus,.edit-product-page input:focus { border-color:#9aa9b8; box-shadow:0 0 0 3px rgba(38,56,74,.08); }
+.add-variant-btn { min-height:36px; padding:7px 13px; border-color:#ccd5de; border-radius:8px; color:#344454; font-size:12px; font-weight:700; }
+.add-variant-btn:hover { border-color:#26384a; background:#26384a; color:#fff; }
+.form-actions { margin-top:30px; padding-top:22px; border-color:#edf0f3; }
+.back-btn,.save-btn { min-height:40px; padding:8px 18px; border-radius:8px; font-size:12px; font-weight:700; }
+.back-btn { border-color:#d9dfe5; color:#5e6a76; }
+.back-btn:hover { background:#f5f7f9; color:#334155; }
+.save-btn { border:0; background:#26384a; color:#fff; box-shadow:0 4px 12px rgba(38,56,74,.14); }
+.save-btn:hover { background:#1d2d3c; color:#fff; }
+.crop-existing-image { background:#26384a !important; }
+.edit-product-page .image-info-box { margin-bottom:18px; padding:12px 15px; border:1px solid #e1e7ed; border-radius:9px; background:#f8fafc; color:#697684; font-size:11px; line-height:1.6; }
+.edit-product-page .image-info-box strong { color:#344454; }
+.product-image-upload-grid { gap:15px; }
+.product-image-upload-grid .image-upload-card { padding:14px; border:1px solid #e0e6ec; border-radius:12px; background:#fafbfd; transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease; }
+.product-image-upload-grid .image-upload-card:hover { border-color:#cbd5df; box-shadow:0 5px 15px rgba(25,35,50,.04); transform:translateY(-1px); }
+.product-image-upload-grid .image-type-label { display:flex; align-items:center; justify-content:space-between; margin-bottom:9px; color:#344454; font-size:12px; font-weight:700; }
+.product-image-upload-grid .image-upload-input { width:100%; min-height:40px; padding:7px; border:1px solid #dce2e8; border-radius:8px; background:#fff; font-size:11px; }
+.product-image-upload-grid .image-upload-help { margin:7px 0 0; color:#8b96a2; font-size:9px; line-height:1.5; }
+.product-image-preview-grid { gap:15px; margin-top:18px; }
+.product-image-preview-slot { min-height:145px; }
+.product-image-preview-slot::before { position:absolute; z-index:2; right:0; bottom:0; left:0; margin:0; padding:6px; background:rgba(35,48,62,.9); color:#fff; font-size:8px; font-weight:700; letter-spacing:.6px; text-align:center; }
+.product-image-preview-slot .image-card { height:145px; margin:0; border:1px solid #dfe5eb; border-radius:10px; background:#f7f9fb; }
+.product-image-preview-slot .image-card img { object-fit:contain; padding:7px; }
+.product-image-preview-slot .image-preview-empty { height:145px; min-height:145px; border-color:#d3dbe3; border-radius:10px; background:#fafbfd; color:#9aa5b0; font-size:10px; }
+.product-image-preview-slot .delete-image-btn { opacity:1; width:26px; height:26px; font-size:11px; }
+@media(max-width:768px) { .edit-product-page { padding:18px 15px 30px; } .edit-product-header { padding:20px; } .edit-product-body { padding:20px; } }
+@media(max-width:576px) { .edit-product-page { padding:10px; } .edit-product-header { align-items:flex-start; padding:16px; } .edit-header-icon { width:40px; height:40px; flex-basis:40px; font-size:16px; } .edit-product-header h2 { font-size:20px; } .edit-product-body { padding:14px; } .section { padding:14px; } }
+@media(max-width:768px) { .product-image-upload-grid,.product-image-preview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } }
 
+    </style>
 {% endblock %}
-
 {% block content %}
-
-<div class="edit-product-page">
-
-<div class="edit-product-container">
-
-    <div class="edit-product-card">
-
-        <div class="edit-product-header">
-
-            <h2>
-                Edit Product
-            </h2>
-
-            <p>
-                Update product details, images and variants.
-            </p>
-
-        </div>
-
-
-        <div class="edit-product-body">
-
-            <form
-                method="POST"
-                enctype="multipart/form-data"
-                id="productForm"
-            >
-
-                {% csrf_token %}
-
-                <input
-                    type="hidden"
-                    name="product_id"
-                    value="{{ product.id }}"
-                >
-
-                <input
-                    type="hidden"
-                    name="action"
-                    value="update"
-                >
-
-
-                {% if form.non_field_errors %}
-
-                    <div class="alert alert-danger">
-
-                        {% for error in form.non_field_errors %}
-
-                            <div>
-                                {{ error }}
-                            </div>
-
-                        {% endfor %}
-
+    <div class="edit-product-page">
+        <div class="edit-product-container">
+            <div class="edit-product-card">
+                <div class="edit-product-header">
+                    <div class="edit-header-icon">
+                        <i class="fas fa-box-open"></i>
                     </div>
-
-                {% endif %}
-
-
-                <!-- =================================================
+                    <div class="edit-header-copy">
+                        <span class="form-eyebrow">PRODUCT MANAGEMENT</span>
+                        <h2>Edit Product</h2>
+                        <p>Update product details, images and variants.</p>
+                    </div>
+                </div>
+                <div class="edit-product-body">
+                    <form method="post" enctype="multipart/form-data" id="productForm">
+                        {% csrf_token %}
+                        <input type="hidden" name="product_id" value="{{ product.id }}">
+                        <input type="hidden" name="action" value="update">
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <!-- =================================================
                      PRODUCT INFORMATION
                      ================================================= -->
-
-                <div class="section">
-
-                    <div class="section-title">
-
-                        <div class="section-number">
-                            01
-                        </div>
-
-                        <div>
-
-                            <h5>
-                                Product Information
-                            </h5>
-
-                            <p>
-                                Update the basic product details.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="row">
-
-                        <!-- CATEGORY -->
-
-                        <div class="col-md-6 mb-3">
-
-                            <label class="form-label">
-                                Category
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            {{ form.category }}
-
-                            {% if form.category.errors %}
-                                <div class="text-danger small mt-1">
-                                    {{ form.category.errors }}
+                        <div class="section">
+                            <div class="section-title">
+                                <div class="section-number">01</div>
+                                <div>
+                                    <h5>Product Information</h5>
+                                    <p>Update the basic product details.</p>
                                 </div>
-                            {% endif %}
-
-                        </div>
-
-
-                        <!-- PRODUCT NAME -->
-
-                        <div class="col-md-6 mb-3">
-
-                            <label class="form-label">
-                                Product Name
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            {{ form.name }}
-
-                            {% if form.name.errors %}
-                                <div class="text-danger small mt-1">
-                                    {{ form.name.errors }}
+                            </div>
+                            <div class="row">
+                                <!-- BRAND -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Brand</label>
+                                    {{ form.brand }}
+                                    {% if form.brand.errors %}<div class="text-danger small mt-1">{{ form.brand.errors }}</div>{% endif %}
                                 </div>
-                            {% endif %}
-
-                        </div>
-
-
-                        <!-- DESCRIPTION -->
-
-                        <div class="col-md-12 mb-3">
-
-                            <label class="form-label">
-                                Description
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            {{ form.description }}
-
-                            {% if form.description.errors %}
-                                <div class="text-danger small mt-1">
-                                    {{ form.description.errors }}
+                                <!-- CATEGORY -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">
+                                        Category
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.category }}
+                                    {% if form.category.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.category.errors }}
+                                        </div>
+                                    {% endif %}
                                 </div>
-                            {% endif %}
-
-                        </div>
-
-
-                        <!-- SALE PRICE -->
-
-                        <div class="col-md-6 mb-3">
-
-                            <label class="form-label">
-                                Sale Price
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            {{ form.sale_price }}
-
-                            {% if form.sale_price.errors %}
-                                <div class="text-danger small mt-1">
-                                    {{ form.sale_price.errors }}
+                                <!-- PRODUCT NAME -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">
+                                        Product Name
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.name }}
+                                    {% if form.name.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.name.errors }}
+                                        </div>
+                                    {% endif %}
                                 </div>
-                            {% endif %}
-
-                        </div>
-
-
-                        <!-- DISCOUNT PRICE -->
-
-                        <div class="col-md-6 mb-3">
-
-                            <label class="form-label">
-                                Discount Price
-                            </label>
-
-                            {{ form.discount_price }}
-
-                            {% if form.discount_price.errors %}
-                                <div class="text-danger small mt-1">
-                                    {{ form.discount_price.errors }}
+                                <!-- DESCRIPTION -->
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">
+                                        Description
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.description }}
+                                    {% if form.description.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.description.errors }}
+                                        </div>
+                                    {% endif %}
                                 </div>
-                            {% endif %}
-
-                        </div>
-
-
-                        <!-- BASE PRODUCT COLOR -->
-
-                        <div class="col-md-6 mb-3">
-
-                            <label class="form-label">
-                                Color
-                            </label>
-
-                            {{ form.color }}
-
-                            {% if form.color.errors %}
-                                <div class="text-danger small mt-1">
-                                    {{ form.color.errors }}
+                                <!-- SALE PRICE -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">
+                                        Sale Price
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.sale_price }}
+                                    {% if form.sale_price.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.sale_price.errors }}
+                                        </div>
+                                    {% endif %}
                                 </div>
-                            {% endif %}
-
-                        </div>
-
-
-                        <!-- BASE PRODUCT SIZE -->
-
-                        <div class="col-md-6 mb-3">
-
-                            <label class="form-label">
-                                Size
-                            </label>
-
-                            {{ form.size }}
-
-                            {% if form.size.errors %}
-                                <div class="text-danger small mt-1">
-                                    {{ form.size.errors }}
+                                <!-- DISCOUNT PRICE -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Discount Price</label>
+                                    {{ form.discount_price }}
+                                    {% if form.discount_price.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.discount_price.errors }}
+                                        </div>
+                                    {% endif %}
                                 </div>
-                            {% endif %}
-
-                        </div>
-
-
-                        <!-- BASE PRODUCT CODE -->
-
-                        <div class="col-md-6 mb-3">
-
-                            <label class="form-label">
-                                Product Code
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            {{ form.product_code }}
-
-                            {% if form.product_code.errors %}
-                                <div class="text-danger small mt-1">
-                                    {{ form.product_code.errors }}
+                                <!-- BASE PRODUCT COLOR -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Color</label>
+                                    {{ form.color }}
+                                    {% if form.color.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.color.errors }}
+                                        </div>
+                                    {% endif %}
                                 </div>
-                            {% endif %}
-
-                        </div>
-
-
-                        <!-- BASE PRODUCT QUANTITY -->
-
-                        <div class="col-md-6 mb-3">
-
-                            <label class="form-label">
-                                Quantity
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            {{ form.quantity }}
-
-                            {% if form.quantity.errors %}
-                                <div class="text-danger small mt-1">
-                                    {{ form.quantity.errors }}
+                                <!-- BASE PRODUCT SIZE -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Size</label>
+                                    {{ form.size }}
+                                    {% if form.size.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.size.errors }}
+                                        </div>
+                                    {% endif %}
                                 </div>
-                            {% endif %}
-
+                                <!-- BASE PRODUCT CODE -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">
+                                        Product Code
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.product_code }}
+                                    {% if form.product_code.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.product_code.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <!-- BASE PRODUCT QUANTITY -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">
+                                        Quantity
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.quantity }}
+                                    {% if form.quantity.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.quantity.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="status-box">
+                                <div class="form-check">
+                                    {{ form.is_active }}
+                                    <label class="form-check-label">Active Product</label>
+                                </div>
+                                <div class="form-check">
+                                    {{ form.featured }}
+                                    <label class="form-check-label">Featured Product</label>
+                                </div>
+                            </div>
                         </div>
-
-                    </div>
-
-
-                    <div class="status-box">
-
-                        <div class="form-check">
-
-                            {{ form.is_active }}
-
-                            <label class="form-check-label">
-                                Active Product
-                            </label>
-
-                        </div>
-
-
-                        <div class="form-check">
-
-                            {{ form.featured }}
-
-                            <label class="form-check-label">
-                                Featured Product
-                            </label>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- =================================================
+                        <!-- =================================================
                      PRODUCT IMAGES
                      ================================================= -->
-
-                <div class="section">
-
-                    <div class="section-title">
-
-                        <div class="section-number">
-                            02
-                        </div>
-
-                        <div>
-
-                            <h5>
-                                Product Images
-                            </h5>
-
-                            <p>
-                                Delete existing images or upload new ones.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    {% if product_images %}
-
-                        <div class="mb-4">
-
-                            <label class="form-label">
-                                Existing Images
-                            </label>
-
-                            <div class="existing-images">
-
-                                {% for image in product_images %}
-
-                                    <div
-                                        class="image-card existing-product-image"
-                                        data-image-id="{{ image.id }}"
-                                    >
-
-                                        <img
-                                            src="{{ image.image.url }}"
-                                            alt="{{ product.name }}"
-                                        >
-
-                                        <button
-                                            type="button"
-                                            class="delete-image-btn delete-product-image"
-                                            data-image-id="{{ image.id }}"
-                                            title="Delete image"
-                                        >
-
-                                            <i class="fas fa-trash"></i>
-
-                                        </button>
-
-                                    </div>
-
-                                {% endfor %}
-
-                            </div>
-
-                        </div>
-
-                    {% endif %}
-
-
-                    <div class="upload-box">
-
-                        <h6>
-                            Add More Product Images
-                        </h6>
-
-                        <p>
-                            JPG, PNG or WEBP · Maximum 5 MB each
-                            · Main / Front / Side / Back
-                        </p>
-
-                        <input
-                            type="file"
-                            name="product_images"
-                            id="productImages"
-                            class="form-control"
-                            multiple
-                            accept="image/jpeg,image/png,image/webp"
-                        >
-
-                    </div>
-
-
-                    <div
-                        id="productImagePreview"
-                        class="image-preview-container mt-3"
-                    ></div>
-
-                </div>
-
-
-                <!-- =================================================
-                     PRODUCT VARIANTS
-                     ================================================= -->
-
-                <div class="section">
-
-                    <div class="section-title">
-
-                        <div class="section-number">
-                            03
-                        </div>
-
-                        <div>
-
-                            <h5>
-                                Product Variants
-                            </h5>
-
-                            <p>
-                                Edit existing variants or add more variants.
-                            </p>
-
-                        </div>
-
-
-                        <button
-                            type="button"
-                            id="addVariant"
-                            class="btn add-variant-btn"
-                        >
-
-                            <i class="fas fa-plus me-1"></i>
-
-                            Add Variant
-
-                        </button>
-
-                    </div>
-
-
-                    <div id="variantContainer">
-
-                        {% for variant in variants %}
-
-                            <div
-                                class="variant-card"
-                                data-variant-id="{{ variant.id }}"
-                            >
-
-                                <div class="variant-card-header">
-
-                                    <div>
-
-                                        <span class="variant-label">
-                                            VARIANT {{ forloop.counter }}
-                                        </span>
-
-                                        <h6 class="variant-title">
-
-                                            {% if variant.color %}
-                                                {{ variant.color }}
-                                            {% else %}
-                                                Variant
-                                            {% endif %}
-
-                                            {% if variant.size %}
-                                                · {{ variant.size }}
-                                            {% endif %}
-
-                                        </h6>
-
-                                    </div>
-
-
-                                    <button
-                                        type="button"
-                                        class="remove-variant"
-                                    >
-                                        ×
-                                    </button>
-
+                        <div class="section">
+                            <div class="section-title">
+                                <div class="section-number">02</div>
+                                <div>
+                                    <h5>Product Images</h5>
+                                    <p>Delete existing images or upload new ones.</p>
                                 </div>
-
-
-                                <div class="variant-card-body">
-
-                                    <input
-                                        type="hidden"
-                                        name="variant_index"
-                                        value="existing_{{ variant.id }}"
-                                    >
-
-                                    <input
-                                        type="hidden"
-                                        name="variant_id_existing_{{ variant.id }}"
-                                        value="{{ variant.id }}"
-                                    >
-
-
-                                    <div class="row">
-
-                                        <!-- SALE PRICE -->
-
-                                        <div class="col-md-3 mb-3">
-
-                                            <label class="modern-label">
-                                                Sale Price <span>*</span>
-                                            </label>
-
-                                            <input
-                                                type="number"
-                                                class="form-control"
-                                                name="variant_sale_price_existing_{{ variant.id }}"
-                                                value="{{ variant.sale_price }}"
-                                                min="0"
-                                                step="0.01"
-                                                required
-                                            >
-
-                                        </div>
-
-
-                                        <!-- DISCOUNT PRICE -->
-
-                                        <div class="col-md-3 mb-3">
-
-                                            <label class="modern-label">
-                                                Discount Price
-                                            </label>
-
-                                            <input
-                                                type="number"
-                                                class="form-control"
-                                                name="variant_discount_price_existing_{{ variant.id }}"
-                                                value="{{ variant.discount_price|default:'' }}"
-                                                min="0"
-                                                step="0.01"
-                                            >
-
-                                        </div>
-
-
-                                        <!-- COLOR -->
-
-                                        <div class="col-md-3 mb-3">
-
-                                            <label class="modern-label">
-                                                Color
-                                            </label>
-
-                                            <input
-                                                type="text"
-                                                class="form-control"
-                                                name="variant_color_existing_{{ variant.id }}"
-                                                value="{{ variant.color|default:'' }}"
-                                            >
-
-                                        </div>
-
-
-                                        <!-- SIZE -->
-
-                                        <div class="col-md-3 mb-3">
-
-                                            <label class="modern-label">
-                                                Size
-                                            </label>
-
-                                            <input
-                                                type="text"
-                                                class="form-control"
-                                                name="variant_size_existing_{{ variant.id }}"
-                                                value="{{ variant.size|default:'' }}"
-                                            >
-
-                                        </div>
-
-
-                                        <!-- PRODUCT CODE -->
-
-                                        <div class="col-md-6 mb-3">
-
-                                            <label class="modern-label">
-                                                Product Code
-                                            </label>
-
-                                            <input
-                                                type="text"
-                                                class="form-control"
-                                                name="variant_product_code_existing_{{ variant.id }}"
-                                                value="{{ variant.product_code|default:'' }}"
-                                            >
-
-                                        </div>
-
-
-                                        <!-- QUANTITY -->
-
-                                        <div class="col-md-3 mb-3">
-
-                                            <label class="modern-label">
-                                                Quantity <span>*</span>
-                                            </label>
-
-                                            <input
-                                                type="number"
-                                                class="form-control"
-                                                name="variant_quantity_existing_{{ variant.id }}"
-                                                value="{{ variant.quantity }}"
-                                                min="0"
-                                                required
-                                            >
-
-                                        </div>
-
-
-                                        <!-- ACTIVE -->
-
-                                        <div class="col-md-3 mb-3">
-
-                                            <label class="modern-label">
-                                                Status
-                                            </label>
-
-                                            <div class="status-box">
-
-                                                <div class="form-check">
-
-                                                    <input
-                                                        type="checkbox"
-                                                        class="form-check-input"
-                                                        name="variant_is_active_existing_{{ variant.id }}"
-                                                        {% if variant.is_active %}checked{% endif %}
-                                                    >
-
-                                                    <label class="form-check-label">
-                                                        Active
-                                                    </label>
-
-                                                </div>
-
-                                            </div>
-
-                                        </div>
-
-                                    </div>
-
-
-                                    {% if variant.images.all %}
-
-                                        <div class="mb-3">
-
-                                            <label class="modern-label">
-                                                Existing Variant Images
-                                            </label>
-
-                                            <div class="variant-existing-images">
-
-                                                {% for image in variant.images.all %}
-
-                                                    <div
-                                                        class="image-card existing-variant-image"
-                                                        data-image-id="{{ image.id }}"
-                                                    >
-
-                                                        <img
-                                                            src="{{ image.image.url }}"
-                                                            alt="{{ variant.color|default:'Variant' }}"
-                                                        >
-
-                                                        <button
-                                                            type="button"
-                                                            class="delete-image-btn delete-variant-image"
-                                                            data-image-id="{{ image.id }}"
-                                                            title="Delete variant image"
-                                                        >
-
-                                                            <i class="fas fa-trash"></i>
-
-                                                        </button>
-
-                                                    </div>
-
-                                                {% endfor %}
-
-                                            </div>
-
-                                        </div>
-
-                                    {% endif %}
-
-
-                                    <div class="variant-upload-area">
-
-                                        <label class="modern-label">
-                                            Add Variant Images
-                                        </label>
-
+                            </div>
+                            <div class="image-info-box"><strong>Image structure:</strong> The base product uses only its Main image. Variant images are managed in each variant below.</div>
+                            <div class="product-image-upload-grid">
+                                {% for slot in product_image_slots %}
+                                    <div class="image-upload-card">
+                                        <div class="image-type-label"><strong>{{ slot.label }} image</strong></div>
                                         <input
                                             type="file"
-                                            name="variant_images_existing_{{ variant.id }}"
-                                            class="form-control variant-image-input"
-                                            multiple
+                                            name="product_image_{{ slot.type }}"
+                                            class="form-control image-upload-input product-slot-input"
+                                            data-image-type="{{ slot.type }}"
                                             accept="image/jpeg,image/png,image/webp"
                                         >
-
-                                        <small class="text-muted">
-                                            Main / Front / Side / Back · Maximum 5 MB each
-                                        </small>
-
+                                        <p class="image-upload-help">Upload or replace the {{ slot.label|lower }} view.</p>
                                     </div>
-
-
-                                    <div class="variant-image-preview image-preview-container mt-3"></div>
-
-                                </div>
-
+                                {% endfor %}
                             </div>
-
-                        {% endfor %}
-
-                    </div>
-
-                </div>
-
-
-                <!-- =================================================
+                            <div id="productImagePreview" class="product-image-preview-grid">
+                                {% for slot in product_image_slots %}
+                                    <div
+                                        class="product-image-preview-slot"
+                                        data-product-preview-type="{{ slot.type }}"
+                                        data-image-label="{{ slot.label }} image"
+                                    >
+                                        {% if slot.image %}
+                                            <div
+                                                class="image-card existing-product-image"
+                                                data-image-id="{{ slot.image.id }}"
+                                            >
+                                                <img
+                                                    src="{{ slot.image.image.url }}"
+                                                    alt="{{ product.name }} {{ slot.label }}"
+                                                >
+                                                <button
+                                                    type="button"
+                                                    class="delete-image-btn delete-product-image"
+                                                    data-image-id="{{ slot.image.id }}"
+                                                    title="Delete image"
+                                                >
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="delete-image-btn crop-existing-image"
+                                                    data-image-url="{{ slot.image.image.url }}"
+                                                    data-file-name="{{ slot.type }}.jpg"
+                                                    title="Crop image"
+                                                    style="right:34px;
+                                                           background:#563b68"
+                                                >
+                                                    <i class="fas fa-crop-alt"></i>
+                                                </button>
+                                            </div>
+                                        {% else %}
+                                            <div class="image-preview-empty">{{ slot.label|upper }} IMAGE</div>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <!-- =================================================
+                     PRODUCT VARIANTS
+                     ================================================= -->
+                        <div class="section">
+                            <div class="section-title">
+                                <div class="section-number">03</div>
+                                <div>
+                                    <h5>Product Variants</h5>
+                                    <p>Edit existing variants or add more variants.</p>
+                                </div>
+                                <button type="button" id="addVariant" class="btn add-variant-btn">
+                                    <i class="fas fa-plus me-1"></i>
+                                    Add Variant
+                                </button>
+                            </div>
+                            <div id="variantContainer">
+                                {% for variant in variants %}
+                                    <div class="variant-card" data-variant-id="{{ variant.id }}">
+                                        <div class="variant-card-header">
+                                            <div>
+                                                <span class="variant-label">
+                                                    VARIANT {{ forloop.counter }}
+                                                </span>
+                                                <h6 class="variant-title">
+                                                    {% if variant.color %}
+                                                        {{ variant.color }}
+                                                    {% else %}
+                                                        Variant
+                                                    {% endif %}
+                                                    {% if variant.size %}
+                                                        · {{ variant.size }}
+                                                    {% endif %}
+                                                </h6>
+                                            </div>
+                                            <button type="button" class="remove-variant">×</button>
+                                        </div>
+                                        <div class="variant-card-body">
+                                            <input
+                                                type="hidden"
+                                                name="variant_index"
+                                                value="existing_{{ variant.id }}"
+                                            >
+                                            <input
+                                                type="hidden"
+                                                name="variant_id_existing_{{ variant.id }}"
+                                                value="{{ variant.id }}"
+                                            >
+                                            <div class="row">
+                                                <!-- SALE PRICE -->
+                                                <div class="col-md-3 mb-3">
+                                                    <label class="modern-label">
+                                                        Sale Price <span>*</span>
+                                                    </label>
+                                                    <input
+                                                        type="number"
+                                                        class="form-control"
+                                                        name="variant_sale_price_existing_{{ variant.id }}"
+                                                        value="{{ variant.sale_price }}"
+                                                        min="0"
+                                                        step="0.01"
+                                                        required
+                                                    >
+                                                </div>
+                                                <!-- DISCOUNT PRICE -->
+                                                <div class="col-md-3 mb-3">
+                                                    <label class="modern-label">
+                                                        Discount Price
+                                                    </label>
+                                                    <input
+                                                        type="number"
+                                                        class="form-control"
+                                                        name="variant_discount_price_existing_{{ variant.id }}"
+                                                        value="{{ variant.discount_price|default:'' }}"
+                                                        min="0"
+                                                        step="0.01"
+                                                    >
+                                                </div>
+                                                <!-- COLOR -->
+                                                <div class="col-md-3 mb-3">
+                                                    <label class="modern-label">Color</label>
+                                                    <input
+                                                        type="text"
+                                                        class="form-control"
+                                                        name="variant_color_existing_{{ variant.id }}"
+                                                        value="{{ variant.color|default:'' }}"
+                                                    >
+                                                </div>
+                                                <!-- SIZE -->
+                                                <div class="col-md-3 mb-3">
+                                                    <label class="modern-label">Size</label>
+                                                    <input
+                                                        type="text"
+                                                        class="form-control"
+                                                        name="variant_size_existing_{{ variant.id }}"
+                                                        value="{{ variant.size|default:'' }}"
+                                                    >
+                                                </div>
+                                                <!-- PRODUCT CODE -->
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="modern-label">
+                                                        Product Code
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        class="form-control"
+                                                        name="variant_product_code_existing_{{ variant.id }}"
+                                                        value="{{ variant.product_code|default:'' }}"
+                                                    >
+                                                </div>
+                                                <!-- QUANTITY -->
+                                                <div class="col-md-3 mb-3">
+                                                    <label class="modern-label">
+                                                        Quantity <span>*</span>
+                                                    </label>
+                                                    <input
+                                                        type="number"
+                                                        class="form-control"
+                                                        name="variant_quantity_existing_{{ variant.id }}"
+                                                        value="{{ variant.quantity }}"
+                                                        min="0"
+                                                        required
+                                                    >
+                                                </div>
+                                                <!-- ACTIVE -->
+                                                <div class="col-md-3 mb-3">
+                                                    <label class="modern-label">Status</label>
+                                                    <div class="status-box">
+                                                        <div class="form-check">
+                                                            <input
+                                                                type="checkbox"
+                                                                class="form-check-input"
+                                                                name="variant_is_active_existing_{{ variant.id }}"
+                                                                {% if variant.is_active %}checked{% endif %}
+                                                            >
+                                                            <label class="form-check-label">
+                                                                Active
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="image-slot-grid variant-image-grid variant-image-slots">
+                                                {% for slot in variant.image_slots %}
+                                                    <div
+                                                        class="image-slot variant-image-card"
+                                                        data-image-type="{{ slot.type }}"
+                                                    >
+                                                        <label class="image-slot-label">{{ slot.label }} image</label>
+                                                        {% if slot.image %}
+                                                            <div
+                                                                class="image-card existing-variant-image"
+                                                                data-image-id="{{ slot.image.id }}"
+                                                            >
+                                                                <img
+                                                                    src="{{ slot.image.image.url }}"
+                                                                    alt="{{ variant.color|default:'Variant' }} {{ slot.label }}"
+                                                                >
+                                                                <button
+                                                                    type="button"
+                                                                    class="delete-image-btn delete-variant-image"
+                                                                    data-image-id="{{ slot.image.id }}"
+                                                                    title="Delete image"
+                                                                >
+                                                                    <i class="fas fa-trash"></i>
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    class="delete-image-btn crop-existing-image"
+                                                                    data-image-url="{{ slot.image.image.url }}"
+                                                                    data-file-name="{{ slot.type }}.jpg"
+                                                                    title="Crop image"
+                                                                    style="right:34px;
+                                                                           background:#563b68"
+                                                                >
+                                                                    <i class="fas fa-crop-alt"></i>
+                                                                </button>
+                                                            </div>
+                                                        {% endif %}
+                                                        <input
+                                                            type="file"
+                                                            name="variant_image_existing_{{ variant.id }}_{{ slot.type }}"
+                                                            class="form-control variant-slot-input"
+                                                            data-image-type="{{ slot.type }}"
+                                                            accept="image/jpeg,image/png,image/webp"
+                                                        >
+                                                        <div class="slot-preview"></div>
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <!-- =================================================
                      ACTIONS
                      ================================================= -->
-
-                <div class="form-actions">
-
-                    <a
-                        href="{% url 'customadmin:list_product' %}"
-                        class="back-btn"
-                    >
-
-                        <i class="fas fa-arrow-left me-1"></i>
-
-                        Back to Products
-
-                    </a>
-
-
-                    <button
-                        type="submit"
-                        class="btn save-btn"
-                    >
-
-                        <i class="fas fa-save me-1"></i>
-
-                        Update Product
-
-                    </button>
-
+                        <div class="form-actions">
+                            <a href="{% url 'customadmin:list_product' %}" class="back-btn">
+                                <i class="fas fa-arrow-left me-1"></i>
+                                Back to Products
+                            </a>
+                            <button type="submit" class="btn save-btn">
+                                <i class="fas fa-save me-1"></i>
+                                Update Product
+                            </button>
+                        </div>
+                    </form>
                 </div>
-
-            </form>
-
+            </div>
         </div>
-
     </div>
-
-</div>
-
-
-</div>
-
-<!-- =============================================================
+    <!-- =============================================================
      NEW VARIANT TEMPLATE
      ============================================================= -->
-
-<template id="variantTemplate">
-
-
-<div class="variant-card">
-
-    <div class="variant-card-header">
-
-        <div>
-
-            <span class="variant-label">
-                NEW VARIANT
-            </span>
-
-            <h6 class="variant-title">
-                Product Variant
-            </h6>
-
-        </div>
-
-        <button
-            type="button"
-            class="remove-variant"
-        >
-            ×
-        </button>
-
-    </div>
-
-
-    <div class="variant-card-body">
-
-        <input
-            type="hidden"
-            name="variant_index"
-            class="variant-index"
-        >
-
-
-        <div class="row">
-
-            <!-- SALE PRICE -->
-
-            <div class="col-md-3 mb-3">
-
-                <label class="modern-label">
-                    Sale Price <span>*</span>
-                </label>
-
-                <input
-                    type="number"
-                    class="form-control variant-sale-price"
-                    min="0"
-                    step="0.01"
-                    required
-                >
-
-            </div>
-
-
-            <!-- DISCOUNT PRICE -->
-
-            <div class="col-md-3 mb-3">
-
-                <label class="modern-label">
-                    Discount Price
-                </label>
-
-                <input
-                    type="number"
-                    class="form-control variant-discount-price"
-                    min="0"
-                    step="0.01"
-                >
-
-            </div>
-
-
-            <!-- COLOR -->
-
-            <div class="col-md-3 mb-3">
-
-                <label class="modern-label">
-                    Color
-                </label>
-
-                <input
-                    type="text"
-                    class="form-control variant-color"
-                >
-
-            </div>
-
-
-            <!-- SIZE -->
-
-            <div class="col-md-3 mb-3">
-
-                <label class="modern-label">
-                    Size
-                </label>
-
-                <input
-                    type="text"
-                    class="form-control variant-size"
-                >
-
-            </div>
-
-
-            <!-- PRODUCT CODE -->
-
-            <div class="col-md-6 mb-3">
-
-                <label class="modern-label">
-                    Product Code
-                </label>
-
-                <input
-                    type="text"
-                    class="form-control variant-product-code"
-                >
-
-            </div>
-
-
-            <!-- QUANTITY -->
-
-            <div class="col-md-3 mb-3">
-
-                <label class="modern-label">
-                    Quantity <span>*</span>
-                </label>
-
-                <input
-                    type="number"
-                    class="form-control variant-quantity"
-                    min="0"
-                    required
-                >
-
-            </div>
-
-
-            <!-- ACTIVE -->
-
-            <div class="col-md-3 mb-3">
-
-                <label class="modern-label">
-                    Status
-                </label>
-
-                <div class="status-box">
-
-                    <div class="form-check">
-
-                        <input
-                            type="checkbox"
-                            class="form-check-input variant-is-active"
-                            checked
-                        >
-
-                        <label class="form-check-label">
-                            Active
-                        </label>
-
-                    </div>
-
+    <template id="variantTemplate">
+        <div class="variant-card">
+            <div class="variant-card-header">
+                <div>
+                    <span class="variant-label">NEW VARIANT</span>
+                    <h6 class="variant-title">Product Variant</h6>
                 </div>
-
+                <button type="button" class="remove-variant">×</button>
             </div>
-
+            <div class="variant-card-body">
+                <input type="hidden" name="variant_index" class="variant-index">
+                <div class="row">
+                    <!-- SALE PRICE -->
+                    <div class="col-md-3 mb-3">
+                        <label class="modern-label">
+                            Sale Price <span>*</span>
+                        </label>
+                        <input
+                            type="number"
+                            class="form-control variant-sale-price"
+                            min="0"
+                            step="0.01"
+                            required
+                        >
+                    </div>
+                    <!-- DISCOUNT PRICE -->
+                    <div class="col-md-3 mb-3">
+                        <label class="modern-label">Discount Price</label>
+                        <input
+                            type="number"
+                            class="form-control variant-discount-price"
+                            min="0"
+                            step="0.01"
+                        >
+                    </div>
+                    <!-- COLOR -->
+                    <div class="col-md-3 mb-3">
+                        <label class="modern-label">Color</label>
+                        <input type="text" class="form-control variant-color">
+                    </div>
+                    <!-- SIZE -->
+                    <div class="col-md-3 mb-3">
+                        <label class="modern-label">Size</label>
+                        <input type="text" class="form-control variant-size">
+                    </div>
+                    <!-- PRODUCT CODE -->
+                    <div class="col-md-6 mb-3">
+                        <label class="modern-label">Product Code</label>
+                        <input type="text" class="form-control variant-product-code">
+                    </div>
+                    <!-- QUANTITY -->
+                    <div class="col-md-3 mb-3">
+                        <label class="modern-label">
+                            Quantity <span>*</span>
+                        </label>
+                        <input type="number" class="form-control variant-quantity" min="0" required>
+                    </div>
+                    <!-- ACTIVE -->
+                    <div class="col-md-3 mb-3">
+                        <label class="modern-label">Status</label>
+                        <div class="status-box">
+                            <div class="form-check">
+                                <input
+                                    type="checkbox"
+                                    class="form-check-input variant-is-active"
+                                    checked
+                                >
+                                <label class="form-check-label">Active</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="variant-upload-area">
+                    <label class="modern-label">
+                        Variant Images: Front, Main, Side and Back are required <span>*</span>
+                    </label>
+                    <div class="image-slot-grid variant-image-grid variant-image-slots">
+                        <div class="image-slot variant-image-card">
+                            <label class="image-slot-label">Front image *</label><input
+                                type="file"
+                                class="form-control variant-slot-input"
+                                data-image-type="front"
+                                accept="image/jpeg,image/png,image/webp"
+                            >
+                            <div class="slot-preview"></div>
+                        </div>
+                        <div class="image-slot variant-image-card">
+                            <label class="image-slot-label">Main image *</label><input
+                                type="file"
+                                class="form-control variant-slot-input"
+                                data-image-type="main"
+                                accept="image/jpeg,image/png,image/webp"
+                            >
+                            <div class="slot-preview"></div>
+                        </div>
+                        <div class="image-slot variant-image-card">
+                            <label class="image-slot-label">Side image *</label><input
+                                type="file"
+                                class="form-control variant-slot-input"
+                                data-image-type="side"
+                                accept="image/jpeg,image/png,image/webp"
+                            >
+                            <div class="slot-preview"></div>
+                        </div>
+                        <div class="image-slot variant-image-card">
+                            <label class="image-slot-label">Back image *</label><input
+                                type="file"
+                                class="form-control variant-slot-input"
+                                data-image-type="back"
+                                accept="image/jpeg,image/png,image/webp"
+                            >
+                            <div class="slot-preview"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="variant-image-preview image-preview-container mt-3"></div>
+            </div>
         </div>
-
-
-        <div class="variant-upload-area">
-
-            <label class="modern-label">
-                Variant Images <span>*</span>
-            </label>
-
-            <input
-                type="file"
-                class="form-control variant-image-input"
-                multiple
-                accept="image/jpeg,image/png,image/webp"
-                required
-            >
-
-            <small class="text-muted">
-                Main / Front / Side / Back · Maximum 5 MB each
-            </small>
-
-        </div>
-
-
-        <div class="variant-image-preview image-preview-container mt-3"></div>
-
-    </div>
-
-</div>
-
-
-</template>
-
-<!-- =============================================================
+    </template>
+    <!-- =============================================================
      CROP MODAL
      ============================================================= -->
-
-<div
-    id="imageCropModal"
-    class="crop-modal"
-    aria-hidden="true"
->
-
-
-<div class="crop-modal-content">
-
-    <div class="crop-modal-header">
-
-        <h5>
-            Crop Image
-        </h5>
-
-        <button
-            type="button"
-            class="crop-modal-close"
-            id="closeCropModal"
-        >
-            ×
-        </button>
-
-    </div>
-
-
-    <div class="crop-modal-body">
-
-        <div class="crop-image-wrapper">
-
-            <img
-                id="cropTargetImage"
-                src=""
-                alt="Crop image"
-            >
-
+    <div id="imageCropModal" class="crop-modal" aria-hidden="true">
+        <div class="crop-modal-content">
+            <div class="crop-modal-header">
+                <h5>Crop Image</h5>
+                <button type="button" class="crop-modal-close" id="closeCropModal">×</button>
+            </div>
+            <div class="crop-modal-body">
+                <div class="crop-image-wrapper">
+                    <img id="cropTargetImage" src="" alt="Crop image">
+                </div>
+            </div>
+            <div class="crop-modal-footer">
+                <button type="button" class="crop-cancel-btn" id="cancelCrop">Cancel</button>
+                <button type="button" class="crop-save-btn" id="saveCrop">
+                    <i class="fas fa-crop-alt me-1"></i>
+                    Apply Crop
+                </button>
+            </div>
         </div>
-
     </div>
-
-
-    <div class="crop-modal-footer">
-
-        <button
-            type="button"
-            class="crop-cancel-btn"
-            id="cancelCrop"
-        >
-            Cancel
-        </button>
-
-        <button
-            type="button"
-            class="crop-save-btn"
-            id="saveCrop"
-        >
-
-            <i class="fas fa-crop-alt me-1"></i>
-
-            Apply Crop
-
-        </button>
-
-    </div>
-
-</div>
-
-
-</div>
-
 {% endblock %}
-
 {% block extra_js %}
-
-<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
-
-<script>
+    <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
+    <script>
 
 /* =========================================================
    CSRF
@@ -3098,6 +2678,5 @@ if (productForm) {
 
 }
 
-</script>
-
+    </script>
 {% endblock %}
