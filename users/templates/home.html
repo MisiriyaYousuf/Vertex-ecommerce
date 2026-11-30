@@ -1,13 +1,10 @@
-{% extends 'user_base.html' %}
+{% extends "user_base.html" %}
 {% load static %}
-
 {% block title %}
-Home - Vertex
+    Home - Vertex
 {% endblock %}
-
 {% block extra_css %}
-
-<style>
+    <style>
 
 /* =========================================
    COUPON SECTION — PURPLE GLASSMORPHISM
@@ -1230,738 +1227,476 @@ Home - Vertex
     }
 }
 
-</style>
-
+    </style>
 {% endblock %}
-
 {% block content %}
-
-<!-- =========================================================
+    <!-- =========================================================
      HERO SECTION
 ========================================================= -->
-
-<section class="hero-section">
-
-
-<div
-    id="customCarousel1"
-    class="carousel slide hero-carousel"
-    data-bs-ride="carousel"
-    data-bs-interval="5000"
-    data-bs-pause="hover"
->
-
-    <div class="carousel-inner">
-
-        <!-- SLIDE 1 -->
-        <div class="carousel-item active">
-
-            <div class="hero-slide">
-
-                <div class="hero-slide-bg">
-                    <div class="hero-overlay"></div>
-                </div>
-
-                <div class="container hero-content">
-
-                    <div class="hero-content-inner">
-
-                        <h1>Stylish Watches</h1>
-
-                        <p>
-                            Discover a curated collection of elegant
-                            wristwatches designed to combine timeless
-                            style, quality and everyday practicality.
-                        </p>
-
-                        <a
-                            href="https://www.tissotwatches.com/en-in"
-                            class="hero-btn"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            Explore Collection
-                            <i class="fas fa-arrow-right"></i>
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- SLIDE 2 -->
-        <div class="carousel-item">
-
-            <div class="hero-slide">
-
-                <div class="hero-slide-bg">
-                    <div class="hero-overlay"></div>
-                </div>
-
-                <div class="container hero-content">
-
-                    <div class="hero-content-inner">
-
-                        <h1>Affordable Luxury</h1>
-
-                        <p>
-                            Premium-looking watches at prices that make
-                            everyday luxury accessible.
-                        </p>
-
-                        <a
-                            href="https://www.tissotwatches.com/en-in"
-                            class="hero-btn"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            Explore Collection
-                            <i class="fas fa-arrow-right"></i>
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- SLIDE 3 -->
-        <div class="carousel-item">
-
-            <div class="hero-slide">
-
-                <div class="hero-slide-bg">
-                    <div class="hero-overlay"></div>
-                </div>
-
-                <div class="container hero-content">
-
-                    <div class="hero-content-inner">
-
-                        <h1>Wide Selection</h1>
-
-                        <p>
-                            From classic analog designs to sophisticated
-                            chronographs and modern smartwatches.
-                        </p>
-
-                        <a
-                            href="https://www.tissotwatches.com/en-in"
-                            class="hero-btn"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            Explore Collection
-                            <i class="fas fa-arrow-right"></i>
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- SLIDE 4 -->
-        <div class="carousel-item">
-
-            <div class="hero-slide">
-
-                <div class="hero-slide-bg">
-                    <div class="hero-overlay"></div>
-                </div>
-
-                <div class="container hero-content">
-
-                    <div class="hero-content-inner">
-
-                        <h1>Customer-Centric</h1>
-
-                        <p>
-                            Enjoy simple navigation, secure shopping and
-                            reliable after-sales support.
-                        </p>
-
-                        <a
-                            href="https://www.tissotwatches.com/en-in"
-                            class="hero-btn"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            Explore Collection
-                            <i class="fas fa-arrow-right"></i>
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- SLIDE 5 -->
-        <div class="carousel-item">
-
-            <div class="hero-slide">
-
-                <div class="hero-slide-bg">
-                    <div class="hero-overlay"></div>
-                </div>
-
-                <div class="container hero-content">
-
-                    <div class="hero-content-inner">
-
-                        <h1>Trusted Brands</h1>
-
-                        <p>
-                            Shop with confidence through authentic,
-                            reliable and carefully selected watch brands.
-                        </p>
-
-                        <a
-                            href="https://www.tissotwatches.com/en-in"
-                            class="hero-btn"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            Explore Collection
-                            <i class="fas fa-arrow-right"></i>
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- SLIDE 6 -->
-        <div class="carousel-item">
-
-            <div class="hero-slide">
-
-                <div class="hero-slide-bg">
-                    <div class="hero-overlay"></div>
-                </div>
-
-                <div class="container hero-content">
-
-                    <div class="hero-content-inner">
-
-                        <h1>Timeless Elegance</h1>
-
-                        <p>
-                            Discover sophisticated timepieces crafted to
-                            complement your personal style and bring
-                            timeless elegance to every occasion.
-                        </p>
-
-                        <a
-                            href="https://www.tissotwatches.com/en-in"
-                            class="hero-btn"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            Explore Collection
-                            <i class="fas fa-arrow-right"></i>
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- SLIDE 7 -->
-        <div class="carousel-item">
-
-            <div class="hero-slide">
-
-                <div class="hero-slide-bg">
-                    <div class="hero-overlay"></div>
-                </div>
-
-                <div class="container hero-content">
-
-                    <div class="hero-content-inner">
-
-                        <h1>Precision &amp; Performance</h1>
-
-                        <p>
-                            Experience dependable timekeeping with carefully
-                            selected watches designed for precision,
-                            performance and lasting reliability.
-                        </p>
-
-                        <a
-                            href="https://www.tissotwatches.com/en-in"
-                            class="hero-btn"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            Explore Collection
-                            <i class="fas fa-arrow-right"></i>
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- SLIDE 8 -->
-        <div class="carousel-item">
-
-            <div class="hero-slide">
-
-                <div class="hero-slide-bg">
-                    <div class="hero-overlay"></div>
-                </div>
-
-                <div class="container hero-content">
-
-                    <div class="hero-content-inner">
-
-                        <h1>Designed For You</h1>
-
-                        <p>
-                            Find a watch that reflects your personality,
-                            whether you prefer classic sophistication,
-                            contemporary design or everyday versatility.
-                        </p>
-
-                        <a
-                            href="https://www.tissotwatches.com/en-in"
-                            class="hero-btn"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            Explore Collection
-                            <i class="fas fa-arrow-right"></i>
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- SLIDE 9 -->
-        <div class="carousel-item">
-
-            <div class="hero-slide">
-
-                <div class="hero-slide-bg">
-                    <div class="hero-overlay"></div>
-                </div>
-
-                <div class="container hero-content">
-
-                    <div class="hero-content-inner">
-
-                        <h1>Watches For Every Occasion</h1>
-
-                        <p>
-                            From professional moments to casual weekends
-                            and special celebrations, choose a timepiece
-                            that fits every part of your life.
-                        </p>
-
-                        <a
-                            href="https://www.tissotwatches.com/en-in"
-                            class="hero-btn"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            Explore Collection
-                            <i class="fas fa-arrow-right"></i>
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- SLIDE 10 -->
-        <div class="carousel-item">
-
-            <div class="hero-slide">
-
-                <div class="hero-slide-bg">
-                    <div class="hero-overlay"></div>
-                </div>
-
-                <div class="container hero-content">
-
-                    <div class="hero-content-inner">
-
-                        <h1>Your Time, Your Style</h1>
-
-                        <p>
-                            Make every moment count with a carefully chosen
-                            watch that combines refined design, dependable
-                            quality and everyday comfort.
-                        </p>
-
-                        <a
-                            href="https://www.tissotwatches.com/en-in"
-                            class="hero-btn"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            Explore Collection
-                            <i class="fas fa-arrow-right"></i>
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- PREVIOUS -->
-    <button
-        class="carousel-control-prev"
-        type="button"
-        data-bs-target="#customCarousel1"
-        data-bs-slide="prev"
-    >
-        <span
-            class="carousel-control-prev-icon"
-            aria-hidden="true">
-        </span>
-
-        <span class="visually-hidden">
-            Previous
-        </span>
-    </button>
-
-
-    <!-- NEXT -->
-    <button
-        class="carousel-control-next"
-        type="button"
-        data-bs-target="#customCarousel1"
-        data-bs-slide="next"
-    >
-        <span
-            class="carousel-control-next-icon"
-            aria-hidden="true">
-        </span>
-
-        <span class="visually-hidden">
-            Next
-        </span>
-    </button>
-
-</div>
-
-</section>
-
-{% if coupons %}
-<section class="coupon-section">
-    <div class="container">
-        <div class="coupon-heading">
-            <h2>Exclusive Offers</h2>
-            <p>Use a coupon at checkout to save more.</p>
-        </div>
-
-        <div class="coupon-grid">
-            {% for coupon in coupons %}
-            <div class="coupon-card">
-                <span class="coupon-label">SPECIAL OFFER</span>
-
-                <h3>{{ coupon.code }}</h3>
-
-                {% if coupon.discount_type == "PERCENTAGE" %}
-                    <p class="coupon-discount">
-                        {{ coupon.discount_value|floatformat:0 }}% OFF
-                    </p>
-                {% else %}
-                    <p class="coupon-discount">
-                        ₹{{ coupon.discount_value|floatformat:2 }} OFF
-                    </p>
-                {% endif %}
-
-                <p class="coupon-condition">
-                    Minimum purchase:
-                    ₹{{ coupon.minimum_purchase|floatformat:2 }}
-                </p>
-
-                <p class="coupon-expiry">
-                    Valid until {{ coupon.end_date|date:"d M Y" }}
-                </p>
-
-                <button
-                    type="button"
-                    class="copy-coupon-btn"
-                    data-code="{{ coupon.code }}"
-                >
-                    Copy Coupon
-                </button>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-{% endif %}
-
-<!-- =========================================================
-     TOP SALE PRODUCTS
-========================================================= -->
-
-<section class="product-section">
-
-<div class="container">
-
-    <!-- Heading -->
-    <div class="product-heading">
-
-        <h2>
-            Top Sale Watches
-        </h2>
-
-        <p>
-            Discover our best discounted watches
-        </p>
-
-    </div>
-
-
-    <!-- Product Grid -->
-    <div class="product-grid">
-
-        {% for product in products %}
-
-            <!-- PRODUCT CARD -->
-            <div class="product-card">
-
-                <!-- Product Image -->
-                <a
-                    href="{% url 'products:products_details' product.name %}"
-                    class="product-image"
-                >
-
-                    {% if product.primary_image %}
-
-                        <img
-                            src="{{ product.primary_image.image.url }}"
-                            alt="{{ product.name }}"
-                        >
-
-                    {% else %}
-
-                        <img
-                            src="{% static 'images/no-image.png' %}"
-                            alt="No image available"
-                        >
-
-                    {% endif %}
-
-                </a>
-
-
-                <!-- Product Details -->
-                <div class="product-details">
-
-                    <!-- Product Name -->
-                    <a
-                        href="{% url 'products:products_details' product.name %}"
-                        style="text-decoration:none;"
-                    >
-
-                        <h6 class="product-name">
-                            {{ product.name }}
-                        </h6>
-
-                    </a>
-
-
-                    <!-- Price -->
-                   <div class="product-price">
-                    <span>
-                        ₹{{ product.pricing.unit_price|floatformat:2 }}
-                    </span>
-
-                    {% if product.pricing and product.pricing.has_discount %}
-                        <del class="old-price">
-                            ₹{{ product.pricing.original_price|floatformat:2 }}
-                        </del>
-
-                        <span class="offer-badge">OFFER</span>
-                    {% endif %}
-                </div>
-
-
-                    <!-- Rating -->
-                    <div class="product-rating">
-
-                        <i class="fa fa-star"></i>
-                        <i class="fa fa-star"></i>
-                        <i class="fa fa-star"></i>
-                        <i class="fa fa-star"></i>
-                        <i class="fa fa-star"></i>
-
-                        <span class="rating-text">
-                            (5.0)
-                        </span>
-
-                    </div>
-
-
-                    <!-- Actions -->
-                    <div class="product-actions">
-
-                        <!-- Add To Cart -->
-                        {% if product.total_stock > 0 %}
-
-                            <form
-                                method="POST"
-                                action="{% url 'cart:add_to_cart' %}"
-                                class="add-cart-form"
-                            >
-
-                                {% csrf_token %}
-
-                                <input
-                                    type="hidden"
-                                    name="product_id"
-                                    value="{{ product.id }}"
+    <section class="hero-section">
+        <div
+            id="customCarousel1"
+            class="carousel slide hero-carousel"
+            data-bs-ride="carousel"
+            data-bs-interval="5000"
+            data-bs-pause="hover"
+        >
+            <div class="carousel-inner">
+                <!-- SLIDE 1 -->
+                <div class="carousel-item active">
+                    <div class="hero-slide">
+                        <div class="hero-slide-bg">
+                            <div class="hero-overlay"></div>
+                        </div>
+                        <div class="container hero-content">
+                            <div class="hero-content-inner">
+                                <h1>Stylish Watches</h1>
+                                <p>
+                                    Discover a curated collection of elegant
+                                    wristwatches designed to combine timeless
+                                    style, quality and everyday practicality.
+                                </p>
+                                <a
+                                    href="{% url 'products:products' %}"
+                                    class="hero-btn"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                 >
-
-                                <button
-                                    type="submit"
-                                    class="add-to-cart-btn"
+                                    Explore Collection
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- SLIDE 2 -->
+                <div class="carousel-item">
+                    <div class="hero-slide">
+                        <div class="hero-slide-bg">
+                            <div class="hero-overlay"></div>
+                        </div>
+                        <div class="container hero-content">
+                            <div class="hero-content-inner">
+                                <h1>Affordable Luxury</h1>
+                                <p>
+                                    Premium-looking watches at prices that make
+                                    everyday luxury accessible.
+                                </p>
+                                <a
+                                    href="https://www.tissotwatches.com/en-in"
+                                    class="hero-btn"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                 >
-
-                                    <i class="fas fa-cart-plus"></i>
-
-                                    Add to Cart
-
-                                </button>
-
-                            </form>
-
-                        {% else %}
-
+                                    Explore Collection
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- SLIDE 3 -->
+                <div class="carousel-item">
+                    <div class="hero-slide">
+                        <div class="hero-slide-bg">
+                            <div class="hero-overlay"></div>
+                        </div>
+                        <div class="container hero-content">
+                            <div class="hero-content-inner">
+                                <h1>Wide Selection</h1>
+                                <p>
+                                    From classic analog designs to sophisticated
+                                    chronographs and modern smartwatches.
+                                </p>
+                                <a
+                                    href="https://www.tissotwatches.com/en-in"
+                                    class="hero-btn"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Explore Collection
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- SLIDE 4 -->
+                <div class="carousel-item">
+                    <div class="hero-slide">
+                        <div class="hero-slide-bg">
+                            <div class="hero-overlay"></div>
+                        </div>
+                        <div class="container hero-content">
+                            <div class="hero-content-inner">
+                                <h1>Customer-Centric</h1>
+                                <p>
+                                    Enjoy simple navigation, secure shopping and
+                                    reliable after-sales support.
+                                </p>
+                                <a
+                                    href="https://www.tissotwatches.com/en-in"
+                                    class="hero-btn"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Explore Collection
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- SLIDE 5 -->
+                <div class="carousel-item">
+                    <div class="hero-slide">
+                        <div class="hero-slide-bg">
+                            <div class="hero-overlay"></div>
+                        </div>
+                        <div class="container hero-content">
+                            <div class="hero-content-inner">
+                                <h1>Trusted Brands</h1>
+                                <p>
+                                    Shop with confidence through authentic,
+                                    reliable and carefully selected watch brands.
+                                </p>
+                                <a
+                                    href="https://www.tissotwatches.com/en-in"
+                                    class="hero-btn"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Explore Collection
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- SLIDE 6 -->
+                <div class="carousel-item">
+                    <div class="hero-slide">
+                        <div class="hero-slide-bg">
+                            <div class="hero-overlay"></div>
+                        </div>
+                        <div class="container hero-content">
+                            <div class="hero-content-inner">
+                                <h1>Timeless Elegance</h1>
+                                <p>
+                                    Discover sophisticated timepieces crafted to
+                                    complement your personal style and bring
+                                    timeless elegance to every occasion.
+                                </p>
+                                <a
+                                    href="https://www.tissotwatches.com/en-in"
+                                    class="hero-btn"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Explore Collection
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- SLIDE 7 -->
+                <div class="carousel-item">
+                    <div class="hero-slide">
+                        <div class="hero-slide-bg">
+                            <div class="hero-overlay"></div>
+                        </div>
+                        <div class="container hero-content">
+                            <div class="hero-content-inner">
+                                <h1>Precision &amp; Performance</h1>
+                                <p>
+                                    Experience dependable timekeeping with carefully
+                                    selected watches designed for precision,
+                                    performance and lasting reliability.
+                                </p>
+                                <a
+                                    href="https://www.tissotwatches.com/en-in"
+                                    class="hero-btn"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Explore Collection
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- SLIDE 8 -->
+                <div class="carousel-item">
+                    <div class="hero-slide">
+                        <div class="hero-slide-bg">
+                            <div class="hero-overlay"></div>
+                        </div>
+                        <div class="container hero-content">
+                            <div class="hero-content-inner">
+                                <h1>Designed For You</h1>
+                                <p>
+                                    Find a watch that reflects your personality,
+                                    whether you prefer classic sophistication,
+                                    contemporary design or everyday versatility.
+                                </p>
+                                <a
+                                    href="https://www.tissotwatches.com/en-in"
+                                    class="hero-btn"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Explore Collection
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- SLIDE 9 -->
+                <div class="carousel-item">
+                    <div class="hero-slide">
+                        <div class="hero-slide-bg">
+                            <div class="hero-overlay"></div>
+                        </div>
+                        <div class="container hero-content">
+                            <div class="hero-content-inner">
+                                <h1>Watches For Every Occasion</h1>
+                                <p>
+                                    From professional moments to casual weekends
+                                    and special celebrations, choose a timepiece
+                                    that fits every part of your life.
+                                </p>
+                                <a
+                                    href="https://www.tissotwatches.com/en-in"
+                                    class="hero-btn"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Explore Collection
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- SLIDE 10 -->
+                <div class="carousel-item">
+                    <div class="hero-slide">
+                        <div class="hero-slide-bg">
+                            <div class="hero-overlay"></div>
+                        </div>
+                        <div class="container hero-content">
+                            <div class="hero-content-inner">
+                                <h1>Your Time, Your Style</h1>
+                                <p>
+                                    Make every moment count with a carefully chosen
+                                    watch that combines refined design, dependable
+                                    quality and everyday comfort.
+                                </p>
+                                <a
+                                    href="https://www.tissotwatches.com/en-in"
+                                    class="hero-btn"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Explore Collection
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- PREVIOUS -->
+            <button
+                class="carousel-control-prev"
+                type="button"
+                data-bs-target="#customCarousel1"
+                data-bs-slide="prev"
+            >
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <!-- NEXT -->
+            <button
+                class="carousel-control-next"
+                type="button"
+                data-bs-target="#customCarousel1"
+                data-bs-slide="next"
+            >
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+    </section>
+    {% if coupons %}
+        <section class="coupon-section">
+            <div class="container">
+                <div class="coupon-heading">
+                    <h2>Exclusive Offers</h2>
+                    <p>Use a coupon at checkout to save more.</p>
+                </div>
+                <div class="coupon-grid">
+                    {% for coupon in coupons %}
+                        <div class="coupon-card">
+                            <span class="coupon-label">SPECIAL OFFER</span>
+                            <h3>{{ coupon.code }}</h3>
+                            {% if coupon.discount_type == "PERCENTAGE" %}
+                                <p class="coupon-discount">
+                                    {{ coupon.discount_value|floatformat:0 }}% OFF
+                                </p>
+                            {% else %}
+                                <p class="coupon-discount">
+                                    ₹{{ coupon.discount_value|floatformat:2 }} OFF
+                                </p>
+                            {% endif %}
+                            <p class="coupon-condition">
+                                Minimum purchase:
+                                ₹{{ coupon.minimum_purchase|floatformat:2 }}
+                            </p>
+                            <p class="coupon-expiry">
+                                Valid until {{ coupon.end_date|date:"d M Y" }}
+                            </p>
                             <button
                                 type="button"
-                                class="add-to-cart-btn"
-                                disabled
-                            >
-                                Out of Stock
-                            </button>
-
-                        {% endif %}
-
-
-                        <!-- View Details -->
+                                class="copy-coupon-btn"
+                                data-code="{{ coupon.code }}"
+                            >Copy Coupon</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    {% endif %}
+    <!-- =========================================================
+     TOP SALE PRODUCTS
+========================================================= -->
+    <section class="product-section">
+        <div class="container">
+            <!-- Heading -->
+            <div class="product-heading">
+                <h2>Top Sale Watches</h2>
+                <p>Discover our best discounted watches</p>
+            </div>
+            <!-- Product Grid -->
+            <div class="product-grid">
+                {% for product in products %}
+                    <!-- PRODUCT CARD -->
+                    <div class="product-card">
+                        <!-- Product Image -->
                         <a
                             href="{% url 'products:products_details' product.name %}"
-                            class="view-details-btn"
+                            class="product-image"
                         >
-                            View 
+                            {% if product.primary_image %}
+                                <img
+                                    src="{{ product.primary_image.image.url }}"
+                                    alt="{{ product.name }}"
+                                >
+                            {% else %}
+                                <img
+                                    src="{% static 'images/no-image.png' %}"
+                                    alt="No image available"
+                                >
+                            {% endif %}
                         </a>
-
-
-                        <!-- Wishlist -->
-                        <form
-                            method="POST"
-                            action="{% url 'cart:add_to_wishlist' %}"
-                            class="wishlist-form"
-                        >
-
-                            {% csrf_token %}
-
-                            <input
-                                type="hidden"
-                                name="product_id"
-                                value="{{ product.id }}"
+                        <!-- Product Details -->
+                        <div class="product-details">
+                            <!-- Product Name -->
+                            <a
+                                href="{% url 'products:products_details' product.name %}"
+                                style="text-decoration:none"
                             >
-
-                            <button
-                                type="submit"
-                                class="wishlist-btn"
-                                title="Add to Wishlist"
-                                aria-label="Add {{ product.name }} to wishlist"
-                            >
-                                ♡
-                            </button>
-
-                        </form>
-
+                                <h6 class="product-name">{{ product.name }}</h6>
+                            </a>
+                            <!-- Price -->
+                            <div class="product-price">
+                                <span>₹{{ product.pricing.unit_price|floatformat:2 }}</span>
+                                {% if product.pricing and product.pricing.has_discount %}
+                                    <del class="old-price">
+                                        ₹{{ product.pricing.original_price|floatformat:2 }}
+                                    </del>
+                                    <span class="offer-badge">OFFER</span>
+                                {% endif %}
+                            </div>
+                            <!-- Rating -->
+                            <div class="product-rating">
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <span class="rating-text">(5.0)</span>
+                            </div>
+                            <!-- Actions -->
+                            <div class="product-actions">
+                                <!-- Add To Cart -->
+                                {% if product.total_stock > 0 %}
+                                    <form
+                                        method="post"
+                                        action="{% url 'cart:add_to_cart' %}"
+                                        class="add-cart-form"
+                                    >
+                                        {% csrf_token %}
+                                        <input
+                                            type="hidden"
+                                            name="product_id"
+                                            value="{{ product.id }}"
+                                        >
+                                        <button type="submit" class="add-to-cart-btn">
+                                            <i class="fas fa-cart-plus"></i>
+                                            Add to Cart
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <button type="button" class="add-to-cart-btn" disabled>
+                                        Out of Stock
+                                    </button>
+                                {% endif %}
+                                <!-- View Details -->
+                                <a
+                                    href="{% url 'products:products_details' product.name %}"
+                                    class="view-details-btn"
+                                >View</a>
+                                <!-- Wishlist -->
+                                <form
+                                    method="post"
+                                    action="{% url 'cart:add_to_wishlist' %}"
+                                    class="wishlist-form"
+                                >
+                                    {% csrf_token %}
+                                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                                    <button
+                                        type="submit"
+                                        class="wishlist-btn"
+                                        title="Add to Wishlist"
+                                        aria-label="Add {{ product.name }} to wishlist"
+                                    >♡</button>
+                                </form>
+                            </div>
+                        </div>
                     </div>
-
-                </div>
-
-            </div>
-
-        {% empty %}
-
-            <!-- =================================================
+                {% empty %}
+                    <!-- =================================================
                  NO PRODUCTS FOUND
             ================================================== -->
-
-            <div class="no-products-message">
-
-                <i class="fas fa-box-open"></i>
-
-                <h4>
-                    No products found
-                </h4>
-
-                <p>
-                    There are currently no sale products available.
-                    Please check back later.
-                </p>
-
+                    <div class="no-products-message">
+                        <i class="fas fa-box-open"></i>
+                        <h4>No products found</h4>
+                        <p>
+                            There are currently no sale products available.
+                            Please check back later.
+                        </p>
+                    </div>
+                {% endfor %}
             </div>
-
-        {% endfor %}
-
-    </div>
-
-</div>
-
-
-</section>
-
+        </div>
+    </section>
 {% endblock %}
-
 {% block extra_js %}
-<script>
+    <script>
 document.querySelectorAll(".copy-coupon-btn").forEach(button => {
     button.addEventListener("click", async () => {
         const code = button.dataset.code;
@@ -1978,5 +1713,40 @@ document.querySelectorAll(".copy-coupon-btn").forEach(button => {
         }, 1800);
     });
 });
-</script>
+
+document.querySelectorAll(".wishlist-form").forEach(form => {
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const button = form.querySelector(".wishlist-btn");
+        if (!button || button.disabled) return;
+        button.disabled = true;
+        try {
+            const response = await fetch(form.action, {
+                method: "POST",
+                body: new FormData(form),
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+                credentials: "same-origin"
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Unable to update your wishlist.");
+            }
+            button.textContent = result.in_wishlist ? "♥" : "♡";
+            button.classList.toggle("is-wishlisted", result.in_wishlist);
+            button.title = result.in_wishlist ? "Remove from Wishlist" : "Add to Wishlist";
+            button.setAttribute("aria-label", button.title);
+            button.setAttribute("aria-pressed", String(result.in_wishlist));
+            if (typeof showToast === "function") {
+                showToast(result.in_wishlist ? "Product added to wishlist." : "Product removed from wishlist.", "blue-success");
+            }
+        } catch (error) {
+            if (typeof showToast === "function") {
+                showToast(error.message || "Unable to update your wishlist.", "blue-glass");
+            }
+        } finally {
+            button.disabled = false;
+        }
+    });
+});
+    </script>
 {% endblock %}
