@@ -4,28 +4,51 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('orders', '0003_remove_orderitem_status'),
+        ("orders", "0003_remove_orderitem_status"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='orderitem',
-            name='is_cancelled',
+            model_name="orderitem",
+            name="is_cancelled",
         ),
         migrations.RemoveField(
-            model_name='orderitem',
-            name='is_returned',
+            model_name="orderitem",
+            name="is_returned",
         ),
         migrations.AddField(
-            model_name='orderitem',
-            name='status',
-            field=models.CharField(choices=[('Pending', 'Pending'), ('Shipped', 'Shipped'), ('Out for Delivery', 'Out for Delivery'), ('Delivered', 'Delivered'), ('Cancelled', 'Cancelled'), ('Returned', 'Returned')], default='Pending', max_length=20),
+            model_name="orderitem",
+            name="status",
+            field=models.CharField(
+                choices=[
+                    ("Pending", "Pending"),
+                    ("Shipped", "Shipped"),
+                    ("Out for Delivery", "Out for Delivery"),
+                    ("Delivered", "Delivered"),
+                    ("Cancelled", "Cancelled"),
+                    ("Returned", "Returned"),
+                ],
+                default="Pending",
+                max_length=20,
+            ),
         ),
         migrations.AlterField(
-            model_name='order',
-            name='status',
-            field=models.CharField(choices=[('Pending', 'Pending'), ('Processing', 'Processing'), ('Partially Shipped', 'Partially Shipped'), ('Shipped', 'Shipped'), ('Partially Delivered', 'Partially Delivered'), ('Delivered', 'Delivered'), ('Cancelled', 'Cancelled'), ('Returned', 'Returned')], default='Pending', max_length=20),
+            model_name="order",
+            name="status",
+            field=models.CharField(
+                choices=[
+                    ("Pending", "Pending"),
+                    ("Processing", "Processing"),
+                    ("Partially Shipped", "Partially Shipped"),
+                    ("Shipped", "Shipped"),
+                    ("Partially Delivered", "Partially Delivered"),
+                    ("Delivered", "Delivered"),
+                    ("Cancelled", "Cancelled"),
+                    ("Returned", "Returned"),
+                ],
+                default="Pending",
+                max_length=20,
+            ),
         ),
     ]

@@ -155,11 +155,6 @@ def signup(request):
             }
         )
 
-    return render(
-        request,
-        "signup.html",
-        {"form": form, "referral_notice": referral_notice},
-    )
 
 
 @never_cache
@@ -808,18 +803,15 @@ def change_password(request):
 
             update_session_auth_hash(request, request.user)
 
-            request.session["password_change_success"] = True
+            messages.success(request, "Your password has been changed successfully.")
 
             return redirect("users:change_password")
 
     else:
         form = forms.ChangePasswordForm(user=request.user)
 
-    return render(
-        request,
-        "change_password.html",
-        {"form": form, "password_changed": password_changed},
-    )
+    return render(request, "change_password.html", {"form": form})
+
 
 
 @never_cache
@@ -855,23 +847,21 @@ def add_address(request):
 
             address.user = request.user
 
-            with transaction.atomic():
-                if has_default_address:
-                    address.is_default = False
+            if has_default_address:
+                address.is_default = False
 
-                elif address.is_default:
-                    Address.objects.filter(
-                        user=request.user, is_default=True, is_deleted=False
-                    ).update(is_default=False)
+            elif address.is_default:
+                Address.objects.filter(
+                    user=request.user, is_default=True, is_deleted=False
+                ).update(is_default=False)
 
-                address.save()
+            address.save()
 
             request.session.pop("address_return", None)
 
             messages.success(request, "Address added successfully.")
 
             if return_to == "checkout":
-                request.session["checkout_address_id"] = address.id
                 return redirect("orders:checkout")
 
             return redirect("users:address")

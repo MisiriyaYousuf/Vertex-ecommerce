@@ -22,7 +22,6 @@
     </head>
     <body>
         <div class="signup-card" role="main" aria-label="Sign up form">
-            <div id="signupToastContainer" aria-live="polite" aria-atomic="true"></div>
             <div class="signup-header">
                 <h2>Create Account</h2>
             </div>
@@ -200,23 +199,6 @@
             </form>
             <div id="formFeedback"></div>
         </div>
-        {% if referral_notice %}
-            <script>
-                document.addEventListener("DOMContentLoaded", function () {
-                    const container = document.getElementById("signupToastContainer");
-                    if (!container) return;
-
-                    const toast = document.createElement("div");
-                    toast.className = "signup-toast";
-                    toast.setAttribute("role", "status");
-                    toast.innerHTML = '<div class="signup-toast-body"><i class="fas fa-check-circle" aria-hidden="true"></i><span>Referral code applied. Complete registration to join.</span></div>';
-                    container.appendChild(toast);
-                    window.setTimeout(function () {
-                        toast.remove();
-                    }, 4000);
-                });
-            </script>
-        {% endif %}
         <script src="{% static 'js/signup.js' %}"></script>
     </body>
 </html>

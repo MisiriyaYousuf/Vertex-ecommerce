@@ -1,23 +1,41 @@
+from decimal import Decimal, InvalidOperation
+
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db.models import (
+    Exists,
+    IntegerField,
+    Min,
+    OuterRef,
+    Prefetch,
+    Q,
+    Subquery,
+    Sum,
+    Value,
+)
+from django.db.models.functions import Coalesce
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
-from django.db.models import Exists, OuterRef, Q, Prefetch, Min, Sum, Value, IntegerField, Subquery
-from django.db.models.functions import Coalesce
-from decimal import Decimal, InvalidOperation
-from cart.views import MAX_CART_QUANTITY
+
 from cart.models import Cart, Wishlist
+from cart.views import MAX_CART_QUANTITY
 from customadmin.models import Category
-from .models import Product, ProductVariant,ProductImage,ProductVariantImage
 from offers.services import add_pricing
 
+from .models import Product, ProductImage, ProductVariant, ProductVariantImage
 
-active_variant_stock = ProductVariant.objects.filter(
-    product_id=OuterRef("pk"), is_active=True
-).values("product_id").annotate(total=Sum("quantity")).values("total")
-active_variant_price = ProductVariant.objects.filter(
-    product_id=OuterRef("pk"), is_active=True
-).values("product_id").annotate(minimum=Min("sale_price")).values("minimum")
+active_variant_stock = (
+    ProductVariant.objects.filter(product_id=OuterRef("pk"), is_active=True)
+    .values("product_id")
+    .annotate(total=Sum("quantity"))
+    .values("total")
+)
+active_variant_price = (
+    ProductVariant.objects.filter(product_id=OuterRef("pk"), is_active=True)
+    .values("product_id")
+    .annotate(minimum=Min("sale_price"))
+    .values("minimum")
+)
 
 
 @never_cache
@@ -25,21 +43,22 @@ active_variant_price = ProductVariant.objects.filter(
 def products(request):
 
     available_variant = ProductVariant.objects.filter(
-    product=OuterRef("pk"),
-    is_active=True,
-    quantity__gt=0,
+        product=OuterRef("pk"),
+        is_active=True,
+        quantity__gt=0,
     )
 
     product_list = (
-        Product.objects
-        .filter(
+        Product.objects.filter(
             is_active=True,
             is_deleted=False,
             category__is_trashed=False,
         )
         .annotate(
             has_stock=Exists(available_variant),
-            total_stock=Coalesce(Subquery(active_variant_stock), Value(0), output_field=IntegerField()),
+            total_stock=Coalesce(
+                Subquery(active_variant_stock), Value(0), output_field=IntegerField()
+            ),
             minimum_price=Subquery(active_variant_price),
         )
         .select_related(
@@ -56,30 +75,19 @@ def products(request):
     ).strip()
 
     if search_query:
-
         product_list = product_list.filter(
             Q(name__icontains=search_query)
-            |
-            Q(description__icontains=search_query)
-            |
-            Q(variants__color__icontains=search_query)
-            |
-            Q(variants__size__icontains=search_query)
-            |
-            Q(variants__product_code__icontains=search_query)
-            |
-            Q(category__name__icontains=search_query)
-            |
-            Q(brand__icontains=search_query)
+            | Q(description__icontains=search_query)
+            | Q(variants__color__icontains=search_query)
+            | Q(variants__size__icontains=search_query)
+            | Q(variants__product_code__icontains=search_query)
+            | Q(category__name__icontains=search_query)
+            | Q(brand__icontains=search_query)
         )
 
-    categories = (
-        Category.objects
-        .filter(
-            is_trashed=False,
-        )
-        .order_by("name")
-    )
+    categories = Category.objects.filter(
+        is_trashed=False,
+    ).order_by("name")
     selected_category = request.GET.get("category", "").strip()
     selected_category_name = request.GET.get("category_name", "").strip()
 
@@ -98,7 +106,11 @@ def products(request):
             is_active=True,
             is_deleted=False,
             category__is_trashed=False,
-        ).exclude(brand="").values_list("brand", flat=True).distinct().order_by("brand")
+        )
+        .exclude(brand="")
+        .values_list("brand", flat=True)
+        .distinct()
+        .order_by("brand")
     )
     selected_brand = request.GET.get("brand", "").strip()
     if selected_brand:
@@ -109,12 +121,10 @@ def products(request):
         "",
     ).strip()
 
-
     max_price = request.GET.get(
         "max_price",
         "",
     ).strip()
-
 
     price_filter = Q()
     has_price_filter = False
@@ -135,16 +145,12 @@ def products(request):
         "",
     ).strip()
 
-
     if selected_stock == "in_stock":
-
         product_list = product_list.filter(
             has_stock=True,
         )
 
-
     elif selected_stock == "out_of_stock":
-
         product_list = product_list.filter(
             has_stock=False,
         )
@@ -153,33 +159,23 @@ def products(request):
         "newest",
     ).strip()
 
-
     if selected_sort == "price_low":
-
         product_list = product_list.order_by("minimum_price", "id")
 
-
     elif selected_sort == "price_high":
-
         product_list = product_list.order_by("-minimum_price", "-id")
 
-
     elif selected_sort == "name_asc":
-
         product_list = product_list.order_by(
             "name",
         )
 
-
     elif selected_sort == "name_desc":
-
         product_list = product_list.order_by(
             "-name",
         )
 
-
     else:
-
         product_list = product_list.order_by(
             "-updated_at",
             "-id",
@@ -192,11 +188,9 @@ def products(request):
         6,
     )
 
-
     page_number = request.GET.get(
         "page",
     )
-
 
     products_page = paginator.get_page(
         page_number,
@@ -221,36 +215,28 @@ def products(request):
             add_pricing(product, variant)
             if variant.is_active:
                 priced_variants.append(variant)
-        product.display_variant = min(priced_variants, key=lambda variant: variant.pricing.unit_price) if priced_variants else None
-        product.pricing = product.display_variant.pricing if product.display_variant else None
+        product.display_variant = (
+            min(priced_variants, key=lambda variant: variant.pricing.unit_price)
+            if priced_variants
+            else None
+        )
+        product.pricing = (
+            product.display_variant.pricing if product.display_variant else None
+        )
     context = {
-
         "products": products_page,
-
         "wishlisted_product_ids": wishlisted_product_ids,
-
         "cart_product_ids": cart_product_ids,
-
         "categories": categories,
-
         "brands": brands,
-
         "selected_brand": selected_brand,
-
         "selected_category": selected_category,
-
         "min_price": min_price,
-
         "max_price": max_price,
-
         "selected_stock": selected_stock,
-
         "selected_sort": selected_sort,
-
         "search_query": search_query,
-
     }
-
 
     return render(
         request,
@@ -258,13 +244,13 @@ def products(request):
         context,
     )
 
+
 @never_cache
 @login_required
 def products_details(request, name):
 
     product = (
-        Product.objects
-        .filter(
+        Product.objects.filter(
             name=name,
             is_active=True,
             is_deleted=False,
@@ -291,25 +277,20 @@ def products_details(request, name):
         .get()
     )
 
-    variants = (
-        product.variants
-        .filter(
-            is_active=True,
-        )
-        .prefetch_related(
-            Prefetch(
-                "images",
-                queryset=ProductVariantImage.objects.all().order_by(
-                    "position",
-                    "id",
-                ),
-            )
+    variants = product.variants.filter(
+        is_active=True,
+    ).prefetch_related(
+        Prefetch(
+            "images",
+            queryset=ProductVariantImage.objects.all().order_by(
+                "position",
+                "id",
+            ),
         )
     )
 
     related_products = (
-        Product.objects
-        .filter(
+        Product.objects.filter(
             category=product.category,
             is_active=True,
             is_deleted=False,
@@ -328,30 +309,40 @@ def products_details(request, name):
 
     for variant in variants:
         add_pricing(product, variant)
-    product.display_variant = min(variants, key=lambda variant: variant.pricing.unit_price) if variants else None
-    product.pricing = product.display_variant.pricing if product.display_variant else None
+    product.display_variant = (
+        min(variants, key=lambda variant: variant.pricing.unit_price)
+        if variants
+        else None
+    )
+    product.pricing = (
+        product.display_variant.pricing if product.display_variant else None
+    )
     for related_product in related_products:
         related_variants = [v for v in related_product.variants.all() if v.is_active]
         for variant in related_variants:
             add_pricing(related_product, variant)
-        related_product.display_variant = min(related_variants, key=lambda variant: variant.pricing.unit_price) if related_variants else None
-        related_product.pricing = related_product.display_variant.pricing if related_product.display_variant else None
+        related_product.display_variant = (
+            min(related_variants, key=lambda variant: variant.pricing.unit_price)
+            if related_variants
+            else None
+        )
+        related_product.pricing = (
+            related_product.display_variant.pricing
+            if related_product.display_variant
+            else None
+        )
 
     return render(
         request,
         "products_details.html",
         {
             "product": product,
-
             "is_wishlisted": Wishlist.objects.filter(
                 user=request.user,
                 product=product,
             ).exists(),
-
             "variants": variants,
-
             "related_products": related_products,
-
             "max_cart_quantity": MAX_CART_QUANTITY,
-        }
+        },
     )

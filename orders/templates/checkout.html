@@ -1,13 +1,10 @@
 {% extends "user_base.html" %}
 {% load static %}
-
 {% block title %}
-Checkout
+    Checkout
 {% endblock %}
-
 {% block content %}
-
-<style>
+    <style>
 
 
 .payment-unavailable {
@@ -1342,1038 +1339,505 @@ Checkout
 
 }
 
-</style>
-
-<section class="checkout-page">
-
-<div class="checkout-wrapper">
-
-    <h1 class="checkout-title">
-        Checkout
-    </h1>
-
-
-    <!-- =====================================================
+    </style>
+    <section class="checkout-page">
+        <div class="checkout-wrapper">
+            <h1 class="checkout-title">Checkout</h1>
+            <!-- =====================================================
          FORM ERRORS
     ====================================================== -->
-
-    {% if form.non_field_errors %}
-
-        <div class="form-errors">
-
-            {% for error in form.non_field_errors %}
-
-                <div>
-                    {{ error }}
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
                 </div>
-
-            {% endfor %}
-
-        </div>
-
-    {% endif %}
-
-
-    <!-- =====================================================
+            {% endif %}
+            <!-- =====================================================
          CHECKOUT FORM
     ====================================================== -->
-
-    <form method="POST" id="checkoutForm">
-
-        {% csrf_token %}
-
-
-        <!-- =================================================
+            <form method="post" id="checkoutForm">
+                {% csrf_token %}
+                <!-- =================================================
              MAIN TWO-COLUMN LAYOUT
         ================================================== -->
-
-        <div class="checkout-layout">
-
-
-            <!-- =================================================
+                <div class="checkout-layout">
+                    <!-- =================================================
                  LEFT COLUMN
             ================================================== -->
-
-            <div class="checkout-left">
-
-
-                <!-- =================================================
+                    <div class="checkout-left">
+                        <!-- =================================================
                      1. DELIVERY ADDRESS
                 ================================================== -->
-
-                <div class="checkout-card">
-
-                    <div class="section-header">
-
-                        <div class="section-number">
-                            1
-                        </div>
-
-                        <h3>
-                            Delivery Address
-                        </h3>
-
-                    </div>
-
-
-                    <!-- SELECTED ADDRESS -->
-
-                    <div
-                        class="selected-address"
-                        id="selectedAddress"
-                    >
-
-                        <div class="address-top">
-
-                            <div
-                                class="address-type"
-                                id="selectedAddressType"
-                            >
-
-                                📍
-
-                                <span
-                                    id="selectedAddressTypeText"
-                                >
-
-                                    {% if default_address %}
-                                        {{ default_address.address_type }}
-
-                                    {% elif addresses %}
-                                        {{ addresses.0.address_type }}
-                                    {% endif %}
-
-                                </span>
-
-
-                                <span
-                                    class="default-badge"
-                                    id="selectedDefaultBadge"
-
-                                    {% if not default_address %}
-                                        style="display: none;"
-                                    {% endif %}
-                                >
-
-                                    Default
-
-                                </span>
-
+                        <div class="checkout-card">
+                            <div class="section-header">
+                                <div class="section-number">1</div>
+                                <h3>Delivery Address</h3>
                             </div>
-
-                        </div>
-
-
-                        <div
-                            class="address-name"
-                            id="selectedAddressName"
-                        >
-
-                            {{ request.user.get_full_name }}
-
-                        </div>
-
-
-                        <div
-                            class="address-text"
-                            id="selectedAddressText"
-                        >
-
-                            {% if default_address %}
-
-                                {{ default_address.building }},
-                                {{ default_address.area }}
-
-                                {% if default_address.landmark %}
-
-                                    <br>
-
-                                    {{ default_address.landmark }}
-
-                                {% endif %}
-
-                                <br>
-
-                                {{ default_address.city }},
-                                {{ default_address.state }}
-                                - {{ default_address.pincode }}
-
-                                <br>
-
-                                {{ default_address.country }}
-
-                            {% elif addresses %}
-
-                                {{ addresses.0.building }},
-                                {{ addresses.0.area }}
-
-                                {% if addresses.0.landmark %}
-
-                                    <br>
-
-                                    {{ addresses.0.landmark }}
-
-                                {% endif %}
-
-                                <br>
-
-                                {{ addresses.0.city }},
-                                {{ addresses.0.state }}
-                                - {{ addresses.0.pincode }}
-
-                                <br>
-
-                                {{ addresses.0.country }}
-
-                            {% else %}
-
-                                No address selected.
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <div
-                            class="address-phone"
-                            id="selectedAddressPhone"
-                        >
-
-                            {% if default_address and default_address.phone %}
-
-                                📞 {{ default_address.phone }}
-
-                            {% elif addresses and addresses.0.phone %}
-
-                                📞 {{ addresses.0.phone }}
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <div class="address-actions">
-
-                            <button
-                                type="button"
-                                class="change-address-btn"
-                                onclick="toggleAddresses()"
-                            >
-
-                                Change Address
-
-                            </button>
-
-
-                            <a
-                                href="{% url 'users:add_address' %}?from=checkout"
-                                class="add-address-btn"
-                            >
-
-                                Add New Address
-
-                            </a>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- ADDRESS OPTIONS -->
-
-                    <div
-                        class="address-list"
-                        id="addressList"
-                    >
-
-                        <div class="address-list-title">
-
-                            Select another delivery address
-
-                        </div>
-
-
-                        {% for address in addresses %}
-
-                            <label
-                                class="address-option
-                                {% if default_address and address.id == default_address.id %}
-                                    selected
-                                {% endif %}"
-                                data-address-id="{{ address.id }}"
-                            >
-
-                                <input
-                                    type="radio"
-                                    name="address"
-                                    value="{{ address.id }}"
-
-                                    {% if default_address and address.id == default_address.id %}
-                                        checked
-                                    {% elif not default_address and forloop.first %}
-                                        checked
-                                    {% endif %}
-
-                                    required
-
-                                    onchange="selectAddress(this)"
-                                >
-
-
-                                <span class="address-option-content">
-
-                                    <span class="address-option-title">
-
-                                        {{ address.address_type }}
-
-                                        {% if address.is_default %}
-
-                                            — Default
-
-                                        {% endif %}
-
-                                    </span>
-
-
-                                    <div class="address-option-details">
-
-                                        <strong>
-                                            {{ request.user.get_full_name }}
-                                        </strong>
-
-                                        <br>
-
-                                        {{ address.building }},
-                                        {{ address.area }}
-
-                                        {% if address.landmark %}
-
-                                            <br>
-                                            {{ address.landmark }}
-
-                                        {% endif %}
-
-                                        <br>
-
-                                        {{ address.city }},
-                                        {{ address.state }}
-                                        - {{ address.pincode }}
-
-                                        <br>
-
-                                        {{ address.country }}
-
-                                        {% if address.phone %}
-
-                                            <br>
-
-                                            📞 {{ address.phone }}
-
-                                        {% endif %}
-
+                            <!-- SELECTED ADDRESS -->
+                            <div class="selected-address" id="selectedAddress">
+                                <div class="address-top">
+                                    <div class="address-type" id="selectedAddressType">
+                                        📍
+                                        <span id="selectedAddressTypeText">
+                                            {% if default_address %}
+                                                {{ default_address.address_type }}
+                                            {% elif addresses %}
+                                                {{ addresses.0.address_type }}
+                                            {% endif %}
+                                        </span>
+                                        <span
+                                            class="default-badge"
+                                            id="selectedDefaultBadge"
+                                            {% if not default_address %} style="display: none;" {% endif %}
+                                        >Default</span>
                                     </div>
-
-                                </span>
-
-                            </label>
-
-                        {% endfor %}
-
-                    </div>
-
-
-                    {% if form.address.errors %}
-
-                        <div class="field-error">
-
-                            {% for error in form.address.errors %}
-
-                                {{ error }}
-
-                            {% endfor %}
-
+                                </div>
+                                <div class="address-name" id="selectedAddressName">
+                                    {{ request.user.get_full_name }}
+                                </div>
+                                <div class="address-text" id="selectedAddressText">
+                                    {% if default_address %}
+                                        {{ default_address.building }},
+                                        {{ default_address.area }}
+                                        {% if default_address.landmark %}
+                                            <br>
+                                            {{ default_address.landmark }}
+                                        {% endif %}
+                                        <br>
+                                        {{ default_address.city }},
+                                        {{ default_address.state }}
+                                        - {{ default_address.pincode }}
+                                        <br>
+                                        {{ default_address.country }}
+                                    {% elif addresses %}
+                                        {{ addresses.0.building }},
+                                        {{ addresses.0.area }}
+                                        {% if addresses.0.landmark %}
+                                            <br>
+                                            {{ addresses.0.landmark }}
+                                        {% endif %}
+                                        <br>
+                                        {{ addresses.0.city }},
+                                        {{ addresses.0.state }}
+                                        - {{ addresses.0.pincode }}
+                                        <br>
+                                        {{ addresses.0.country }}
+                                    {% else %}
+                                        No address selected.
+                                    {% endif %}
+                                </div>
+                                <div class="address-phone" id="selectedAddressPhone">
+                                    {% if default_address and default_address.phone %}
+                                        📞 {{ default_address.phone }}
+                                    {% elif addresses and addresses.0.phone %}
+                                        📞 {{ addresses.0.phone }}
+                                    {% endif %}
+                                </div>
+                                <div class="address-actions">
+                                    <button
+                                        type="button"
+                                        class="change-address-btn"
+                                        onclick="toggleAddresses()"
+                                    >Change Address</button>
+                                    <a
+                                        href="{% url 'users:add_address' %}?from=checkout"
+                                        class="add-address-btn"
+                                    >Add New Address</a>
+                                </div>
+                            </div>
+                            <!-- ADDRESS OPTIONS -->
+                            <div class="address-list" id="addressList">
+                                <div class="address-list-title">
+                                    Select another delivery address
+                                </div>
+                                {% for address in addresses %}
+                                    <label
+                                        class="address-option {% if default_address and address.id == default_address.id %} selected {% endif %}"
+                                        data-address-id="{{ address.id }}"
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="address"
+                                            value="{{ address.id }}"
+                                            {% if default_address and address.id == default_address.id %} checked {% elif not default_address and forloop.first %} checked {% endif %}
+                                            required
+                                            onchange="selectAddress(this)"
+                                        >
+                                        <span class="address-option-content">
+                                            <span class="address-option-title">
+                                                {{ address.address_type }}
+                                                {% if address.is_default %}
+                                                    — Default
+                                                {% endif %}
+                                            </span>
+                                            <div class="address-option-details">
+                                                <strong>{{ request.user.get_full_name }}</strong>
+                                                <br>
+                                                {{ address.building }},
+                                                {{ address.area }}
+                                                {% if address.landmark %}
+                                                    <br>
+                                                    {{ address.landmark }}
+                                                {% endif %}
+                                                <br>
+                                                {{ address.city }},
+                                                {{ address.state }}
+                                                - {{ address.pincode }}
+                                                <br>
+                                                {{ address.country }}
+                                                {% if address.phone %}
+                                                    <br>
+                                                    📞 {{ address.phone }}
+                                                {% endif %}
+                                            </div>
+                                        </span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                            {% if form.address.errors %}
+                                <div class="field-error">
+                                    {% for error in form.address.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
                         </div>
-
-                    {% endif %}
-
-                </div>
-
-
-                <!-- =================================================
+                        <!-- =================================================
                      2. PRODUCTS
                 ================================================== -->
-
-                <div class="checkout-card">
-
-                    <div class="section-header">
-
-                        <div class="section-number">
-                            2
-                        </div>
-
-                        <h3>
-                            Your Products
-                        </h3>
-
-                    </div>
-
-
-                    {% for item in cart_items %}
-
-                        <div class="checkout-product">
-
-
-                            <!-- PRODUCT IMAGE -->
-
-                            <div class="checkout-product-image">
-
-                                {% with variant_image=item.variant.images.first %}
-
-                                    {% if variant_image %}
-
-                                        <img
-                                            src="{{ variant_image.image.url }}"
-                                            alt="{{ item.product.name }}"
-                                        >
-
-                                    {% else %}
-
-                                        {% with product_image=item.product.images.first %}
-
-                                            {% if product_image %}
-
+                        <div class="checkout-card">
+                            <div class="section-header">
+                                <div class="section-number">2</div>
+                                <h3>Your Products</h3>
+                            </div>
+                            {% for item in cart_items %}
+                                <div class="checkout-product">
+                                    <!-- PRODUCT IMAGE -->
+                                    <div class="checkout-product-image">
+                                        {% with variant_image=item.variant.images.first %}
+                                            {% if variant_image %}
                                                 <img
-                                                    src="{{ product_image.image.url }}"
+                                                    src="{{ variant_image.image.url }}"
                                                     alt="{{ item.product.name }}"
                                                 >
-
                                             {% else %}
-
-                                                {% if item.product.primary_image %}
-
-                                                    <img
-                                                        src="{{ item.product.primary_image.image.url }}"
-                                                        alt="{{ item.product.name }}"
-                                                    >
-
-                                                {% else %}
-
-                                                    <img
-                                                        src="{% static 'images/no-image.png' %}"
-                                                        alt="No image"
-                                                    >
-
-                                                {% endif %}
-
+                                                {% with product_image=item.product.images.first %}
+                                                    {% if product_image %}
+                                                        <img
+                                                            src="{{ product_image.image.url }}"
+                                                            alt="{{ item.product.name }}"
+                                                        >
+                                                    {% else %}
+                                                        {% if item.product.primary_image %}
+                                                            <img
+                                                                src="{{ item.product.primary_image.image.url }}"
+                                                                alt="{{ item.product.name }}"
+                                                            >
+                                                        {% else %}
+                                                            <img
+                                                                src="{% static 'images/no-image.png' %}"
+                                                                alt="No image"
+                                                            >
+                                                        {% endif %}
+                                                    {% endif %}
+                                                {% endwith %}
                                             {% endif %}
-
                                         {% endwith %}
-
-                                    {% endif %}
-
-                                {% endwith %}
-
-                            </div>
-
-
-                            <!-- PRODUCT INFORMATION -->
-
-                            <div class="checkout-product-info">
-
-                                <div class="checkout-product-name">
-
-                                    {{ item.product.name }}
-
-                                </div>
-
-
-                                {% if item.variant %}
-
-                                    <div class="checkout-product-variant">
-
-                                        {% if item.variant.color %}
-
-                                            Color:
-                                            {{ item.variant.color }}
-
-                                        {% endif %}
-
-
-                                        {% if item.variant.color and item.variant.size %}
-
-                                            &nbsp; • &nbsp;
-
-                                        {% endif %}
-
-
-                                        {% if item.variant.size %}
-
-                                            Size:
-                                            {{ item.variant.size }}
-
-                                        {% endif %}
-
                                     </div>
-
-                                {% endif %}
-
-
-                                <div class="checkout-product-quantity">
-
-                                    Item Count:
-                                    {{ item.quantity }}
-
+                                    <!-- PRODUCT INFORMATION -->
+                                    <div class="checkout-product-info">
+                                        <div class="checkout-product-name">
+                                            {{ item.product.name }}
+                                        </div>
+                                        {% if item.variant %}
+                                            <div class="checkout-product-variant">
+                                                {% if item.variant.color %}
+                                                    Color:
+                                                    {{ item.variant.color }}
+                                                {% endif %}
+                                                {% if item.variant.color and item.variant.size %}
+                                                    &nbsp; • &nbsp;
+                                                {% endif %}
+                                                {% if item.variant.size %}
+                                                    Size:
+                                                    {{ item.variant.size }}
+                                                {% endif %}
+                                            </div>
+                                        {% endif %}
+                                        <div class="checkout-product-quantity">
+                                            Item Count:
+                                            {{ item.quantity }}
+                                        </div>
+                                    </div>
+                                    <!-- PRICE -->
+                                    <div class="checkout-product-price">
+                                        {% if item.pricing.has_discount %}
+                                            ₹{{ item.pricing.unit_price|floatformat:2 }}
+                                            <span class="checkout-product-original-price">
+                                                ₹{{ item.pricing.original_price|floatformat:2 }}
+                                            </span>
+                                        {% else %}
+                                            ₹{{ item.pricing.unit_price|floatformat:2 }}
+                                        {% endif %}
+                                    </div>
                                 </div>
-
-                            </div>
-
-
-                            <!-- PRICE -->
-
-                            <div class="checkout-product-price">
-
-                                {% if item.pricing.has_discount %}
-
-                                    ₹{{ item.pricing.unit_price|floatformat:2 }}
-
-                                    <span class="checkout-product-original-price">
-
-                                        ₹{{ item.pricing.original_price|floatformat:2 }}
-
-                                    </span>
-
-                                {% else %}
-
-                                    ₹{{ item.pricing.unit_price|floatformat:2 }}
-
-                                {% endif %}
-
-                            </div>
-
-                        </div>
-
-                    {% empty %}
-
-                        <div class="checkout-product">
-
-                            <div class="checkout-product-info">
-
-                                <div class="checkout-product-name">
-
-                                    Your cart is empty.
-
+                            {% empty %}
+                                <div class="checkout-product">
+                                    <div class="checkout-product-info">
+                                        <div class="checkout-product-name">
+                                            Your cart is empty.
+                                        </div>
+                                    </div>
                                 </div>
-
-                            </div>
-
+                            {% endfor %}
                         </div>
-
-                    {% endfor %}
-
-                </div>
-
-
-                <!-- =================================================
+                        <!-- =================================================
                      3. PAYMENT METHOD
                 ================================================== -->
-
-                <div class="checkout-card">
-
-                    <div class="section-header">
-
-                        <div class="section-number">
-                            3
-                        </div>
-
-                        <h3>
-                            Payment Method
-                        </h3>
-
-                    </div>
-
-
-                    <div class="payment-methods">
-
-                    <!-- CASH ON DELIVERY -->
-                    <label
-                        class="payment-option
-                            {% if payment_method == 'COD' and total_amount <= 10000 %}
-                                selected
-                            {% endif %}
-                            {% if total_amount > 10000 %}
-                                payment-unavailable
-                            {% endif %}"
-                        {% if total_amount <= 10000 %}
-                            onclick="selectPayment(this)"
-                        {% endif %}
-                    >
-                        <input
-                            class="payment-radio"
-                            type="radio"
-                            name="payment_method"
-                            value="COD"
-                            {% if payment_method == "COD" and total_amount <= 10000 %}
-                                checked
-                            {% endif %}
-                            {% if total_amount > 10000 %}
-                                disabled
-                            {% endif %}
-                            required
-                        >
-
-                        <div class="payment-icon">💵</div>
-
-                        <div class="payment-content">
-                            <div class="payment-title">
-                                Cash on Delivery
+                        <div class="checkout-card">
+                            <div class="section-header">
+                                <div class="section-number">3</div>
+                                <h3>Payment Method</h3>
                             </div>
-
-                            <div class="payment-description">
+                            <div class="payment-methods">
+                                <!-- CASH ON DELIVERY -->
+                                <label
+                                    class="payment-option {% if payment_method == 'COD' and total_amount <= 10000 %} selected {% endif %} {% if total_amount > 10000 %} payment-unavailable {% endif %}"
+                                    {% if total_amount <= 10000 %} onclick="selectPayment(this)" {% endif %}
+                                >
+                                    <input
+                                        class="payment-radio"
+                                        type="radio"
+                                        name="payment_method"
+                                        value="COD"
+                                        {% if payment_method == "COD" and total_amount <= 10000 %} checked {% endif %}
+                                        {% if total_amount > 10000 %} disabled {% endif %}
+                                        required
+                                    >
+                                    <div class="payment-icon">💵</div>
+                                    <div class="payment-content">
+                                        <div class="payment-title">Cash on Delivery</div>
+                                        <div class="payment-description">
+                                            {% if total_amount > 10000 %}
+                                                Unavailable for orders above ₹10,000
+                                            {% else %}
+                                                Pay when your order is delivered
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% if total_amount <= 10000 %}
+                                        <div class="payment-check">✓</div>
+                                    {% endif %}
+                                </label>
                                 {% if total_amount > 10000 %}
-                                    Unavailable for orders above ₹10,000
-                                {% else %}
-                                    Pay when your order is delivered
+                                    <div class="cod-warning">
+                                        <strong>COD unavailable</strong>
+                                        <p>
+                                            Cash on Delivery is not available for orders above ₹10,000.
+                                            Please select Razorpay or Wallet to continue.
+                                        </p>
+                                    </div>
                                 {% endif %}
+                                <!-- WALLET -->
+                                <label
+                                    class="payment-option {% if payment_method == 'WALLET' %}selected{% endif %}"
+                                    onclick="selectPayment(this)"
+                                >
+                                    <input
+                                        class="payment-radio"
+                                        type="radio"
+                                        name="payment_method"
+                                        value="WALLET"
+                                        {% if payment_method == "WALLET" %}checked{% endif %}
+                                    >
+                                    <div class="payment-icon">👛</div>
+                                    <div class="payment-content">
+                                        <div class="payment-title">Wallet</div>
+                                        <div class="payment-description">
+                                            Balance: ₹{{ wallet_balance|floatformat:2 }}
+                                        </div>
+                                    </div>
+                                    <div class="payment-check">✓</div>
+                                </label>
+                                <!-- RAZORPAY -->
+                                <label
+                                    class="payment-option {% if payment_method == 'RAZORPAY' %} selected {% endif %}"
+                                    onclick="selectPayment(this)"
+                                >
+                                    <input
+                                        class="payment-radio"
+                                        type="radio"
+                                        name="payment_method"
+                                        value="RAZORPAY"
+                                        {% if payment_method == "RAZORPAY" %} checked {% endif %}
+                                    >
+                                    <div class="payment-icon">💳</div>
+                                    <div class="payment-content">
+                                        <div class="payment-title">Online Payment</div>
+                                        <div class="payment-description">
+                                            Pay securely using Razorpay
+                                        </div>
+                                    </div>
+                                    <div class="payment-check">✓</div>
+                                </label>
                             </div>
-                        </div>
-
-                        {% if total_amount <= 10000 %}
-                            <div class="payment-check">✓</div>
-                        {% endif %}
-                    </label>
-
-                    {% if total_amount > 10000 %}
-                        <div class="cod-warning">
-                            <strong>COD unavailable</strong>
-                            <p>
-                                Cash on Delivery is not available for orders above ₹10,000.
-                                Please select Razorpay or Wallet to continue.
-                            </p>
-                        </div>
-                    {% endif %}
-
-                        <!-- WALLET -->
-                        <label
-                            class="payment-option {% if payment_method == 'WALLET' %}selected{% endif %}"
-                            onclick="selectPayment(this)"
-                        >
-                            <input
-                                class="payment-radio"
-                                type="radio"
-                                name="payment_method"
-                                value="WALLET"
-                                {% if payment_method == "WALLET" %}checked{% endif %}
-                            >
-                            <div class="payment-icon">👛</div>
-                            <div class="payment-content">
-                                <div class="payment-title">Wallet</div>
-                                <div class="payment-description">
-                                    Balance: ₹{{ wallet_balance|floatformat:2 }}
+                            <!-- PAYMENT INFORMATION -->
+                            <div class="payment-info">
+                                <span id="paymentInfoText">
+                                    {% if payment_method == "RAZORPAY" %}
+                                        You will be redirected to Razorpay
+                                        to complete your payment securely.
+                                    {% elif payment_method == "WALLET" %}
+                                        Pay using your wallet balance of
+                                        ₹{{ wallet_balance|floatformat:2 }}.
+                                    {% else %}
+                                        Pay the total amount when your order
+                                        is delivered.
+                                    {% endif %}
+                                </span>
+                            </div>
+                            {% if form.payment_method.errors %}
+                                <div class="field-error">
+                                    {% for error in form.payment_method.errors %}
+                                        {{ error }}
+                                    {% endfor %}
                                 </div>
-                            </div>
-                            <div class="payment-check">✓</div>
-                        </label>
-
-
-                        <!-- RAZORPAY -->
-
-                        <label
-                            class="payment-option
-                            {% if payment_method == 'RAZORPAY' %}
-                                selected
-                            {% endif %}"
-                            onclick="selectPayment(this)"
-                        >
-
-                            <input
-                                class="payment-radio"
-                                type="radio"
-                                name="payment_method"
-                                value="RAZORPAY"
-
-                                {% if payment_method == "RAZORPAY" %}
-                                    checked
-                                {% endif %}
-                            >
-
-
-                            <div class="payment-icon">
-                                💳
-                            </div>
-
-
-                            <div class="payment-content">
-
-                                <div class="payment-title">
-
-                                    Online Payment
-
-                                </div>
-
-                                <div class="payment-description">
-
-                                    Pay securely using Razorpay
-
-                                </div>
-
-                            </div>
-
-
-                            <div class="payment-check">
-                                ✓
-                            </div>
-
-                        </label>
-
-                    </div>
-
-
-                    <!-- PAYMENT INFORMATION -->
-
-                    <div class="payment-info">
-
-                        <span id="paymentInfoText">
-
-                            {% if payment_method == "RAZORPAY" %}
-
-                                You will be redirected to Razorpay
-                                to complete your payment securely.
-
-                            {% elif payment_method == "WALLET" %}
-
-                                Pay using your wallet balance of
-                                ₹{{ wallet_balance|floatformat:2 }}.
-
-                            {% else %}
-
-                                Pay the total amount when your order
-                                is delivered.
-
                             {% endif %}
-
-                        </span>
-
-                    </div>
-
-
-                    {% if form.payment_method.errors %}
-
-                        <div class="field-error">
-
-                            {% for error in form.payment_method.errors %}
-
-                                {{ error }}
-
-                            {% endfor %}
-
                         </div>
-
-                    {% endif %}
-
-                </div>
-
-            </div>
-
-
-            <!-- =================================================
+                    </div>
+                    <!-- =================================================
                  RIGHT COLUMN — ORDER SUMMARY
             ================================================== -->
-
-            </form>
-
-            <div class="checkout-right">
-
-                <div class="checkout-card summary-card">
-
-                    <h3 class="summary-title">
-                        Order Summary
-                    </h3>
-
-
-                    <!-- QUICK INFORMATION -->
-
-                    <div class="summary-highlight">
-
-                        <div class="highlight-box">
-
-                            <div class="highlight-label">
-                                Items
-                            </div>
-
-                            <div class="highlight-value">
-
-                                {{ total_items }}
-                                item{{ total_items|pluralize }}
-
-                            </div>
-
-                        </div>
-
-
-                        <div class="highlight-box">
-
-                            <div class="highlight-label">
-                                Delivery
-                            </div>
-
-                            <div class="highlight-value">
-
-                                {{ delivery_date|date:"d M Y" }}
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- COUPON -->
-
-                    <div class="coupon-section">
-
-                        <div class="coupon-title">
-
-                            <i class="fas fa-tag"></i>
-                            Have a coupon?
-
-                        </div>
-
-
-                        {% if coupon %}
-
-                            <div class="applied-coupon">
-
-                                <div class="coupon-info">
-
-                                    <span class="coupon-code">
-
-                                        {{ coupon.code }}
-
-                                    </span>
-
-                                    <span class="coupon-applied">
-
-                                        Coupon applied
-
-                                    </span>
-
+                </form>
+                <div class="checkout-right">
+                    <div class="checkout-card summary-card">
+                        <h3 class="summary-title">Order Summary</h3>
+                        <!-- QUICK INFORMATION -->
+                        <div class="summary-highlight">
+                            <div class="highlight-box">
+                                <div class="highlight-label">Items</div>
+                                <div class="highlight-value">
+                                    {{ total_items }}
+                                    item{{ total_items|pluralize }}
                                 </div>
-
-
-                                <form
-                                    method="POST"
-                                    action="{% url 'orders:remove_coupon' %}"
-                                >
-
-                                    {% csrf_token %}
-
-                                    <button
-                                        type="submit"
-                                        class="remove-coupon-btn"
-                                    >
-
-                                        Remove
-
-                                    </button>
-
-                                </form>
-
                             </div>
-
-                        {% else %}
-
-                            <form
-                                method="POST"
-                                action="{% url 'orders:apply_coupon' %}"
-                                class="coupon-form"
-                            >
-
-                                {% csrf_token %}
-
-                                <input
-                                    type="text"
-                                    name="coupon_code"
-                                    placeholder="Enter coupon code"
-                                    maxlength="50"
-                                    required
-                                >
-
-                                <button type="submit">
-
-                                    Apply
-
-                                </button>
-
-                            </form>
-
-                        {% endif %}
-
-                    </div>
-
-
-                    <!-- SUBTOTAL -->
-
-                    <div class="summary-row">
-
-                        <span>
-                            Subtotal
-                        </span>
-
-                        <span>
-                            ₹{{ subtotal|floatformat:2 }}
-                        </span>
-
-                    </div>
-
-
-                    <!-- PRODUCT DISCOUNT -->
-
-                    {% if discount_amount > 0 %}
-
-                        <div class="summary-row discount-row">
-
-                            <span>
-                                Discount
-                            </span>
-
-                            <span>
-                                - ₹{{ discount_amount|floatformat:2 }}
-                            </span>
-
+                            <div class="highlight-box">
+                                <div class="highlight-label">Delivery</div>
+                                <div class="highlight-value">{{ delivery_date|date:"d M Y" }}</div>
+                            </div>
                         </div>
-
-                    {% endif %}
-
-
-                    <!-- COUPON DISCOUNT -->
-
-                    {% if coupon_discount > 0 %}
-
-                        <div class="summary-row coupon-discount-row">
-
-                            <span>
-
-                                Coupon Discount
-
-                                {% if coupon %}
-
-                                    ({{ coupon.code }})
-
-                                {% endif %}
-
-                            </span>
-
-                            <span>
-
-                                - ₹{{ coupon_discount|floatformat:2 }}
-
-                            </span>
-
-                        </div>
-
-                    {% endif %}
-
-
-                    <!-- TAX -->
-
-                    <div class="summary-row">
-
-                        <span>
-                            Tax
-                        </span>
-
-                        <span>
-                            ₹{{ tax|floatformat:2 }}
-                        </span>
-
-                    </div>
-
-
-                    <!-- SHIPPING -->
-                    <div class="summary-row">
-                        <span>Delivery Charge</span>
-                        <span id="shippingChargeValue">
-                            ₹{{ shipping_charge|floatformat:2 }}
-                        </span>
-                    </div>
-
-                    <!-- PAYMENT METHOD -->
-
-                    <div class="summary-row">
-
-                        <span>
-                            Payment Method
-                        </span>
-
-                        <span
-                            class="free-delivery"
-                            id="summaryPaymentMethod"
-                        >
-
-                            {{ payment_method_display }}
-
-                        </span>
-
-                    </div>
-
-
-                    <!-- TOTAL -->
-                    <div class="summary-total">
-                        <span>Total Amount</span>
-                        <span id="totalAmountValue">
-                            ₹{{ total_amount|floatformat:2 }}
-                        </span>
-                    </div>
-
-
-                    <!-- CONTINUE -->
-
-                    <button
-                        type="submit"
-                        class="review-order-btn"
-                        id="continuePaymentButton"
-                        form="checkoutForm"
-                    >
-
-                        <span id="continuePaymentText">
-
-                            {% if payment_method == "RAZORPAY" %}
-
-                                Continue to Payment
-
-                            {% elif payment_method == "WALLET" %}
-
-                                Pay with Wallet
-
+                        <!-- COUPON -->
+                        <div class="coupon-section">
+                            <div class="coupon-title">
+                                <i class="fas fa-tag"></i>
+                                Have a coupon?
+                            </div>
+                            {% if coupon %}
+                                <div class="applied-coupon">
+                                    <div class="coupon-info">
+                                        <span class="coupon-code">{{ coupon.code }}</span>
+                                        <span class="coupon-applied">Coupon applied</span>
+                                    </div>
+                                    <form method="post" action="{% url 'orders:remove_coupon' %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="remove-coupon-btn">
+                                            Remove
+                                        </button>
+                                    </form>
+                                </div>
                             {% else %}
-
-                                Place Order
-
+                                <form
+                                    method="post"
+                                    action="{% url 'orders:apply_coupon' %}"
+                                    class="coupon-form"
+                                >
+                                    {% csrf_token %}
+                                    <input
+                                        type="text"
+                                        name="coupon_code"
+                                        placeholder="Enter coupon code"
+                                        maxlength="50"
+                                        required
+                                    >
+                                    <button type="submit">Apply</button>
+                                </form>
                             {% endif %}
-
-                        </span>
-
-                    </button>
-
-
-                    <div class="secure-note">
-
-                        🔒 Your order information is securely processed.
-
+                        </div>
+                        <!-- SUBTOTAL -->
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span>₹{{ subtotal|floatformat:2 }}</span>
+                        </div>
+                        <!-- PRODUCT DISCOUNT -->
+                        {% if discount_amount > 0 %}
+                            <div class="summary-row discount-row">
+                                <span>Discount</span>
+                                <span>- ₹{{ discount_amount|floatformat:2 }}</span>
+                            </div>
+                        {% endif %}
+                        <!-- COUPON DISCOUNT -->
+                        {% if coupon_discount > 0 %}
+                            <div class="summary-row coupon-discount-row">
+                                <span>
+                                    Coupon Discount
+                                    {% if coupon %}
+                                        ({{ coupon.code }})
+                                    {% endif %}
+                                </span>
+                                <span>- ₹{{ coupon_discount|floatformat:2 }}</span>
+                            </div>
+                        {% endif %}
+                        <!-- TAX -->
+                        <div class="summary-row">
+                            <span>Tax</span>
+                            <span>₹{{ tax|floatformat:2 }}</span>
+                        </div>
+                        <!-- SHIPPING -->
+                        <div class="summary-row">
+                            <span>Delivery Charge</span>
+                            <span id="shippingChargeValue">
+                                ₹{{ shipping_charge|floatformat:2 }}
+                            </span>
+                        </div>
+                        <!-- PAYMENT METHOD -->
+                        <div class="summary-row">
+                            <span>Payment Method</span>
+                            <span class="free-delivery" id="summaryPaymentMethod">
+                                {{ payment_method_display }}
+                            </span>
+                        </div>
+                        <!-- TOTAL -->
+                        <div class="summary-total">
+                            <span>Total Amount</span>
+                            <span id="totalAmountValue">₹{{ total_amount|floatformat:2 }}</span>
+                        </div>
+                        <!-- CONTINUE -->
+                        <button
+                            type="submit"
+                            class="review-order-btn"
+                            id="continuePaymentButton"
+                            form="checkoutForm"
+                        >
+                            <span id="continuePaymentText">
+                                {% if payment_method == "RAZORPAY" %}
+                                    Continue to Payment
+                                {% elif payment_method == "WALLET" %}
+                                    Pay with Wallet
+                                {% else %}
+                                    Place Order
+                                {% endif %}
+                            </span>
+                        </button>
+                        <div class="secure-note">
+                            🔒 Your order information is securely processed.
+                        </div>
                     </div>
-
                 </div>
-
             </div>
-
         </div>
-
-</div>
-
-
-</section>
-
-<script>
+    </section>
+    <script>
 
 /* =========================================================
    ADDRESS DATA
@@ -2984,7 +2448,5 @@ document.addEventListener(
     }
 );
 
-</script>
-
+    </script>
 {% endblock %}
-
