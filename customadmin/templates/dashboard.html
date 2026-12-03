@@ -696,7 +696,7 @@
         <div class="col-6 col-md-4 col-lg-4">
             <div class="stats-card sales">
                 <span class="icon"><i class="fas fa-chart-line text-success"></i></span>
-                <h3>₹ {{ total_sales|default:"0.00" }}</h3>
+                <h3>₹ {{ total_sales|default:"0.00"|floatformat:2 }}</h3>
                 <p>Total Sales</p>
             </div>
         </div>

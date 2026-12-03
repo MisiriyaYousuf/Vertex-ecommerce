@@ -937,37 +937,28 @@
                                                     name="item_id"
                                                     value="{{ item.id }}"
                                                 >
-                                                <select
-                                                    name="status"
-                                                    class="form-select item-status-select"
-                                                    {% if item.status == "Delivered" or item.status == "Cancelled" or item.status == "Returned" %} disabled {% endif %}
-                                                >
-                                                    <option
-                                                        value="Pending"
-                                                        {% if item.status == "Pending" %} selected {% endif %}
-                                                    >Pending</option>
-                                                    <option
-                                                        value="Shipped"
-                                                        {% if item.status == "Shipped" %} selected {% endif %}
-                                                    >Shipped</option>
-                                                    <option
-                                                        value="Out for Delivery"
-                                                        {% if item.status == "Out for Delivery" %} selected {% endif %}
-                                                    >Out for Delivery</option>
-                                                    <option
-                                                        value="Delivered"
-                                                        {% if item.status == "Delivered" %} selected {% endif %}
-                                                    >Delivered</option>
-                                                    <option
-                                                        value="Cancelled"
-                                                        {% if item.status == "Cancelled" %} selected {% endif %}
-                                                    >Cancelled</option>
-                                                    <option
-                                                        value="Returned"
-                                                        {% if item.status == "Returned" %} selected {% endif %}
-                                                    >Returned</option>
-                                                </select>
                                                 {% if item.status != "Delivered" and item.status != "Cancelled" and item.status != "Returned" %}
+                                                    <select
+                                                        name="status"
+                                                        class="form-select item-status-select"
+                                                    >
+                                                        <option
+                                                            value="Pending"
+                                                            {% if item.status == "Pending" %} selected {% endif %}
+                                                        >Pending</option>
+                                                        <option
+                                                            value="Shipped"
+                                                            {% if item.status == "Shipped" %} selected {% endif %}
+                                                        >Shipped</option>
+                                                        <option
+                                                            value="Out for Delivery"
+                                                            {% if item.status == "Out for Delivery" %} selected {% endif %}
+                                                        >Out for Delivery</option>
+                                                        <option
+                                                            value="Delivered"
+                                                            {% if item.status == "Delivered" %} selected {% endif %}
+                                                        >Delivered</option>
+                                                    </select>
                                                     <button
                                                         type="submit"
                                                         class="btn item-update-btn"

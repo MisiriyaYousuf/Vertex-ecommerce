@@ -627,13 +627,12 @@
         padding: 16px;
     }
 
-    .orders-card {
-        overflow-x: auto;
+    .pagination-wrapper {
+        min-width: 0;
+        flex-wrap: wrap;
     }
 
-    .pagination-wrapper {
-        min-width: 650px;
-    }
+    .pagination-nav { flex-wrap: wrap; }
 
 }
 
@@ -977,19 +976,12 @@
                         <!-- PAGE NUMBERS -->
                         {% for page_num in orders.paginator.page_range %}
                             {% if page_num == orders.number %}
-                                <span class="pagination-item active">{{ page_num }}</span>
-                            {% elif page_num == 1 or page_num == orders.paginator.num_pages %}
+                                <span class="pagination-item active" aria-current="page">{{ page_num }}</span>
+                            {% else %}
                                 <a
                                     href="?search={{ search|urlencode }}&status={{ selected_status|urlencode }}&sort={{ selected_sort|urlencode }}&page={{ page_num }}"
                                     class="pagination-item"
                                 >{{ page_num }}</a>
-                            {% elif page_num >= orders.number|add:"-2" and page_num <= orders.number|add:"2" %}
-                                <a
-                                    href="?search={{ search|urlencode }}&status={{ selected_status|urlencode }}&sort={{ selected_sort|urlencode }}&page={{ page_num }}"
-                                    class="pagination-item"
-                                >{{ page_num }}</a>
-                            {% elif page_num == orders.number|add:"-3" or page_num == orders.number|add:"3" %}
-                                <span class="pagination-ellipsis"></span>
                             {% endif %}
                         {% endfor %}
                         <!-- NEXT -->
