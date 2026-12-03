@@ -1115,20 +1115,29 @@
         background-color: #315170 !important;
     }
     body:has(.order-review-page) .main-content { background: transparent !important; }
-    body:has(.order-review-page) .main-content .order-review-page,
-    body:has(.order-review-page) .main-content .order-review-wrapper {
+    body:has(.order-review-page) .main-content .order-review-page {
         border: 0 !important;
         background: transparent !important;
         box-shadow: none !important;
     }
-    body:has(.order-review-page) .main-content .order-review-title { color: #fff !important; }
-    body:has(.order-review-page) .main-content .order-review-subtitle { color: #dce8f1 !important; }
-    body:has(.order-review-page) .main-content .review-card {
+    body:has(.order-review-page) .main-content .order-review-wrapper {
+        width: min(96%, 1400px) !important;
+        margin: 0 auto !important;
+        padding: 28px !important;
         border: 1px solid #c5d4e0 !important;
-        border-radius: 12px !important;
+        border-radius: 14px !important;
         background: #fff !important;
+        box-shadow: 0 8px 24px rgba(38,63,88,.12) !important;
+    }
+    body:has(.order-review-page) .main-content .order-review-title { color: #244766 !important; }
+    body:has(.order-review-page) .main-content .order-review-subtitle { color: #315170 !important; }
+    body:has(.order-review-page) .main-content .order-review-page .review-card:not(.summary-card) {
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
         color: #263f58 !important;
-        box-shadow: 0 5px 16px rgba(38,63,88,.08) !important;
+        box-shadow: none !important;
         -webkit-backdrop-filter: none !important;
         backdrop-filter: none !important;
     }
@@ -1150,6 +1159,22 @@
         background: #eaf1f6 !important;
         border-color: #c5d4e0 !important;
         color: #263f58 !important;
+        box-shadow: none !important;
+    }
+    body:has(.order-review-page) .main-content .order-review-page .delivery-info,
+    body:has(.order-review-page) .main-content .order-review-page .review-product-info {
+        border: 0 !important;
+        background: transparent !important;
+    }
+    body:has(.order-review-page) .main-content .order-review-page .summary-card {
+        border: 1px solid #c5d4e0 !important;
+        border-radius: 10px !important;
+        background: #eaf1f6 !important;
+    }
+    body:has(.order-review-page) .main-content .order-review-page .summary-card :is(.summary-title,.summary-row,.summary-row span,.summary-total,.summary-total span) {
+        background: transparent !important;
+        background-color: transparent !important;
+        background-image: none !important;
         box-shadow: none !important;
     }
     body:has(.order-review-page) .main-content .order-review-page :is(.product-image-area,.product-thumbnail) {
