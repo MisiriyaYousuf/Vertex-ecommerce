@@ -18,6 +18,7 @@ body {
 }
 
 .signup-card {
+    position: relative;
     width: 100%;
     max-width:700px;
     background: #ffffff;
@@ -186,6 +187,48 @@ body {
 
 .error-text i {
     font-size: 0.7rem;
+}
+
+#signupToastContainer {
+    position: absolute;
+    top: -66px;
+    left: 50%;
+    z-index: 5000;
+    width: max-content;
+    min-width: 280px;
+    max-width: calc(100vw - 30px);
+    transform: translateX(-50%);
+}
+
+.signup-toast {
+    overflow: hidden;
+    width: 100%;
+    margin-bottom: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(73, 46, 91, 0.88), rgba(45, 27, 61, 0.82));
+    box-shadow: 0 8px 25px rgba(20, 12, 30, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    color: #fff;
+    animation: signupToastSlideIn 0.3s ease;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.signup-toast-body {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 11px 14px 15px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+.signup-toast-body i { flex: 0 0 auto; }
+
+@keyframes signupToastSlideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 /* Button */
