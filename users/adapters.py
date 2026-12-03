@@ -7,6 +7,7 @@ from .models import UserProfile
 class SocialAccountAdapter(DefaultSocialAccountAdapter):
     def pre_social_login(self, request, sociallogin):
         """Repair profiles for existing social users and welcome them after login."""
+        request._suppress_allauth_login_message = True
         user = sociallogin.user
         if user.pk and not user.is_superuser:
             UserProfile.objects.get_or_create(user=user, defaults={"phone": None})

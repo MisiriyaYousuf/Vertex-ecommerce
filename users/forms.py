@@ -405,7 +405,12 @@ class EditProfileForm(forms.Form):
 
 class AddressForm(forms.ModelForm):
     address_type = forms.ChoiceField(
-        choices=Address.ADDRESS_TYPE_CHOICES, widget=forms.RadioSelect, required=True
+        choices=Address.ADDRESS_TYPE_CHOICES,
+        widget=forms.RadioSelect,
+        required=True,
+        error_messages={
+            "invalid_choice": "Choose Home, Office, Apartment, or Others."
+        },
     )
 
     class Meta:
@@ -435,6 +440,8 @@ class AddressForm(forms.ModelForm):
                     "placeholder": "Enter pincode",
                     "maxlength": "6",
                     "inputmode": "numeric",
+                    "autocomplete": "postal-code",
+                    "title": "Enter a valid 6-digit Indian PIN code starting with 1–9.",
                 }
             ),
             "building": forms.TextInput(
@@ -481,6 +488,9 @@ class AddressForm(forms.ModelForm):
         if not country:
             raise forms.ValidationError("Country is required.")
 
+        if "_" in country:
+            raise forms.ValidationError("Country cannot contain underscores (_).")
+
         if len(country) < 2:
             raise forms.ValidationError("Country must contain at least 2 characters.")
 
@@ -496,14 +506,21 @@ class AddressForm(forms.ModelForm):
         if not pincode:
             raise forms.ValidationError("Pincode is required.")
 
-        if not pincode.isdigit():
+        if "_" in pincode:
+            raise forms.ValidationError(
+                "Pincode cannot contain underscores (_). Enter 6 digits."
+            )
+
+        if not re.fullmatch(r"[0-9]+", pincode):
             raise forms.ValidationError("Pincode must contain only numbers.")
 
         if len(pincode) != 6:
             raise forms.ValidationError("Pincode must be exactly 6 digits.")
 
-        if pincode == "000000":
-            raise forms.ValidationError("Enter a valid pincode")
+        if pincode[0] == "0":
+            raise forms.ValidationError(
+                "Enter a valid 6-digit Indian PIN code starting with a digit from 1 to 9."
+            )
 
         return pincode
 
@@ -513,6 +530,11 @@ class AddressForm(forms.ModelForm):
 
         if not building:
             raise forms.ValidationError("Building or house number is required.")
+
+        if "_" in building:
+            raise forms.ValidationError(
+                "Building or house number cannot contain underscores (_)."
+            )
 
         if len(building) < 2:
             raise forms.ValidationError("Building must contain at least 2 characters.")
@@ -528,6 +550,9 @@ class AddressForm(forms.ModelForm):
 
         if not area:
             raise forms.ValidationError("Area is required.")
+
+        if "_" in area:
+            raise forms.ValidationError("Area cannot contain underscores (_).")
 
         if len(area) < 2:
             raise forms.ValidationError("Area must contain at least 2 characters.")
@@ -547,6 +572,9 @@ class AddressForm(forms.ModelForm):
         if not landmark:
             return ""
 
+        if "_" in landmark:
+            raise forms.ValidationError("Landmark cannot contain underscores (_).")
+
         if len(landmark) < 2:
             raise forms.ValidationError("Landmark must contain at least 2 characters.")
 
@@ -565,6 +593,9 @@ class AddressForm(forms.ModelForm):
         if not city:
             raise forms.ValidationError("City is required.")
 
+        if "_" in city:
+            raise forms.ValidationError("City cannot contain underscores (_).")
+
         if len(city) < 2:
             raise forms.ValidationError("City must contain at least 2 characters.")
 
@@ -579,6 +610,9 @@ class AddressForm(forms.ModelForm):
 
         if not state:
             raise forms.ValidationError("State is required.")
+
+        if "_" in state:
+            raise forms.ValidationError("State cannot contain underscores (_).")
 
         if len(state) < 2:
             raise forms.ValidationError("State must contain at least 2 characters.")

@@ -47,6 +47,7 @@ RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET")
 
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 SOCIALACCOUNT_ADAPTER = "users.adapters.SocialAccountAdapter"
+ACCOUNT_ADAPTER = "users.account_adapter.AccountAdapter"
 CSRF_TRUSTED_ORIGINS = ["https://skier-imprecise-detention.ngrok-free.dev"]
 
 SOCIALACCOUNT_PROVIDERS = {

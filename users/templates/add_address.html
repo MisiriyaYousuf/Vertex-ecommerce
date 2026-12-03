@@ -557,6 +557,28 @@ body:has(.add-address-section) .main-content .default-address {
     background: #eaf1f6 !important;
     color: #263f58 !important;
 }
+body:has(.add-address-section) .main-content .address-type-options .radio-option span {
+    border: 1px solid #9bbbd3 !important;
+    border-radius: 8px !important;
+    background: #eaf1f6 !important;
+    color: #263f58 !important;
+    -webkit-text-fill-color: #263f58 !important;
+}
+body:has(.add-address-section) .main-content .address-type-options .radio-option:hover span {
+    border-color: #315170 !important;
+    background: #dce8f1 !important;
+}
+body:has(.add-address-section) .main-content .address-type-options .radio-option input:checked + span {
+    border-color: #315170 !important;
+    background: #315170 !important;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    box-shadow: 0 0 0 2px rgba(49,81,112,.18) !important;
+}
+body:has(.add-address-section) .main-content .address-type-options .radio-option:focus-within span {
+    outline: 3px solid rgba(49,81,112,.24);
+    outline-offset: 2px;
+}
 body:has(.add-address-section) .main-content .address-form-card form :is(input[type="checkbox"],input[type="radio"]) { accent-color: #315170 !important; }
 body:has(.add-address-section) .main-content :is(.add-address-btn,.cancel-btn) {
     border: 1px solid #315170 !important;
@@ -570,6 +592,19 @@ body:has(.add-address-section) .main-content :is(.add-address-btn,.cancel-btn):h
     border-color: #263f58 !important;
     background: #263f58 !important;
     color: #fff !important;
+}
+body:has(.add-address-section) .main-content .address-form-card .field-error {
+    display: block;
+    margin-top: 6px;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #dc3545 !important;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+    box-shadow: none !important;
 }
 
     </style>
@@ -594,8 +629,13 @@ body:has(.add-address-section) .main-content :is(.add-address-btn,.cancel-btn):h
                     <p>Please provide accurate information for smooth delivery.</p>
                 </div>
                 <!-- FORM -->
-                <form method="post">
+                <form method="post" novalidate>
                     {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="field-error" role="alert">
+                            {% for error in form.non_field_errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+                        </div>
+                    {% endif %}
                     <div class="address-form-grid">
                         <!-- COUNTRY -->
                         <div class="form-group">
@@ -666,10 +706,10 @@ body:has(.add-address-section) .main-content :is(.add-address-btn,.cancel-btn):h
                                     </span>
                                 </label>
                             </div>
+                            {% if form.address_type.errors %}
+                                <div class="field-error" role="alert">{{ form.address_type.errors.0 }}</div>
+                            {% endif %}
                         </div>
-                        {% if form.address_type.errors %}
-                            <div class="field-error">{{ form.address_type.errors.0 }}</div>
-                        {% endif %}
                         <!-- BUILDING -->
                         <div class="form-group full-width">
                             <label for="building">
