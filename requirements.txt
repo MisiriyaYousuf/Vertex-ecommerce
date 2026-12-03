@@ -6,9 +6,11 @@ cryptography==50.0.0
 distlib==0.3.8
 Django==5.1
 django-allauth==65.19.1
+et_xmlfile==2.0.0
 filelock==3.15.4
 idna==3.10
 oauthlib==3.3.1
+openpyxl==3.1.5
 pbr==6.1.0
 pillow==11.0.0
 platformdirs==4.2.2
