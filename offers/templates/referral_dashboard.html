@@ -108,6 +108,20 @@
         background: #315170 !important;
         color: #fff !important;
     }
+    .referrals-page .referral-copy-btn {
+        transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+    body:has(.referrals-page) .main-content .referral-card .referral-copy-btn:hover {
+        border-color: #1f3448 !important;
+        background: #1f3448 !important;
+        color: #fff !important;
+        box-shadow: 0 4px 10px rgba(38,63,88,.22);
+        transform: translateY(-1px);
+    }
+    .referrals-page .referral-copy-btn:focus-visible {
+        outline: 3px solid rgba(49,81,112,.35);
+        outline-offset: 2px;
+    }
     body:has(.referrals-page) .main-content .referral-card .referral-table th {
         border-bottom: 1px solid #9bbbd3 !important;
         background: #eaf1f6 !important;
@@ -130,18 +144,18 @@
                     readonly
                 >
                 <button
-                    class="btn btn-light"
+                    class="btn btn-light referral-copy-btn"
                     type="button"
-                    onclick="copyValue('referral-code')"
+                    onclick="copyValue('referral-code', this)"
                 >Copy code</button>
             </div>
             <label class="form-label" for="referral-link">Your invitation link</label>
             <div class="input-group">
                 <input id="referral-link" class="form-control" value="{{ invite_url }}" readonly>
                 <button
-                    class="btn btn-light"
+                    class="btn btn-light referral-copy-btn"
                     type="button"
-                    onclick="copyValue('referral-link')"
+                    onclick="copyValue('referral-link', this)"
                 >Copy link</button>
             </div>
         </div>
@@ -179,9 +193,41 @@
         </div>
     </div>
     <script>
-function copyValue(id) {
+async function copyValue(id, button) {
     const input = document.getElementById(id);
-    navigator.clipboard.writeText(input.value);
+    if (!input) return;
+
+    try {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+            try {
+                await navigator.clipboard.writeText(input.value);
+                copied = true;
+            } catch (error) {
+                // Use the fallback below when clipboard permission is unavailable.
+            }
+        }
+
+        if (!copied) {
+            const temporaryInput = document.createElement("textarea");
+            temporaryInput.value = input.value;
+            temporaryInput.setAttribute("readonly", "");
+            temporaryInput.style.position = "fixed";
+            temporaryInput.style.opacity = "0";
+            document.body.appendChild(temporaryInput);
+            temporaryInput.select();
+            copied = document.execCommand("copy");
+            temporaryInput.remove();
+            if (!copied) throw new Error("Copy command was not successful");
+        }
+
+        const originalText = button.textContent;
+        button.textContent = "Copied!";
+        window.setTimeout(() => { button.textContent = originalText; }, 1600);
+    } catch (error) {
+        button.textContent = "Copy failed";
+        window.setTimeout(() => { button.textContent = id === "referral-code" ? "Copy code" : "Copy link"; }, 1600);
+    }
 }
     </script>
 {% endblock %}

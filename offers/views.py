@@ -183,7 +183,10 @@ def referral_dashboard(request):
 
 @never_cache
 def referral_signup(request, token):
+    if request.user.is_authenticated:
+        return redirect("users:home")
+
     profile = get_object_or_404(ReferralProfile, token=token)
     request.session["signup_referral_code"] = profile.code
-    messages.success(request, "Referral code applied. Complete registration to join.")
+    request.session["signup_referral_notice"] = True
     return redirect("users:signup")
