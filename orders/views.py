@@ -11,9 +11,9 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.http import Http404, HttpResponse, HttpResponseNotAllowed, JsonResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
@@ -44,7 +44,6 @@ from wallet.forms import ReturnRequestForm
 from wallet.models import CancellationRequest, ReturnRequest, Wallet
 from wallet.services import (
     approve_cancellation_request,
-    approve_return_request,
     debit_wallet_for_order,
     get_wallet,
 )
@@ -84,6 +83,9 @@ def update_status(order):
         for status in statuses
     ):
         order.status = "Delivered"
+
+    elif any(status == "Out for Delivery" for status in statuses):
+        order.status = "Out for Delivery"
 
     elif any(status == "Delivered" for status in statuses):
         order.status = "Partially Delivered"
@@ -375,6 +377,12 @@ def checkout(request):
 
     if default_address is None:
         default_address = addresses.first()
+
+    checkout_address_id = request.session.get("checkout_address_id")
+    if checkout_address_id:
+        selected_address = addresses.filter(id=checkout_address_id).first()
+        if selected_address:
+            default_address = selected_address
 
     subtotal = Decimal("0.00")
     discount_amount = Decimal("0.00")
@@ -2197,6 +2205,11 @@ def order_success(request):
 
         return redirect("orders:order_list")
 
+    user_order_number = Order.objects.filter(
+        user=request.user,
+        id__lte=order.id,
+    ).count()
+
     for item in order.items.all():
         item.purchase_label = get_purchase_label(
             item.product,
@@ -2210,6 +2223,7 @@ def order_success(request):
         "order_success.html",
         {
             "order": order,
+            "user_order_number": user_order_number,
         },
     )
 
@@ -2658,6 +2672,11 @@ def order_list(request):
     page_obj = paginator.get_page(page_number)
 
     for order in page_obj:
+        order.user_order_number = Order.objects.filter(
+            user=request.user,
+            id__lte=order.id,
+        ).count()
+
         for item in order.items.all():
             item.display_status = item.status or order.status
 
@@ -2737,6 +2756,11 @@ def view_order(request, order_id=None):
 
     if not order:
         raise Http404("Order not found.")
+
+    order.user_order_number = Order.objects.filter(
+        user=request.user,
+        id__lte=order.id,
+    ).count()
 
     for item in order.items.all():
         if item.status == "Returned":
@@ -2822,14 +2846,22 @@ def view_order(request, order_id=None):
         and cancellable_items.exists()
     )
 
-    returnable_items = order.items.exclude(
-        status__in=[
-            "Cancelled",
-            "Returned",
-        ]
-    )
-
-    can_return_order = order.status == "Delivered" and returnable_items.exists()
+    returnable_items = order.items.filter(status="Delivered")
+    active_return_statuses = [
+        status for status, _label in ReturnRequest.STATUS_CHOICES
+        if status != ReturnRequest.REJECTED
+    ]
+    can_return_order = False
+    for returnable_item in returnable_items:
+        reserved = returnable_item.return_request.filter(
+            status__in=active_return_statuses
+        ).aggregate(total=Sum("quantity"))["total"] or 0
+        if (
+            reserved < returnable_item.quantity
+            and ReturnRequest.is_item_return_eligible(returnable_item)
+        ):
+            can_return_order = True
+            break
 
     context = {
         "order": order,
@@ -3001,6 +3033,11 @@ def cancellation_success(request):
 
         return redirect("orders:order_list")
 
+    order.user_order_number = Order.objects.filter(
+        user=request.user,
+        id__lte=order.id,
+    ).count()
+
     request.session.pop("last_cancelled_order_id", None)
 
     return render(
@@ -3046,14 +3083,13 @@ def return_order(request):
 
         return redirect("orders:order_list")
 
-    if order.status != "Delivered":
-        messages.error(request, "Only delivered products can be returned.")
-
-        return redirect("orders:order_list")
+    order.user_order_number = Order.objects.filter(
+        user=request.user,
+        id__lte=order.id,
+    ).count()
 
     returnable_items = list(
         OrderItem.objects.filter(order=order, status="Delivered")
-        .exclude(return_request__status=ReturnRequest.PENDING)
         .select_related(
             "product",
             "variant",
@@ -3063,6 +3099,19 @@ def return_order(request):
             "variant__images",
         )
     )
+
+    active_statuses = [status for status, _label in ReturnRequest.STATUS_CHOICES
+                        if status != ReturnRequest.REJECTED]
+    eligible_items = []
+    for item in returnable_items:
+        reserved = ReturnRequest.objects.filter(
+            order_item=item, status__in=active_statuses
+        ).aggregate(total=Sum("quantity"))["total"] or 0
+        item.returnable_quantity = item.quantity - reserved
+        item.return_eligible = ReturnRequest.is_item_return_eligible(item)
+        if item.returnable_quantity > 0 and item.return_eligible:
+            eligible_items.append(item)
+    returnable_items = eligible_items
 
     if not returnable_items:
         messages.error(request, "There are no products available for return.")
@@ -3137,6 +3186,7 @@ def return_order(request):
         )
 
     return_reason = return_form.cleaned_data["return_reason"]
+    description = return_form.cleaned_data["description"]
     requested_any = False
 
     for item_id in selected_items:
@@ -3156,33 +3206,23 @@ def return_order(request):
 
         if not item:
             continue
-
-        return_request, created = ReturnRequest.objects.get_or_create(
-            order_item=item,
-            defaults={"reason": return_reason},
-        )
-        if not created and return_request.status == ReturnRequest.REJECTED:
-            return_request.reason = return_reason
-            return_request.status = ReturnRequest.PENDING
-            return_request.reviewed_by = None
-            return_request.reviewed_at = None
-            return_request.review_note = ""
-            return_request.save(
-                update_fields=[
-                    "reason",
-                    "status",
-                    "reviewed_by",
-                    "reviewed_at",
-                    "review_note",
-                ]
-            )
-        elif not created:
+        try:
+            quantity = int(request.POST.get(f"quantity_{item.pk}", "1"))
+        except (TypeError, ValueError):
             continue
-        approved, _message = approve_return_request(
-            return_request.pk,
-            admin_user=None,
+        reserved = ReturnRequest.objects.filter(
+            order_item=item, status__in=active_statuses
+        ).aggregate(total=Sum("quantity"))["total"] or 0
+        if quantity < 1 or quantity > item.quantity - reserved:
+            continue
+        if not ReturnRequest.is_item_return_eligible(item):
+            continue
+        ReturnRequest.objects.create(
+            order=order, order_item=item, user=request.user,
+            reason=return_reason, description=description,
+            quantity=quantity,
         )
-        requested_any = requested_any or approved
+        requested_any = True
 
     if not requested_any:
         messages.error(request, "No valid products were selected for return.")
@@ -3200,10 +3240,48 @@ def return_order(request):
 
     messages.success(
         request,
-        "The selected return was processed. Any eligible refund was credited to your wallet.",
+        "Your return request was submitted and is pending review.",
     )
 
     return redirect("orders:return_success")
+
+
+@login_required
+@never_cache
+def my_returns(request):
+    returns = ReturnRequest.objects.filter(
+        user=request.user
+    ).select_related("order_item__order", "order_item__product").order_by("-requested_at")
+    return_requests = Paginator(returns, 4).get_page(request.GET.get("page"))
+    visible_requests = list(return_requests.object_list)
+    visible_order_ids = {item.order_id for item in visible_requests}
+    order_number_by_id = {}
+    if visible_order_ids:
+        user_order_ids = Order.objects.filter(
+            user=request.user, id__lte=max(visible_order_ids)
+        ).order_by("id").values_list("id", flat=True)
+        for number, order_id in enumerate(user_order_ids, start=1):
+            if order_id in visible_order_ids:
+                order_number_by_id[order_id] = number
+    for item in visible_requests:
+        item.user_order_number = order_number_by_id[item.order_id]
+    return render(request, "my_returns.html", {"return_requests": return_requests})
+
+
+@login_required
+@never_cache
+def return_details(request, return_id):
+    return_request = get_object_or_404(
+        ReturnRequest.objects.select_related("order_item__order", "order_item__product"),
+        return_id=return_id, user=request.user,
+    )
+    user_order_number = Order.objects.filter(
+        user=request.user, id__lte=return_request.order_id
+    ).count()
+    return render(request, "return_details.html", {
+        "return_request": return_request,
+        "user_order_number": user_order_number,
+    })
 
 
 @login_required
@@ -3237,11 +3315,19 @@ def return_success(request):
 
         return redirect("orders:order_list")
 
+    order.user_order_number = Order.objects.filter(
+        user=request.user,
+        id__lte=order.id,
+    ).count()
+
+    user_order_number = order.user_order_number
+
     return render(
         request,
         "return_success.html",
         {
             "order": order,
+            "user_order_number": user_order_number,
         },
     )
 

@@ -1882,7 +1882,7 @@ body {
         </style>
     </head>
     <body
-        class="{% if request.path == '/home/' %}home-page{% elif request.resolver_match.url_name == 'products' %}products-page-body{% elif request.resolver_match.url_name == 'products_details' %}product-detail-page-body{% elif request.resolver_match.url_name == 'checkout' %}checkout-page-body customer-blue-page{% elif request.resolver_match.url_name == 'cart' or request.path == '/cart/cart_view/' %}cart-page-body customer-blue-page{% elif request.resolver_match.url_name == 'wishlist_view' or request.resolver_match.url_name == 'user_profile' or request.resolver_match.url_name == 'edit_profile' or request.path == '/wallet/' or request.resolver_match.url_name == 'order_list' or request.resolver_match.url_name == 'cancellation_success' %}customer-blue-page{% endif %}"
+        class="{% if request.path == '/home/' %}home-page{% elif request.resolver_match.url_name == 'products' %}products-page-body{% elif request.resolver_match.url_name == 'products_details' %}product-detail-page-body{% elif request.resolver_match.url_name == 'checkout' %}checkout-page-body customer-blue-page{% elif request.resolver_match.url_name == 'cart' or request.path == '/cart/cart_view/' %}cart-page-body customer-blue-page{% elif request.resolver_match.url_name == 'return_order' or request.resolver_match.url_name == 'return_success' %}return-page-body customer-blue-page{% elif request.resolver_match.url_name == 'wishlist_view' or request.resolver_match.url_name == 'user_profile' or request.resolver_match.url_name == 'edit_profile' or request.path == '/wallet/' or request.resolver_match.url_name == 'order_list' or request.resolver_match.url_name == 'cancellation_success' %}customer-blue-page{% endif %}"
     >
         <!-- =====================================================
      HEADER
@@ -2040,6 +2040,12 @@ body {
                                             >
                                                 <i class="fas fa-box"></i>
                                                 <span>My Orders</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" href="{% url 'orders:my_returns' %}">
+                                                <i class="fas fa-rotate-left"></i>
+                                                <span>My Returns</span>
                                             </a>
                                         </li>
                                         <li>
@@ -3429,14 +3435,22 @@ body {
     body:has(.profile-page),
     body:has(.edit-profile-section),
     body:has(.orders-page),
-    body:has(.order-detail-page) {
+    body:has(.order-detail-page),
+    body:has(.return-page),
+    body:has(.return-success-page),
+    body.return-page-body {
         background: url("{% static 'images/hero.png' %}") center center / cover fixed no-repeat !important;
+        background-image: url("{% static 'images/hero.png' %}") !important;
+        background-blend-mode: normal !important;
         background-color: #315170 !important;
     }
     body:has(.profile-page) .main-content,
     body:has(.edit-profile-section) .main-content,
     body:has(.orders-page) .main-content,
-    body:has(.order-detail-page) .main-content { background: transparent !important; }
+    body:has(.order-detail-page) .main-content,
+    body:has(.return-page) .main-content,
+    body:has(.return-success-page) .main-content,
+    body.return-page-body .main-content { background: transparent !important; }
     body.customer-blue-page .main-content .status,
     body.customer-blue-page .main-content .badge { color: inherit; }
     body.customer-blue-page .main-content .success-page {
@@ -3462,6 +3476,11 @@ body {
         border-color: #c5d4e0 !important;
         background: #fff !important;
         color: #315170 !important;
+    }
+    body.customer-blue-page .main-content .return-success-page .order-number,
+    body.customer-blue-page .main-content .return-success-page .order-number strong {
+        color: #263f58 !important;
+        -webkit-text-fill-color: #263f58 !important;
     }
     body.customer-blue-page .main-content .success-card .view-orders-btn {
         border-color: #315170 !important;

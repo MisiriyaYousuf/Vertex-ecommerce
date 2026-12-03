@@ -112,6 +112,8 @@ class OrderItem(models.Model):
         max_length=20, choices=ITEM_STATUS_CHOICES, default="Pending"
     )
 
+    delivered_at = models.DateTimeField(null=True, blank=True)
+
     cancellation_reason = models.TextField(blank=True, null=True)
 
     return_reason = models.TextField(blank=True, null=True)

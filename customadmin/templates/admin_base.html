@@ -337,10 +337,10 @@
             </a>
             <a
                 href="{% url 'customadmin:refund_request_management' %}"
-                class="nav-link {% if request.resolver_match.url_name == 'refund_request_management' %}active{% endif %}"
+                class="nav-link {% if request.resolver_match.url_name == 'refund_request_management' or request.resolver_match.url_name == 'admin_return_detail' %}active{% endif %}"
             >
                 <i class="fas fa-rotate-left"></i>
-                <span>Refund Requests</span>
+                <span>Return Requests</span>
             </a>
             <a href="{% url 'customadmin:inventory_management' %}" class="nav-link">
                 <i class="fas fa-boxes-stacked"></i>

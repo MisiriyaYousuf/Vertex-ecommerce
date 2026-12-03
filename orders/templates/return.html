@@ -370,6 +370,7 @@ body:has(.return-page) .main-content { background: transparent !important; }
     .product-id,.product-description,.product-meta,.product-price,.reason-label,
     .empty-return-message) {
     color: #263f58 !important;
+    -webkit-text-fill-color: #263f58 !important;
 }
 
 .main-content .return-page .order-info-label,
@@ -534,7 +535,7 @@ body:has(.return-page) .main-content { background: transparent !important; }
             <div class="order-info-row">
                 <div class="order-info-item">
                     <div class="order-info-label">Order ID</div>
-                    <div class="order-info-value">{{ order.id }}</div>
+                    <div class="order-info-value">{{ order.user_order_number }}</div>
                 </div>
                 <div class="order-info-item">
                     <div class="order-info-label">Order Status</div>
@@ -547,6 +548,7 @@ body:has(.return-page) .main-content { background: transparent !important; }
     ====================================================== -->
         <form method="post">
             {% csrf_token %}
+            <input type="hidden" name="order_id" value="{{ order.id }}">
             <!-- =================================================
              PRODUCTS
         ================================================== -->
@@ -594,7 +596,8 @@ body:has(.return-page) .main-content { background: transparent !important; }
                                  PRODUCT / VARIANT META
                             ============================== -->
                                 <div class="product-meta">
-                                    <span>Quantity: {{ item.quantity }}</span>
+                                    <span>Available to return: {{ item.returnable_quantity }} of {{ item.quantity }}</span>
+                                    <input type="number" name="quantity_{{ item.id }}" min="1" max="{{ item.returnable_quantity }}" value="{{ item.returnable_quantity }}" aria-label="Return quantity">
                                     {% if item.variant %}
                                         <!-- =====================
                                          VARIANT
@@ -635,18 +638,15 @@ body:has(.return-page) .main-content { background: transparent !important; }
                 <label for="return_reason" class="reason-label">Return Reason</label>
                 <select name="return_reason" id="return_reason" class="reason-select" required>
                     <option value="">Select a reason</option>
-                    <option value="Product damaged">Product damaged</option>
-                    <option value="Wrong product received">Wrong product received</option>
-                    <option value="Product is defective">Product is defective</option>
-                    <option value="Product does not match description">
-                        Product does not match description
-                    </option>
-                    <option value="Received different size or color">
-                        Received different size or color
-                    </option>
-                    <option value="Changed my mind">Changed my mind</option>
-                    <option value="Other">Other</option>
+                    <option value="DAMAGED">Damaged Product</option>
+                    <option value="WRONG_ITEM">Wrong Product</option>
+                    <option value="DEFECTIVE">Defective Product</option>
+                    <option value="NOT_AS_DESCRIBED">Not as Described</option>
+                    <option value="SIZE_ISSUE">Size Issue</option>
+                    <option value="OTHER">Other</option>
                 </select>
+                <label for="return-description" class="reason-label" style="margin-top:16px;">Additional details</label>
+                <textarea id="return-description" name="description" rows="4" maxlength="2000" class="reason-select" placeholder="Tell us more about the return"></textarea>
                 <!-- =================================================
                  ACTION BUTTONS
             ================================================== -->

@@ -1,0 +1,52 @@
+{% extends "user_base.html" %}
+{% load static %}
+{% block title %}{{ return_request.return_id }}{% endblock %}
+{% block content %}
+<style>
+.return-details-page { width:92%; max-width:900px; margin:42px auto 60px; padding:0; color:#263f58; }
+.return-details-card { padding:26px; border:1px solid #c5d4e0; border-radius:12px; background:#fff; box-shadow:0 5px 16px rgba(38,63,88,.08); }
+.return-details-header { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; padding-bottom:18px; margin-bottom:20px; border-bottom:1px solid #c5d4e0; }
+.return-details-eyebrow { display:flex; align-items:center; gap:7px; margin-bottom:7px; color:#587795; font-size:10px; font-weight:750; letter-spacing:.8px; text-transform:uppercase; }
+.return-details-heading { margin:0; color:#263f58; font-size:25px; font-weight:700; }
+.return-details-date { margin:6px 0 0; color:#6f8193; font-size:12px; }
+.return-details-status { display:inline-flex; flex-shrink:0; align-items:center; padding:6px 10px; border:1px solid #9bbbd3; border-radius:20px; background:#dce8f1; color:#315170; font-size:11px; font-weight:700; }
+.return-details-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.return-detail-field { min-height:68px; padding:12px 14px; border:1px solid #d7e2ea; border-radius:9px; background:#f6f9fb; }
+.return-detail-label { display:block; margin-bottom:5px; color:#6f8193; font-size:10px; font-weight:750; letter-spacing:.5px; text-transform:uppercase; }
+.return-detail-value { color:#263f58; font-size:12px; font-weight:600; line-height:1.55; overflow-wrap:anywhere; }
+.return-detail-message { padding:13px 15px; border:1px solid #d7e2ea; border-radius:9px; background:#f6f9fb; color:#344454; font-size:12px; line-height:1.65; }
+.return-detail-message strong { display:block; margin-bottom:4px; color:#315170; font-size:10px; letter-spacing:.5px; text-transform:uppercase; }
+.return-detail-message.rejection { border-color:#e2c7ca; background:#fbf4f5; }
+.return-details-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:20px; }
+.return-details-back { display:inline-flex; min-height:36px; align-items:center; justify-content:center; gap:7px; padding:8px 13px; border:1px solid #315170; border-radius:8px; background:#315170; color:#fff !important; -webkit-text-fill-color:#fff !important; font-size:11px; font-weight:700; text-decoration:none; transition:all .18s ease; }
+.return-details-back:hover { border-color:#263f58; background:#263f58; color:#fff !important; -webkit-text-fill-color:#fff !important; transform:translateY(-1px); }
+.return-refund { color:#315170; font-size:13px; font-weight:750; }
+body:has(.return-details-page) { background:url("{% static 'images/hero.png' %}") center center / cover fixed no-repeat !important; background-color:#315170 !important; }
+body:has(.return-details-page) .main-content { background:transparent !important; }
+@media(max-width:600px) { .return-details-page { width:94%; margin:24px auto 40px; } .return-details-card { padding:20px 16px; } .return-details-header { flex-direction:column; } .return-details-heading { font-size:22px; } .return-details-grid { grid-template-columns:1fr; } .return-details-actions { align-items:stretch; flex-direction:column; } .return-details-back { width:100%; } }
+</style>
+<main class="return-details-page">
+  <section class="return-details-card">
+    <header class="return-details-header">
+      <div>
+        <div class="return-details-eyebrow"><i class="fas fa-rotate-left"></i> My Returns</div>
+        <h1 class="return-details-heading">Return request {{ return_request.return_id }}</h1>
+        <p class="return-details-date">Submitted {{ return_request.requested_at|date:"d M Y, H:i" }}</p>
+      </div>
+      <span class="return-details-status">{{ return_request.get_status_display }}</span>
+    </header>
+    <div class="return-details-grid">
+      <div class="return-detail-field"><span class="return-detail-label">Order</span><div class="return-detail-value">{{ user_order_number }}</div></div>
+      <div class="return-detail-field"><span class="return-detail-label">Product and quantity</span><div class="return-detail-value">{{ return_request.order_item.product_name }} × {{ return_request.quantity }}</div></div>
+      <div class="return-detail-field"><span class="return-detail-label">Reason</span><div class="return-detail-value">{{ return_request.get_reason_display }}</div></div>
+      {% if return_request.description %}<div class="return-detail-field"><span class="return-detail-label">Your description</span><div class="return-detail-value">{{ return_request.description }}</div></div>{% endif %}
+    </div>
+    {% if return_request.status == "REJECTED" %}<div class="return-detail-message rejection mt-3"><strong>Rejection reason</strong>{{ return_request.admin_note }}</div>{% endif %}
+    {% if return_request.status != "PENDING" and return_request.status != "REJECTED" and return_request.status != "REFUNDED" and return_request.status != "COMPLETED" and return_request.return_instructions %}<div class="return-detail-message mt-3"><strong>Return instructions</strong>{{ return_request.return_instructions|linebreaksbr }}</div>{% endif %}
+    <div class="return-details-actions">
+      {% if return_request.refund_amount %}<div class="return-refund">Refund amount: ₹{{ return_request.refund_amount|floatformat:2 }}</div>{% else %}<span></span>{% endif %}
+      <a class="return-details-back" href="{% url 'orders:my_returns' %}"><i class="fas fa-arrow-left"></i> Back to My Returns</a>
+    </div>
+  </section>
+</main>
+{% endblock %}
