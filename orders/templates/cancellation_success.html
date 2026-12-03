@@ -1,8 +1,6 @@
 {% extends "user_base.html" %}
-
 {% block content %}
-
-<style>
+    <style>
     .success-page {
         min-height: 65vh;
 
@@ -123,46 +121,17 @@
         background: rgba(255,255,255,0.13);
         border-color: rgba(255,255,255,0.24);
     }
-</style>
-
-<div class="success-page">
-
-
-<div class="success-card">
-
-    <div class="success-icon">
-        ✓
+    </style>
+    <div class="success-page">
+        <div class="success-card">
+            <div class="success-icon">✓</div>
+            <h1>Cancellation Complete</h1>
+            <p>
+                The selected items have been cancelled. Any eligible refund has been credited to your wallet.
+            </p>
+            <div class="order-number">Order {{ order.user_order_number }}</div>
+            <br>
+            <a href="{% url 'orders:order_list' %}" class="view-orders-btn">View Orders</a>
+        </div>
     </div>
-
-
-    <h1>
-        Cancellation Complete
-    </h1>
-
-
-    <p>
-        The selected items have been cancelled. Any eligible refund has been credited to your wallet.
-    </p>
-
-
-    <div class="order-number">
-        Order #{{ order.id }}
-    </div>
-
-
-    <br>
-
-
-    <a
-        href="{% url 'orders:order_list' %}"
-        class="view-orders-btn"
-    >
-        View Orders
-    </a>
-
-</div>
-
-
-</div>
-
 {% endblock %}
