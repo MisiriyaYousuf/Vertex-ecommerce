@@ -216,6 +216,49 @@
     line-height: 1.5;
 }
 
+.crop-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(12, 18, 28, .72);
+}
+
+.crop-dialog[hidden] { display: none; }
+
+.crop-panel {
+    width: min(100%, 430px);
+    padding: 22px;
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 16px;
+    background: #fff;
+    color: #263f58;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+}
+
+.crop-panel h3 { margin: 0 0 6px; font-size: 20px; }
+.crop-panel p { margin: 0 0 14px; color: #60758a; font-size: 13px; }
+
+.crop-canvas {
+    display: block;
+    width: min(100%, 320px);
+    aspect-ratio: 1;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: #e8eef3;
+    cursor: grab;
+    touch-action: none;
+}
+
+.crop-canvas:active { cursor: grabbing; }
+.crop-zoom { display: grid; gap: 6px; margin-bottom: 18px; font-size: 13px; }
+.crop-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.crop-actions button { padding: 9px 14px; border: 0; border-radius: 8px; cursor: pointer; }
+.crop-cancel { background: #e8eef3; color: #263f58; }
+.crop-apply { background: #315170; color: #fff; }
+
 
 /* ========================================
    SIDEBAR MENU
@@ -847,6 +890,21 @@ textarea.form-control {
                                     Save Changes
                                 </button>
                             </div>
+                            <div class="crop-dialog" id="crop-dialog" role="dialog" aria-modal="true" aria-labelledby="crop-title" hidden>
+                                <div class="crop-panel">
+                                    <h3 id="crop-title">Crop profile picture</h3>
+                                    <p>Drag the image to reposition it, then adjust the zoom.</p>
+                                    <canvas class="crop-canvas" id="crop-canvas" width="320" height="320" aria-label="Image crop area"></canvas>
+                                    <label class="crop-zoom" for="crop-zoom">
+                                        Zoom
+                                        <input id="crop-zoom" type="range" min="1" max="3" step="0.01" value="1">
+                                    </label>
+                                    <div class="crop-actions">
+                                        <button type="button" class="crop-cancel" id="crop-cancel">Cancel</button>
+                                        <button type="button" class="crop-apply" id="crop-apply">Apply crop</button>
+                                    </div>
+                                </div>
+                            </div>
                         </form>
                     </div>
                 </main>
@@ -856,128 +914,159 @@ textarea.form-control {
 {% endblock %}
 {% block extra_js %}
     <script>
+document.addEventListener('DOMContentLoaded', function () {
+    const imageInput = document.getElementById('profile-image-input');
+    const dialog = document.getElementById('crop-dialog');
+    const canvas = document.getElementById('crop-canvas');
+    const zoomInput = document.getElementById('crop-zoom');
+    const applyButton = document.getElementById('crop-apply');
+    const cancelButton = document.getElementById('crop-cancel');
+    if (!imageInput || !dialog || !canvas) return;
 
-document.addEventListener(
-    'DOMContentLoaded',
-    function () {
+    const context = canvas.getContext('2d');
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    let sourceImage = null;
+    let imageScale = 1;
+    let offsetX = 0;
+    let offsetY = 0;
+    let dragPoint = null;
 
-        const imageInput =
-            document.getElementById(
-                'profile-image-input'
-            );
+    function clampOffsets() {
+        const width = sourceImage.naturalWidth * imageScale;
+        const height = sourceImage.naturalHeight * imageScale;
+        offsetX = Math.min(0, Math.max(canvas.width - width, offsetX));
+        offsetY = Math.min(0, Math.max(canvas.height - height, offsetY));
+    }
 
-        const preview =
-            document.getElementById(
-                'profile-preview'
-            );
+    function drawCrop() {
+        if (!sourceImage) return;
+        clampOffsets();
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(sourceImage, offsetX, offsetY,
+            sourceImage.naturalWidth * imageScale,
+            sourceImage.naturalHeight * imageScale);
+    }
 
+    function setZoom(zoom, centerX = canvas.width / 2, centerY = canvas.height / 2) {
+        const oldScale = imageScale;
+        const baseScale = Math.max(canvas.width / sourceImage.naturalWidth,
+                                   canvas.height / sourceImage.naturalHeight);
+        const newScale = baseScale * zoom;
+        offsetX = centerX - (centerX - offsetX) * (newScale / oldScale);
+        offsetY = centerY - (centerY - offsetY) * (newScale / oldScale);
+        imageScale = newScale;
+        drawCrop();
+    }
 
-        if (!imageInput || !preview) {
+    function closeDialog(clearSelection) {
+        dialog.hidden = true;
+        sourceImage = null;
+        if (clearSelection) imageInput.value = '';
+    }
+
+    imageInput.addEventListener('change', function () {
+        const file = imageInput.files && imageInput.files[0];
+        if (!file) return;
+        if (!allowedTypes.includes(file.type)) {
+            alert('Only JPG, PNG and WEBP images are allowed.');
+            imageInput.value = '';
+            return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+            alert('Profile image must be smaller than 2 MB.');
+            imageInput.value = '';
             return;
         }
 
+        const reader = new FileReader();
+        reader.onerror = function () {
+            alert('This image could not be opened. Please choose another file.');
+            imageInput.value = '';
+        };
+        reader.onload = function (event) {
+            sourceImage = new Image();
+            sourceImage.onload = function () {
+                const fitScale = Math.max(canvas.width / sourceImage.naturalWidth,
+                                          canvas.height / sourceImage.naturalHeight);
+                imageScale = fitScale;
+                offsetX = (canvas.width - sourceImage.naturalWidth * imageScale) / 2;
+                offsetY = (canvas.height - sourceImage.naturalHeight * imageScale) / 2;
+                zoomInput.value = '1';
+                drawCrop();
+                dialog.hidden = false;
+                applyButton.focus();
+            };
+            sourceImage.onerror = function () {
+                alert('This image could not be opened. Please choose another file.');
+                imageInput.value = '';
+            };
+            sourceImage.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
 
-        imageInput.addEventListener(
-            'change',
-            function (event) {
+    zoomInput.addEventListener('input', function () {
+        if (sourceImage) setZoom(Number(zoomInput.value));
+    });
 
-                const file =
-                    event.target.files[0];
+    canvas.addEventListener('pointerdown', function (event) {
+        if (!sourceImage) return;
+        dragPoint = { x: event.clientX, y: event.clientY };
+        canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener('pointermove', function (event) {
+        if (!dragPoint) return;
+        const rect = canvas.getBoundingClientRect();
+        offsetX += (event.clientX - dragPoint.x) * (canvas.width / rect.width);
+        offsetY += (event.clientY - dragPoint.y) * (canvas.height / rect.height);
+        dragPoint = { x: event.clientX, y: event.clientY };
+        drawCrop();
+    });
+    canvas.addEventListener('pointerup', function () { dragPoint = null; });
+    canvas.addEventListener('pointercancel', function () { dragPoint = null; });
 
-                if (!file) {
-                    return;
-                }
+    cancelButton.addEventListener('click', function () { closeDialog(true); });
+    dialog.addEventListener('click', function (event) {
+        if (event.target === dialog) closeDialog(true);
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !dialog.hidden) closeDialog(true);
+    });
 
-
-                const allowedTypes = [
-                    'image/jpeg',
-                    'image/png',
-                    'image/webp'
-                ];
-
-
-                if (!allowedTypes.includes(
-                    file.type
-                )) {
-
-                    alert(
-                        'Only JPG, PNG and WEBP images are allowed.'
-                    );
-
-                    imageInput.value = '';
-
-                    return;
-                }
-
-
-                if (
-                    file.size >
-                    2 * 1024 * 1024
-                ) {
-
-                    alert(
-                        'Profile image must be smaller than 2 MB.'
-                    );
-
-                    imageInput.value = '';
-
-                    return;
-                }
-
-
-                const reader =
-                    new FileReader();
-
-
-                reader.onload = function (e) {
-                    const currentPreview =
-                        document.getElementById('profile-preview');
-
-                    if (!currentPreview) {
-                        return;
-                    }
-
-                    if (
-                        currentPreview.tagName.toLowerCase()
-                        === 'img'
-                    ) {
-
-                        currentPreview.src =
-                            e.target.result;
-
-                    } else {
-
-                        const img =
-                            document.createElement(
-                                'img'
-                            );
-
-                        img.src =
-                            e.target.result;
-
-                        img.id =
-                            'profile-preview';
-
-                        img.className =
-                            'profile-image';
-
-                        img.alt =
-                            'Profile Image';
-
-                        currentPreview.replaceWith(img);
-
-                    }
-
-                };
-
-
-                reader.readAsDataURL(file);
-
+    applyButton.addEventListener('click', function () {
+        if (!sourceImage) return;
+        const output = document.createElement('canvas');
+        output.width = 512;
+        output.height = 512;
+        const outputContext = output.getContext('2d');
+        const sourceX = -offsetX / imageScale;
+        const sourceY = -offsetY / imageScale;
+        const sourceSize = canvas.width / imageScale;
+        outputContext.drawImage(sourceImage, sourceX, sourceY, sourceSize, sourceSize,
+                                0, 0, output.width, output.height);
+        output.toBlob(function (blob) {
+            if (!blob) {
+                alert('The cropped image could not be created. Please try again.');
+                return;
             }
-        );
+            const croppedFile = new File([blob], 'profile-picture.png', { type: 'image/png' });
+            const transfer = new DataTransfer();
+            transfer.items.add(croppedFile);
+            imageInput.files = transfer.files;
 
-    }
-);
-
+            let preview = document.getElementById('profile-preview');
+            if (preview.tagName.toLowerCase() !== 'img') {
+                const image = document.createElement('img');
+                image.id = 'profile-preview';
+                image.className = 'profile-image';
+                image.alt = 'Profile Image';
+                preview.replaceWith(image);
+                preview = image;
+            }
+            preview.src = URL.createObjectURL(blob);
+            closeDialog(false);
+        }, 'image/png');
+    });
+});
     </script>
 {% endblock %}

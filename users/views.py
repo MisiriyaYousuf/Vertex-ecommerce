@@ -105,6 +105,7 @@ def signin(request):
 
 @never_cache
 def signup(request):
+    referral_notice = request.session.pop("signup_referral_notice", False)
     if request.user.is_authenticated:
         return redirect("users:home")
 
@@ -154,7 +155,11 @@ def signup(request):
             }
         )
 
-    return render(request, "signup.html", {"form": form})
+    return render(
+        request,
+        "signup.html",
+        {"form": form, "referral_notice": referral_notice},
+    )
 
 
 @never_cache
@@ -540,13 +545,6 @@ def home(request):
             end_date__gte=today,
         )
         .order_by("-created_at")
-        .annotate(
-            used_count=Count("usages", distinct=True),
-        )
-        .filter(
-            used_count__lt=F("usage_limit"),
-        )
-        .order_by("-created_at")
     )
 
     context = {
@@ -796,6 +794,7 @@ def profile_resend_otp(request):
 @never_cache
 @login_required
 def change_password(request):
+    password_changed = request.session.pop("password_change_success", False)
 
     if request.method == "POST":
         form = forms.ChangePasswordForm(request.POST, user=request.user)
@@ -809,14 +808,18 @@ def change_password(request):
 
             update_session_auth_hash(request, request.user)
 
-            messages.success(request, "Your password has been changed successfully.")
+            request.session["password_change_success"] = True
 
             return redirect("users:change_password")
 
     else:
         form = forms.ChangePasswordForm(user=request.user)
 
-    return render(request, "change_password.html", {"form": form})
+    return render(
+        request,
+        "change_password.html",
+        {"form": form, "password_changed": password_changed},
+    )
 
 
 @never_cache
@@ -852,21 +855,23 @@ def add_address(request):
 
             address.user = request.user
 
-            if has_default_address:
-                address.is_default = False
+            with transaction.atomic():
+                if has_default_address:
+                    address.is_default = False
 
-            elif address.is_default:
-                Address.objects.filter(
-                    user=request.user, is_default=True, is_deleted=False
-                ).update(is_default=False)
+                elif address.is_default:
+                    Address.objects.filter(
+                        user=request.user, is_default=True, is_deleted=False
+                    ).update(is_default=False)
 
-            address.save()
+                address.save()
 
             request.session.pop("address_return", None)
 
             messages.success(request, "Address added successfully.")
 
             if return_to == "checkout":
+                request.session["checkout_address_id"] = address.id
                 return redirect("orders:checkout")
 
             return redirect("users:address")
