@@ -1,13 +1,9 @@
 {% extends "admin_base.html" %}
-
 {% block title %}
-Order Management
+    Order Management
 {% endblock %}
-
-
 {% block content %}
-
-<style>
+    <style>
 
 /* =========================================================
    ORDER MANAGEMENT PAGE
@@ -631,13 +627,12 @@ Order Management
         padding: 16px;
     }
 
-    .orders-card {
-        overflow-x: auto;
+    .pagination-wrapper {
+        min-width: 0;
+        flex-wrap: wrap;
     }
 
-    .pagination-wrapper {
-        min-width: 650px;
-    }
+    .pagination-nav { flex-wrap: wrap; }
 
 }
 
@@ -717,709 +712,299 @@ Order Management
 
 }
 
-</style>
-
-
-<div class="container-fluid orders-page">
-
-
-    <!-- =====================================================
+    </style>
+    <div class="container-fluid orders-page">
+        <!-- =====================================================
          HEADER
     ====================================================== -->
-
-    <div class="orders-header">
-
-        <div class="orders-header-content">
-
-            <div class="orders-eyebrow">
-
-                <i class="fas fa-shopping-bag"></i>
-
-                ORDER MANAGEMENT
-
+        <div class="orders-header">
+            <div class="orders-header-content">
+                <div class="orders-eyebrow">
+                    <i class="fas fa-shopping-bag"></i>
+                    ORDER MANAGEMENT
+                </div>
+                <h2>Manage orders</h2>
+                <p>Manage customer orders, payment information and order status.</p>
             </div>
-
-
-            <h2>
-                Manage orders
-            </h2>
-
-
-            <p>
-                Manage customer orders, payment information and order status.
-            </p>
-
+            <div class="order-count-box">
+                <i class="fas fa-receipt"></i>
+                <span>{{ orders.paginator.count }} Orders</span>
+            </div>
         </div>
-
-
-        <div class="order-count-box">
-
-            <i class="fas fa-receipt"></i>
-
-            <span>
-                {{ orders.paginator.count }} Orders
-            </span>
-
-        </div>
-
-    </div>
-
-
-
-    <!-- =====================================================
+        <!-- =====================================================
          FILTER CARD
     ====================================================== -->
-
-    <div class="filter-card">
-
-
-        <div class="filter-header">
-
-            <div class="filter-header-icon">
-                <i class="fas fa-sliders-h"></i>
-            </div>
-
-            <div>
-
-                <h6>
-                    Search & Filter
-                </h6>
-
-                <span>
-                    Find orders quickly using the options below
-                </span>
-
-            </div>
-
-        </div>
-
-
-
-        <form method="GET">
-
-            <div class="row g-3 align-items-end">
-
-
-                <!-- SEARCH -->
-
-                <div class="col-xl-4 col-lg-4 col-md-6">
-
-                    <label class="filter-label">
-                        Search Orders
-                    </label>
-
-                    <div class="search-wrapper">
-
-                        <i class="fas fa-search"></i>
-
-                        <input
-                            type="text"
-                            name="search"
-                            value="{{ search }}"
-                            class="form-control filter-control"
-                            placeholder="Order ID, customer name or email"
-                            autocomplete="off"
-                        >
-
-                    </div>
-
+        <div class="filter-card">
+            <div class="filter-header">
+                <div class="filter-header-icon">
+                    <i class="fas fa-sliders-h"></i>
                 </div>
-
-
-
-                <!-- STATUS -->
-
-                <div class="col-xl-2 col-lg-2 col-md-6">
-
-                    <label class="filter-label">
-                        Order Status
-                    </label>
-
-                    <select
-                        name="status"
-                        class="form-select filter-control"
-                    >
-
-                        <option value="">
-                            All Status
-                        </option>
-
-
-                        {% for value, label in status_choices %}
-
-                            <option
-                                value="{{ value }}"
-                                {% if selected_status == value %}
-                                    selected
-                                {% endif %}
+                <div>
+                    <h6>Search & Filter</h6>
+                    <span>Find orders quickly using the options below</span>
+                </div>
+            </div>
+            <form method="get">
+                <div class="row g-3 align-items-end">
+                    <!-- SEARCH -->
+                    <div class="col-xl-4 col-lg-4 col-md-6">
+                        <label class="filter-label">Search Orders</label>
+                        <div class="search-wrapper">
+                            <i class="fas fa-search"></i>
+                            <input
+                                type="text"
+                                name="search"
+                                value="{{ search }}"
+                                class="form-control filter-control"
+                                placeholder="Order ID, customer name or email"
+                                autocomplete="off"
                             >
-                                {{ label }}
-                            </option>
-
-                        {% endfor %}
-
-                    </select>
-
+                        </div>
+                    </div>
+                    <!-- STATUS -->
+                    <div class="col-xl-2 col-lg-2 col-md-6">
+                        <label class="filter-label">Order Status</label>
+                        <select name="status" class="form-select filter-control">
+                            <option value="">All Status</option>
+                            {% for value, label in status_choices %}
+                                <option
+                                    value="{{ value }}"
+                                    {% if selected_status == value %} selected {% endif %}
+                                >{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <!-- SORT -->
+                    <div class="col-xl-2 col-lg-2 col-md-6">
+                        <label class="filter-label">Sort By</label>
+                        <select name="sort" class="form-select filter-control">
+                            <option
+                                value="newest"
+                                {% if selected_sort == "newest" %} selected {% endif %}
+                            >Newest</option>
+                            <option
+                                value="oldest"
+                                {% if selected_sort == "oldest" %} selected {% endif %}
+                            >Oldest</option>
+                            <option
+                                value="amount_low"
+                                {% if selected_sort == "amount_low" %} selected {% endif %}
+                            >Amount: Low → High</option>
+                            <option
+                                value="amount_high"
+                                {% if selected_sort == "amount_high" %} selected {% endif %}
+                            >Amount: High → Low</option>
+                        </select>
+                    </div>
+                    <!-- SEARCH BUTTON -->
+                    <div class="col-xl-2 col-lg-2 col-md-6">
+                        <button type="submit" class="btn filter-btn">
+                            <i class="fas fa-search me-1"></i>
+                            Search
+                        </button>
+                    </div>
+                    <!-- CLEAR -->
+                    <div class="col-xl-2 col-lg-2 col-md-6">
+                        <a href="{% url 'customadmin:order_management' %}" class="clear-btn">
+                            <i class="fas fa-times"></i>
+                            Clear Filters
+                        </a>
+                    </div>
                 </div>
-
-
-
-                <!-- SORT -->
-
-                <div class="col-xl-2 col-lg-2 col-md-6">
-
-                    <label class="filter-label">
-                        Sort By
-                    </label>
-
-                    <select
-                        name="sort"
-                        class="form-select filter-control"
-                    >
-
-                        <option
-                            value="newest"
-                            {% if selected_sort == "newest" %}
-                                selected
-                            {% endif %}
-                        >
-                            Newest
-                        </option>
-
-
-                        <option
-                            value="oldest"
-                            {% if selected_sort == "oldest" %}
-                                selected
-                            {% endif %}
-                        >
-                            Oldest
-                        </option>
-
-
-                        <option
-                            value="amount_low"
-                            {% if selected_sort == "amount_low" %}
-                                selected
-                            {% endif %}
-                        >
-                            Amount: Low → High
-                        </option>
-
-
-                        <option
-                            value="amount_high"
-                            {% if selected_sort == "amount_high" %}
-                                selected
-                            {% endif %}
-                        >
-                            Amount: High → Low
-                        </option>
-
-                    </select>
-
-                </div>
-
-
-
-                <!-- SEARCH BUTTON -->
-
-                <div class="col-xl-2 col-lg-2 col-md-6">
-
-                    <button
-                        type="submit"
-                        class="btn filter-btn"
-                    >
-
-                        <i class="fas fa-search me-1"></i>
-
-                        Search
-
-                    </button>
-
-                </div>
-
-
-
-                <!-- CLEAR -->
-
-                <div class="col-xl-2 col-lg-2 col-md-6">
-
-                    <a
-                        href="{% url 'customadmin:order_management' %}"
-                        class="clear-btn"
-                    >
-
-                        <i class="fas fa-times"></i>
-
-                        Clear Filters
-
-                    </a>
-
-                </div>
-
-            </div>
-
-        </form>
-
-    </div>
-
-
-
-    <!-- =====================================================
+            </form>
+        </div>
+        <!-- =====================================================
          ORDERS TABLE
     ====================================================== -->
-
-    <div class="orders-card">
-
-
-        <div class="table-responsive">
-
-            <table class="table orders-table">
-
-
-                <thead>
-
-                    <tr>
-
-                        <th>
-                            Order.no
-                        </th>
-
-                        <th>
-                            Date & Time
-                        </th>
-
-                        <th>
-                            Customer
-                        </th>
-
-                        <th>
-                            Contact
-                        </th>
-
-                        <th>
-                            Payment
-                        </th>
-
-                        <th>
-                            Amount
-                        </th>
-
-                        <th>
-                            Status
-                        </th>
-
-                        <th>
-                            Action
-                        </th>
-
-                    </tr>
-
-                </thead>
-
-
-
-                <tbody>
-
-
-                    {% for order in orders %}
-
-
-                    <tr>
-
-
-                        <!-- ORDER ID -->
-
-                        <td>
-
-                            <div class="order-id-wrapper">
-
-                                <div class="order-icon">
-
-                                    <i class="fas fa-receipt"></i>
-
-                                </div>
-
-                                <span class="order-id">
-                                    {{ order.id }}
-                                </span>
-
-                            </div>
-
-                        </td>
-
-
-
-                        <!-- DATE -->
-
-                        <td>
-
-                            <div class="order-date">
-                                {{ order.created_at|date:"d M Y" }}
-                            </div>
-
-                            <span class="order-time">
-                                {{ order.created_at|time:"h:i A" }}
-                            </span>
-
-                        </td>
-
-
-
-                        <!-- CUSTOMER -->
-
-                        <td>
-
-                            <div class="customer-name">
-
-                                {% if order.user.get_full_name %}
-
-                                    {{ order.user.get_full_name }}
-
-                                {% else %}
-
-                                    {{ order.user.username }}
-
-                                {% endif %}
-
-                            </div>
-
-                        </td>
-
-
-
-                        <!-- CONTACT -->
-
-                        <td>
-
-                            <div class="customer-email">
-                                {{ order.user.email }}
-                            </div>
-
-                        </td>
-
-
-
-                        <!-- PAYMENT -->
-
-                        <td>
-
-                            <span class="payment-badge">
-
-                                <i class="fas fa-wallet"></i>
-
-                                {{ order.get_payment_method_display }}
-
-                            </span>
-
-                        </td>
-
-
-
-                        <!-- AMOUNT -->
-
-                        <td>
-
-                            <span class="amount">
-                                ₹{{ order.total_amount }}
-                            </span>
-
-                        </td>
-
-
-
-                        <!-- STATUS -->
-
-                        <td>
-
-
-                            {% if order.status == "Pending" %}
-
-                                <span class="status-badge status-pending">
-                                    Pending
-                                </span>
-
-
-                            {% elif order.status == "Shipped" %}
-
-                                <span class="status-badge status-shipped">
-                                    Shipped
-                                </span>
-
-
-                            {% elif order.status == "Out for Delivery" %}
-
-                                <span class="status-badge status-out">
-                                    Out for Delivery
-                                </span>
-
-
-                            {% elif order.status == "Delivered" %}
-
-                                <span class="status-badge status-delivered">
-                                    Delivered
-                                </span>
-
-
-                            {% elif order.status == "Cancelled" %}
-
-                                <span class="status-badge status-cancelled">
-                                    Cancelled
-                                </span>
-
-
-                            {% else %}
-
-                                <span class="status-badge">
-                                    {{ order.status }}
-                                </span>
-
-                            {% endif %}
-
-
-                        </td>
-
-
-
-                        <!-- ACTION -->
-
-                        <td>
-
-                            <form
-                                method="POST"
-                                action="{% url 'customadmin:admin_order_detail' %}"
-                                class="d-inline"
-                            >
-                                {% csrf_token %}
-
-                                <input
-                                    type="hidden"
-                                    name="order_id"
-                                    value="{{ order.id }}"
-                                >
-
-                                <button
-                                    type="submit"
-                                    class="btn view-btn"
-                                    title="View order details"
-                                >
-                                    <i class="fas fa-eye"></i>
-                                    View
-                                </button>
-                            </form>
-
-                        </td>
-
-
-                    </tr>
-
-
-                    {% empty %}
-
-
-                    <!-- EMPTY STATE -->
-
-                    <tr>
-
-                        <td colspan="8">
-
-                            <div class="empty-orders">
-
-                                <div class="empty-orders-icon">
-
-                                    <i class="fas fa-shopping-bag"></i>
-
-                                </div>
-
-
-                                <h5>
-                                    No Orders Found
-                                </h5>
-
-
-                                <p class="mb-0">
-                                    No orders match your current search or filter.
-                                </p>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-
-                    {% endfor %}
-
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-
-
-        <!-- =================================================
+        <div class="orders-card">
+            <div class="table-responsive">
+                <table class="table orders-table">
+                    <thead>
+                        <tr>
+                            <th>Order.no</th>
+                            <th>Date & Time</th>
+                            <th>Customer</th>
+                            <th>Contact</th>
+                            <th>Payment</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                            <tr>
+                                <!-- ORDER ID -->
+                                <td>
+                                    <div class="order-id-wrapper">
+                                        <div class="order-icon">
+                                            <i class="fas fa-receipt"></i>
+                                        </div>
+                                        <span class="order-id">{{ order.id }}</span>
+                                    </div>
+                                </td>
+                                <!-- DATE -->
+                                <td>
+                                    <div class="order-date">
+                                        {{ order.created_at|date:"d M Y" }}
+                                    </div>
+                                    <span class="order-time">
+                                        {{ order.created_at|time:"h:i A" }}
+                                    </span>
+                                </td>
+                                <!-- CUSTOMER -->
+                                <td>
+                                    <div class="customer-name">
+                                        {% if order.user.get_full_name %}
+                                            {{ order.user.get_full_name }}
+                                        {% else %}
+                                            {{ order.user.username }}
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <!-- CONTACT -->
+                                <td>
+                                    <div class="customer-email">{{ order.user.email }}</div>
+                                </td>
+                                <!-- PAYMENT -->
+                                <td>
+                                    <span class="payment-badge">
+                                        <i class="fas fa-wallet"></i>
+                                        {{ order.get_payment_method_display }}
+                                    </span>
+                                </td>
+                                <!-- AMOUNT -->
+                                <td>
+                                    <span class="amount">₹{{ order.total_amount }}</span>
+                                </td>
+                                <!-- STATUS -->
+                                <td>
+                                    {% if order.status == "Pending" %}
+                                        <span class="status-badge status-pending">Pending</span>
+                                    {% elif order.status == "Shipped" %}
+                                        <span class="status-badge status-shipped">Shipped</span>
+                                    {% elif order.status == "Out for Delivery" %}
+                                        <span class="status-badge status-out">
+                                            Out for Delivery
+                                        </span>
+                                    {% elif order.status == "Delivered" %}
+                                        <span class="status-badge status-delivered">
+                                            Delivered
+                                        </span>
+                                    {% elif order.status == "Cancelled" %}
+                                        <span class="status-badge status-cancelled">
+                                            Cancelled
+                                        </span>
+                                    {% else %}
+                                        <span class="status-badge">{{ order.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <!-- ACTION -->
+                                <td>
+                                    <form
+                                        method="post"
+                                        action="{% url 'customadmin:admin_order_detail' %}"
+                                        class="d-inline"
+                                    >
+                                        {% csrf_token %}
+                                        <input type="hidden" name="order_id" value="{{ order.id }}">
+                                        <button
+                                            type="submit"
+                                            class="btn view-btn"
+                                            title="View order details"
+                                        >
+                                            <i class="fas fa-eye"></i>
+                                            View
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <!-- EMPTY STATE -->
+                            <tr>
+                                <td colspan="8">
+                                    <div class="empty-orders">
+                                        <div class="empty-orders-icon">
+                                            <i class="fas fa-shopping-bag"></i>
+                                        </div>
+                                        <h5>No Orders Found</h5>
+                                        <p class="mb-0">
+                                            No orders match your current search or filter.
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <!-- =================================================
              ENHANCED PAGINATION
         ================================================== -->
-
-        {% if orders.paginator.num_pages > 1 %}
-
-        <div class="pagination-wrapper">
-
-
-            <!-- PAGINATION SUMMARY -->
-
-            <div class="pagination-summary">
-
-                Showing
-
-                <strong>
-                    {{ orders.start_index }}
-                </strong>
-
-                –
-
-                <strong>
-                    {{ orders.end_index }}
-                </strong>
-
-                of
-
-                <strong>
-                    {{ orders.paginator.count }}
-                </strong>
-
-                orders
-
-            </div>
-
-
-
-            <!-- PAGINATION -->
-
-            <nav
-                class="pagination-nav"
-                aria-label="Order pagination"
-            >
-
-
-                <!-- PREVIOUS -->
-
-                {% if orders.has_previous %}
-
-                    <a
-                        href="?search={{ search|urlencode }}&status={{ selected_status|urlencode }}&sort={{ selected_sort|urlencode }}&page={{ orders.previous_page_number }}"
-                        class="pagination-item pagination-arrow"
-                        aria-label="Previous page"
-                        title="Previous page"
-                    >
-
-                        <i class="fas fa-chevron-left"></i>
-
-                    </a>
-
-                {% else %}
-
-                    <span
-                        class="pagination-item disabled pagination-arrow"
-                        aria-disabled="true"
-                    >
-
-                        <i class="fas fa-chevron-left"></i>
-
-                    </span>
-
-                {% endif %}
-
-
-
-                <!-- PAGE NUMBERS -->
-
-                {% for page_num in orders.paginator.page_range %}
-
-
-                    {% if page_num == orders.number %}
-
-                        <span class="pagination-item active">
-                            {{ page_num }}
-                        </span>
-
-
-                    {% elif page_num == 1 or page_num == orders.paginator.num_pages %}
-
-                        <a
-                            href="?search={{ search|urlencode }}&status={{ selected_status|urlencode }}&sort={{ selected_sort|urlencode }}&page={{ page_num }}"
-                            class="pagination-item"
-                        >
-                            {{ page_num }}
-                        </a>
-
-
-                    {% elif page_num >= orders.number|add:"-2" and page_num <= orders.number|add:"2" %}
-
-                        <a
-                            href="?search={{ search|urlencode }}&status={{ selected_status|urlencode }}&sort={{ selected_sort|urlencode }}&page={{ page_num }}"
-                            class="pagination-item"
-                        >
-                            {{ page_num }}
-                        </a>
-
-
-                    {% elif page_num == orders.number|add:"-3" or page_num == orders.number|add:"3" %}
-
-                        <span class="pagination-ellipsis">
-                         
-                        </span>
-
-                    {% endif %}
-
-
-                {% endfor %}
-
-
-
-                <!-- NEXT -->
-
-                {% if orders.has_next %}
-
-                    <a
-                        href="?search={{ search|urlencode }}&status={{ selected_status|urlencode }}&sort={{ selected_sort|urlencode }}&page={{ orders.next_page_number }}"
-                        class="pagination-item pagination-arrow"
-                        aria-label="Next page"
-                        title="Next page"
-                    >
-
-                        <i class="fas fa-chevron-right"></i>
-
-                    </a>
-
-                {% else %}
-
-                    <span
-                        class="pagination-item disabled pagination-arrow"
-                        aria-disabled="true"
-                    >
-
-                        <i class="fas fa-chevron-right"></i>
-
-                    </span>
-
-                {% endif %}
-
-
-            </nav>
-
-
+            {% if orders.paginator.num_pages > 1 %}
+                <div class="pagination-wrapper">
+                    <!-- PAGINATION SUMMARY -->
+                    <div class="pagination-summary">
+                        Showing
+                        <strong>{{ orders.start_index }}</strong>
+                        –
+                        <strong>{{ orders.end_index }}</strong>
+                        of
+                        <strong>{{ orders.paginator.count }}</strong>
+                        orders
+                    </div>
+                    <!-- PAGINATION -->
+                    <nav class="pagination-nav" aria-label="Order pagination">
+                        <!-- PREVIOUS -->
+                        {% if orders.has_previous %}
+                            <a
+                                href="?search={{ search|urlencode }}&status={{ selected_status|urlencode }}&sort={{ selected_sort|urlencode }}&page={{ orders.previous_page_number }}"
+                                class="pagination-item pagination-arrow"
+                                aria-label="Previous page"
+                                title="Previous page"
+                            >
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        {% else %}
+                            <span
+                                class="pagination-item disabled pagination-arrow"
+                                aria-disabled="true"
+                            >
+                                <i class="fas fa-chevron-left"></i>
+                            </span>
+                        {% endif %}
+                        <!-- PAGE NUMBERS -->
+                        {% for page_num in orders.paginator.page_range %}
+                            {% if page_num == orders.number %}
+                                <span class="pagination-item active" aria-current="page">{{ page_num }}</span>
+                            {% else %}
+                                <a
+                                    href="?search={{ search|urlencode }}&status={{ selected_status|urlencode }}&sort={{ selected_sort|urlencode }}&page={{ page_num }}"
+                                    class="pagination-item"
+                                >{{ page_num }}</a>
+                            {% endif %}
+                        {% endfor %}
+                        <!-- NEXT -->
+                        {% if orders.has_next %}
+                            <a
+                                href="?search={{ search|urlencode }}&status={{ selected_status|urlencode }}&sort={{ selected_sort|urlencode }}&page={{ orders.next_page_number }}"
+                                class="pagination-item pagination-arrow"
+                                aria-label="Next page"
+                                title="Next page"
+                            >
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        {% else %}
+                            <span
+                                class="pagination-item disabled pagination-arrow"
+                                aria-disabled="true"
+                            >
+                                <i class="fas fa-chevron-right"></i>
+                            </span>
+                        {% endif %}
+                    </nav>
+                </div>
+            {% endif %}
         </div>
-
-        {% endif %}
-
-
     </div>
-
-</div>
-
-
 {% endblock %}
