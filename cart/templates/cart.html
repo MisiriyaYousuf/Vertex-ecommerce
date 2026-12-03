@@ -1,9 +1,7 @@
 {% extends "user_base.html" %}
 {% load static %}
-
 {% block content %}
-
-<style>
+    <style>
 
 .cart-page {
     width: 92%;
@@ -937,17 +935,6 @@
         0 7px 18px rgba(0, 0, 0, 0.22);
 }
 
-.cart-page .product-name,
-.cart-page .current-price,
-.cart-page .quantity-value,
-.cart-page .calculation-value,
-.cart-page .summary-title,
-.cart-page .summary-total,
-.cart-page .summary-total span,
-.cart-page .checkout-btn,
-.cart-page .shop-btn,
-.cart-page .empty-cart h2,
-.cart-page .remove-btn,
 @media (max-width: 1100px) {
 
     .cart-item {
@@ -1153,595 +1140,389 @@
     }
 }
 
-</style>
-
-
-<div class="cart-page">
-
-    <h1 class="cart-heading">
-        My Cart
-    </h1>
-
-    {% if cart_items %}
-
-        <div class="cart-layout">
-
-            <div class="cart-items-wrapper">
-
-                {% for item in cart_items %}
-
-                    <div class="cart-item {% if item.is_invalid %}invalid-item{% endif %}" data-cart-id="{{ item.id }}">
-
-                        <div class="product-image-wrapper">
-
-                            {% if item.product %}
-
-                                {% if item.variant %}
-
-                                    {% with variant_image=item.variant.images.first %}
-
-                                        {% if variant_image %}
-
-                                            <img
-                                                src="{{ variant_image.image.url }}"
-                                                alt="{{ item.product.name }}"
-                                            >
-
-                                        {% else %}
-
-                                            {% with product_image=item.product.images.first %}
-
-                                                {% if product_image %}
-
-                                                    <img
-                                                        src="{{ product_image.image.url }}"
-                                                        alt="{{ item.product.name }}"
-                                                    >
-
-                                                {% else %}
-
-                                                    <img
-                                                        src="{% static 'images/no-image.png' %}"
-                                                        alt="No image"
-                                                    >
-
-                                                {% endif %}
-
-                                            {% endwith %}
-
-                                        {% endif %}
-
-                                    {% endwith %}
-
-                                {% else %}
-
-                                    {% with product_image=item.product.images.first %}
-
-                                        {% if product_image %}
-
-                                            <img
-                                                src="{{ product_image.image.url }}"
-                                                alt="{{ item.product.name }}"
-                                            >
-
-                                        {% else %}
-
-                                            <img
-                                                src="{% static 'images/no-image.png' %}"
-                                                alt="No image"
-                                            >
-
-                                        {% endif %}
-
-                                    {% endwith %}
-
-                                {% endif %}
-
-                            {% else %}
-
-                                <img
-                                    src="{% static 'images/no-image.png' %}"
-                                    alt="Product unavailable"
-                                >
-
-                            {% endif %}
-
-                        </div>
-
-                        <div class="product-details">
-
-                            {% if item.product %}
-
-
-                                <div class="product-name">
-                                    {{ item.product.name }}
-                                </div>
-
-                                {% if item.variant %}
-
-                                    <div class="variant-info">
-
-                                        {% if item.variant.color %}
-
-                                            <span>
-                                                Color:
-                                                {{ item.variant.color }}
-                                            </span>
-
-                                        {% endif %}
-
-
-                                        {% if item.variant.size %}
-
-                                            <span>
-                                                Size:
-                                                {{ item.variant.size }}
-                                            </span>
-
-                                        {% endif %}
-
-
-                                        {% if item.variant.product_code %}
-
-                                            <span>
-                                                Code:
-                                                {{ item.variant.product_code }}
-                                            </span>
-
-                                        {% endif %}
-
-                                    </div>
-
-                                {% endif %}
-
-                                {% if item.is_invalid %}
-
-                                    <div class="stock-status out-stock">
-                                        ✕ Unavailable
-                                    </div>
-
-                                {% elif item.is_out_of_stock %}
-
-                                    <div class="stock-status out-stock">
-                                        ✕ Out of Stock
-                                    </div>
-
-                                {% elif item.has_exceeded_stock %}
-
-                                    <div class="stock-status out-stock">
-                                        ⚠ Limited Stock
-                                    </div>
-
-                                {% else %}
-
-                                    <div class="stock-status in-stock">
-                                        ✓ In Stock
-                                    </div>
-
-                                {% endif %}
-
-                                <div class="price-row">
-
-                                    <span class="current-price">
-                                        ₹{{ item.unit_price }}
-                                    </span>
-
-                                    {% if item.pricing.has_discount %}
-                                        <span class="mrp">
-                                            MRP ₹{{ item.original_unit_price }}
-                                        </span>
-
-                                        <span class="discount">
-                                            {{ item.discount_percentage }}% OFF
-                                        </span>
-
-                                        {% if item.offer_name %}
-                                            <span class="discount">{{ item.offer_name }}</span>
-                                        {% endif %}
+body.cart-page-body .main-content .cart-page .cart-item {
+    margin: 0 0 18px !important;
+    padding: 20px !important;
+    border: 1px solid #c5d4e0 !important;
+    border-radius: 14px !important;
+    background: #fff !important;
+    box-shadow: 0 5px 16px rgba(38,63,88,.08) !important;
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+body.cart-page-body .main-content .cart-page .cart-item:hover {
+    border-color: #9bbbd3 !important;
+    box-shadow: 0 9px 22px rgba(38,63,88,.12) !important;
+    transform: translateY(-2px);
+}
+
+body.cart-page-body .main-content .cart-page .cart-item .product-details {
+    padding: 16px !important;
+    border: 1px solid #d7e3ec !important;
+    border-radius: 10px !important;
+    background: #f4f8fb !important;
+}
+
+body.cart-page-body .main-content .cart-page .item-calculation {
+    padding: 18px !important;
+    border: 1px solid #d7e3ec !important;
+    border-radius: 10px !important;
+    background: #f4f8fb !important;
+    color: #263f58 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+body.cart-page-body .main-content .cart-page .item-calculation :is(.calculation-label,.calculation-value,.calculation-formula) {
+    color: #315170 !important;
+    background: transparent !important;
+}
+
+body.cart-page-body .main-content .cart-page .item-calculation .calculation-subtotal {
+    border-color: #c5d4e0 !important;
+    background: transparent !important;
+}
+
+body.cart-page-body .main-content .cart-page .cart-summary {
+    padding: 24px !important;
+    border: 1px solid #c5d4e0 !important;
+    border-radius: 14px !important;
+    background: #eaf1f6 !important;
+    color: #263f58 !important;
+    box-shadow: 0 8px 22px rgba(38,63,88,.10) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+body.cart-page-body .main-content .cart-page .cart-summary :is(.summary-title,.summary-row,.summary-row span,.summary-total,.summary-total span) {
+    color: #263f58 !important;
+    background: #eaf1f6 !important;
+}
+
+body.cart-page-body .main-content .cart-page .cart-summary .summary-total {
+    border-color: #b9cbd9 !important;
+}
+
+body:has(.cart-page) .main-content .cart-summary {
+    background: #eaf1f6 !important;
+}
+
+body:has(.cart-page) .main-content .cart-summary :is(.summary-title,.summary-row,.summary-row span,.summary-total,.summary-total span) {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+    </style>
+    <div class="cart-page">
+        <h1 class="cart-heading">My Cart</h1>
+        {% if cart_items %}
+            <div class="cart-layout">
+                <div class="cart-items-wrapper">
+                    {% for item in cart_items %}
+                        <div
+                            class="cart-item {% if item.is_invalid %}invalid-item{% endif %}"
+                            data-cart-id="{{ item.id }}"
+                        >
+                            <div class="product-image-wrapper">
+                                {% if item.product %}
+                                    {% if item.variant %}
+                                        {% with variant_image=item.variant.images.first %}
+                                            {% if variant_image %}
+                                                <img
+                                                    src="{{ variant_image.image.url }}"
+                                                    alt="{{ item.product.name }}"
+                                                >
+                                            {% else %}
+                                                {% with product_image=item.product.images.first %}
+                                                    {% if product_image %}
+                                                        <img
+                                                            src="{{ product_image.image.url }}"
+                                                            alt="{{ item.product.name }}"
+                                                        >
+                                                    {% else %}
+                                                        <img
+                                                            src="{% static 'images/no-image.png' %}"
+                                                            alt="No image"
+                                                        >
+                                                    {% endif %}
+                                                {% endwith %}
+                                            {% endif %}
+                                        {% endwith %}
+                                    {% else %}
+                                        {% with product_image=item.product.images.first %}
+                                            {% if product_image %}
+                                                <img
+                                                    src="{{ product_image.image.url }}"
+                                                    alt="{{ item.product.name }}"
+                                                >
+                                            {% else %}
+                                                <img
+                                                    src="{% static 'images/no-image.png' %}"
+                                                    alt="No image"
+                                                >
+                                            {% endif %}
+                                        {% endwith %}
                                     {% endif %}
-
-                                </div>
-
-                                {% if not item.is_out_of_stock and not item.is_invalid %}
-
-                                    <div class="delivery-info">
-
-                                        <span class="free-delivery">
-                                            FREE delivery
-                                        </span>
-
-                                        <br>
-
-                                        Delivery by
-                                        <strong>
-                                            Sep 8
-                                        </strong>
-
-                                    </div>
-
+                                {% else %}
+                                    <img
+                                        src="{% static 'images/no-image.png' %}"
+                                        alt="Product unavailable"
+                                    >
                                 {% endif %}
-
-                                {% if item.is_invalid %}
-
-                                    <div class="danger-message">
-                                        This product or selected variant
-                                        is currently unavailable.
-                                    </div>
-
-                                {% elif item.is_out_of_stock %}
-
-                                    <div class="danger-message">
-                                        {% if item.variant %}
-                                            The selected variant is currently
-                                            out of stock.
-                                        {% else %}
-                                            This product is currently
-                                            out of stock.
+                            </div>
+                            <div class="product-details">
+                                {% if item.product %}
+                                    <div class="product-name">{{ item.product.name }}</div>
+                                    {% if item.variant %}
+                                        <div class="variant-info">
+                                            {% if item.variant.color %}
+                                                <span>
+                                                    Color:
+                                                    {{ item.variant.color }}
+                                                </span>
+                                            {% endif %}
+                                            {% if item.variant.size %}
+                                                <span>
+                                                    Size:
+                                                    {{ item.variant.size }}
+                                                </span>
+                                            {% endif %}
+                                            {% if item.variant.product_code %}
+                                                <span>
+                                                    Code:
+                                                    {{ item.variant.product_code }}
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                    {% if item.is_invalid %}
+                                        <div class="stock-status out-stock">✕ Unavailable</div>
+                                    {% elif item.is_out_of_stock %}
+                                        <div class="stock-status out-stock">✕ Out of Stock</div>
+                                    {% elif item.has_exceeded_stock %}
+                                        <div class="stock-status out-stock">⚠ Limited Stock</div>
+                                    {% else %}
+                                        <div class="stock-status in-stock">✓ In Stock</div>
+                                    {% endif %}
+                                    <div class="price-row">
+                                        <span class="current-price">₹{{ item.unit_price }}</span>
+                                        {% if item.pricing.has_discount %}
+                                            <span class="mrp">
+                                                MRP ₹{{ item.original_unit_price }}
+                                            </span>
+                                            <span class="discount">
+                                                {{ item.discount_percentage }}% OFF
+                                            </span>
+                                            {% if item.offer_name %}
+                                                <span class="discount">{{ item.offer_name }}</span>
+                                            {% endif %}
                                         {% endif %}
                                     </div>
-
-                                {% elif item.has_exceeded_stock %}
-
-                                    <div class="warning-message">
-                                        The selected item is not available
-                                        in the requested quantity.
-                                    </div>
-
-                                {% endif %}
-
-                                <div class="cart-actions">
-
-                                    <div class="quantity-box">
-
+                                    {% if not item.is_out_of_stock and not item.is_invalid %}
+                                        <div class="delivery-info">
+                                            <span class="free-delivery">FREE delivery</span>
+                                        </div>
+                                    {% endif %}
+                                    {% if item.is_invalid %}
+                                        <div class="danger-message">
+                                            This product or selected variant
+                                            is currently unavailable.
+                                        </div>
+                                    {% elif item.is_out_of_stock %}
+                                        <div class="danger-message">
+                                            {% if item.variant %}
+                                                The selected variant is currently
+                                                out of stock.
+                                            {% else %}
+                                                This product is currently
+                                                out of stock.
+                                            {% endif %}
+                                        </div>
+                                    {% elif item.has_exceeded_stock %}
+                                        <div class="warning-message">
+                                            The selected item is not available
+                                            in the requested quantity.
+                                        </div>
+                                    {% endif %}
+                                    <div class="cart-actions">
+                                        <div class="quantity-box">
+                                            <form
+                                                method="post"
+                                                action="{% url 'cart:decrement_cart' %}"
+                                                class="js-cart-quantity"
+                                            >
+                                                {% csrf_token %}
+                                                <input
+                                                    type="hidden"
+                                                    name="cart_id"
+                                                    value="{{ item.id }}"
+                                                >
+                                                <button type="submit" class="quantity-btn">
+                                                    −
+                                                </button>
+                                            </form>
+                                            <span class="quantity-value" data-cart-quantity>
+                                                {{ item.quantity }}
+                                            </span>
+                                            <form
+                                                method="post"
+                                                action="{% url 'cart:increment_cart' %}"
+                                                class="js-cart-quantity"
+                                            >
+                                                {% csrf_token %}
+                                                <input
+                                                    type="hidden"
+                                                    name="cart_id"
+                                                    value="{{ item.id }}"
+                                                >
+                                                <button
+                                                    type="submit"
+                                                    class="quantity-btn"
+                                                    {% if item.is_out_of_stock or item.has_exceeded_stock %} disabled {% endif %}
+                                                >+</button>
+                                            </form>
+                                        </div>
                                         <form
-                                            method="POST"
-                                            action="{% url 'cart:decrement_cart' %}"
-                                            class="js-cart-quantity"
+                                            method="post"
+                                            action="{% url 'cart:remove_from_cart' %}"
                                         >
-
                                             {% csrf_token %}
-
                                             <input
                                                 type="hidden"
-                                                name="cart_id"
+                                                name="item_id"
                                                 value="{{ item.id }}"
                                             >
-
-                                            <button
-                                                type="submit"
-                                                class="quantity-btn"
-                                            >
-                                                −
+                                            <button type="submit" class="remove-btn">
+                                                🗑 Remove
                                             </button>
-
                                         </form>
-
-                                        <span class="quantity-value" data-cart-quantity>
+                                    </div>
+                                {% else %}
+                                    <div class="product-name">Product unavailable</div>
+                                    <div class="danger-message">
+                                        This product is no longer available.
+                                    </div>
+                                {% endif %}
+                            </div>
+                            {% if item.product %}
+                                <div class="item-calculation">
+                                    <div class="calculation-row">
+                                        <span class="calculation-label">Item Count</span>
+                                        <span class="calculation-value" data-item-subtotal>
                                             {{ item.quantity }}
                                         </span>
-
-                                        <form
-                                            method="POST"
-                                            action="{% url 'cart:increment_cart' %}"
-                                            class="js-cart-quantity"
-                                        >
-
-                                            {% csrf_token %}
-
-                                            <input
-                                                type="hidden"
-                                                name="cart_id"
-                                                value="{{ item.id }}"
-                                            >
-
-                                            <button
-                                                type="submit"
-                                                class="quantity-btn"
-                                                {% if item.is_out_of_stock or item.has_exceeded_stock %}
-                                                    disabled
-                                                {% endif %}
-                                            >
-                                                +
-                                            </button>
-
-                                        </form>
-
                                     </div>
-
-                                    <form
-                                        method="POST"
-                                        action="{% url 'cart:remove_from_cart' %}"
-                                    >
-
-                                        {% csrf_token %}
-
-                                        <input
-                                            type="hidden"
-                                            name="item_id"
-                                            value="{{ item.id }}"
-                                        >
-
-                                        <button
-                                            type="submit"
-                                            class="remove-btn"
-                                        >
-                                            🗑 Remove
-                                        </button>
-
-                                    </form>
-
-                                </div>
-
-
-                            {% else %}
-
-                                <div class="product-name">
-                                    Product unavailable
-                                </div>
-
-                                <div class="danger-message">
-                                    This product is no longer available.
-                                </div>
-
-
-                            {% endif %}
-
-                        </div>
-
-                        {% if item.product %}
-
-                            <div class="item-calculation">
-
-                                <div class="calculation-row">
-
-                                    <span class="calculation-label">
-                                        Item Count
-                                    </span>
-
-                                    <span class="calculation-value" data-item-subtotal>
-                                        {{ item.quantity }}
-                                    </span>
-
-                                </div>
-
-                                <div class="calculation-row">
-
-                                    <span class="calculation-label">
-                                        Price
-                                    </span>
-
-                                    <span class="calculation-value">
-
-                                        {% if item.variant %}
-
-                                            {% if item.variant.discount_price %}
-
-                                                ₹{{ item.variant.discount_price }}
-
+                                    <div class="calculation-row">
+                                        <span class="calculation-label">Price</span>
+                                        <span class="calculation-value">
+                                            {% if item.variant %}
+                                                {% if item.variant.discount_price %}
+                                                    ₹{{ item.variant.discount_price }}
+                                                {% else %}
+                                                    ₹{{ item.variant.sale_price }}
+                                                {% endif %}
                                             {% else %}
-
-                                                ₹{{ item.variant.sale_price }}
-
+                                                —
                                             {% endif %}
-
+                                        </span>
+                                    </div>
+                                    <div class="calculation-divider"></div>
+                                    <!-- SUBTOTAL -->
+                                    <div class="calculation-subtotal">
+                                        <span class="calculation-label">Subtotal</span>
+                                        <span class="calculation-value">₹{{ item.subtotal }}</span>
+                                    </div>
+                                    <!-- FORMULA -->
+                                    <div class="calculation-formula" data-item-formula>
+                                        {{ item.quantity }} ×
+                                        {% if item.variant %}
+                                            {% if item.variant.discount_price %}
+                                                ₹{{ item.variant.discount_price }}
+                                            {% else %}
+                                                ₹{{ item.variant.sale_price }}
+                                            {% endif %}
                                         {% else %}
-
                                             —
-
                                         {% endif %}
-
-                                    </span>
-
+                                    </div>
                                 </div>
-
-
-                                <div class="calculation-divider"></div>
-
-
-                                <!-- SUBTOTAL -->
-
-                                <div class="calculation-subtotal">
-
-                                    <span class="calculation-label">
-                                        Subtotal
-                                    </span>
-
-                                    <span class="calculation-value">
-                                        ₹{{ item.subtotal }}
-                                    </span>
-
-                                </div>
-
-
-                                <!-- FORMULA -->
-
-                                <div class="calculation-formula" data-item-formula>
-
-                                    {{ item.quantity }} ×
-
-                                    {% if item.variant %}
-
-                                        {% if item.variant.discount_price %}
-
-                                            ₹{{ item.variant.discount_price }}
-
-                                        {% else %}
-
-                                            ₹{{ item.variant.sale_price }}
-
-                                        {% endif %}
-
-                                    {% else %}
-
-                                        —
-
-                                    {% endif %}
-
-                                </div>
-
-                            </div>
-
-                        {% endif %}
-
-
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="cart-summary">
+                    <div class="summary-title">Price Details</div>
+                    <!-- SUBTOTAL -->
+                    <div class="summary-row">
+                        <span data-cart-total-items>Subtotal ({{ total_items }} items)</span>
+                        <span data-cart-subtotal>₹{{ cart_total }}</span>
                     </div>
-
-                {% endfor %}
-
-            </div>
-
-            <div class="cart-summary">
-
-                <div class="summary-title">
-                    Price Details
-                </div>
-
-
-                <!-- SUBTOTAL -->
-
-                <div class="summary-row">
-
-                    <span data-cart-total-items>
-                        Subtotal ({{ total_items }} items)
-                    </span>
-
-                    <span data-cart-subtotal>
-                        ₹{{ cart_total }}
-                    </span>
-
-                </div>
-
-
-                <!-- DISCOUNT -->
-
-                    <div class="summary-row discount-row" data-cart-discount-row {% if discount_amount <= 0 %}hidden{% endif %}>
-
-                        <span>
-                            Discount
-                        </span>
-
+                    <!-- DISCOUNT -->
+                    <div
+                        class="summary-row discount-row"
+                        data-cart-discount-row
+                        {% if discount_amount <= 0 %}hidden{% endif %}
+                    >
+                        <span>Discount</span>
                         <span class="discount-price" data-cart-discount>
                             -₹{{ discount_amount }}
                         </span>
-
                     </div>
-
-
-                <!-- DELIVERY -->
-
-                <div class="summary-row">
-
-                    <span>
-                        Delivery
-                    </span>
-
-                    {% if shipping_charge == 0 %}
-
-                        <span class="free">
-                            FREE
-                        </span>
-
+                    <!-- DELIVERY -->
+                    <div class="summary-row">
+                        <span>Delivery</span>
+                        {% if shipping_charge == 0 %}
+                            <span class="free">FREE</span>
+                        {% else %}
+                            <span>₹{{ shipping_charge }}</span>
+                        {% endif %}
+                    </div>
+                    <!-- TOTAL -->
+                    <div class="summary-total">
+                        <span>Total Amount</span>
+                        <span data-cart-grand-total>₹{{ grand_total }}</span>
+                    </div>
+                    <!-- CHECKOUT -->
+                    {% if has_invalid_items or has_out_of_stock_items or has_exceeded_stock_items %}
+                        <a
+                            class="checkout-btn disabled-btn"
+                            aria-disabled="true"
+                            data-cart-checkout
+                            data-checkout-url="{% url 'orders:checkout' %}"
+                        >Cannot Proceed</a>
+                        <p
+                            style="margin-top:12px;
+                                   font-size:13px;
+                                   color:#777;
+                                   text-align:center;
+                                   line-height:1.5"
+                        >
+                            Remove unavailable products or adjust
+                            quantities before proceeding.
+                        </p>
                     {% else %}
-
-                        <span>
-                            ₹{{ shipping_charge }}
-                        </span>
-
+                        <a
+                            href="{% url 'orders:checkout' %}"
+                            class="checkout-btn"
+                            data-cart-checkout
+                            data-checkout-url="{% url 'orders:checkout' %}"
+                        >Proceed to Buy</a>
                     {% endif %}
-
                 </div>
-
-
-                <!-- TOTAL -->
-
-                <div class="summary-total">
-
-                    <span>
-                        Total Amount
-                    </span>
-
-                    <span data-cart-grand-total>
-                        ₹{{ grand_total }}
-                    </span>
-
-                </div>
-
-
-                <!-- CHECKOUT -->
-
-                {% if has_invalid_items or has_out_of_stock_items or has_exceeded_stock_items %}
-
-                    <a
-                        class="checkout-btn disabled-btn"
-                        aria-disabled="true"
-                        data-cart-checkout
-                        data-checkout-url="{% url 'orders:checkout' %}"
-                    >
-                        Cannot Proceed
-                    </a>
-
-                    <p
-                        style="
-                            margin-top:12px;
-                            font-size:13px;
-                            color:#777;
-                            text-align:center;
-                            line-height:1.5;
-                        "
-                    >
-                        Remove unavailable products or adjust
-                        quantities before proceeding.
-                    </p>
-
-                {% else %}
-
-                    <a
-                        href="{% url 'orders:checkout' %}"
-                        class="checkout-btn"
-                        data-cart-checkout
-                        data-checkout-url="{% url 'orders:checkout' %}"
-                    >
-                        Proceed to Buy
-                    </a>
-
-                {% endif %}
-
             </div>
-
-        </div>
-
-
-    {% else %}
-
-        <div class="empty-cart">
-
-            <div class="empty-cart-icon">
-                🛒
+        {% else %}
+            <div class="empty-cart">
+                <div class="empty-cart-icon">🛒</div>
+                <h2>Your cart is empty</h2>
+                <p>You haven't added any products to your cart yet.</p>
+                <a href="{% url 'products:products' %}" class="shop-btn">Continue Shopping</a>
             </div>
-
-            <h2>
-                Your cart is empty
-            </h2>
-
-            <p>
-                You haven't added any products to your cart yet.
-            </p>
-
-            <a
-                href="{% url 'products:products' %}"
-                class="shop-btn"
-            >
-                Continue Shopping
-            </a>
-
-        </div>
-
-    {% endif %}
-
-
-</div>
-
-<script>
+        {% endif %}
+    </div>
+    <script>
 const productsCatalogUrl = "{% url 'products:products' %}";
 document.querySelectorAll(".js-cart-quantity").forEach((form) => {
     form.addEventListener("submit", async (event) => {
@@ -1805,6 +1586,5 @@ document.querySelectorAll(".js-cart-quantity").forEach((form) => {
         }
     });
 });
-</script>
-
+    </script>
 {% endblock %}
