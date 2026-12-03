@@ -30,4 +30,6 @@ urlpatterns = [
     ),
     path("return-order/", views.return_order, name="return_order"),
     path("return-success/", views.return_success, name="return_success"),
+    path("returns/", views.my_returns, name="my_returns"),
+    path("returns/<str:return_id>/", views.return_details, name="return_details"),
 ]

@@ -1,6 +1,9 @@
 from decimal import ROUND_DOWN, Decimal
 
 from django.db import transaction
+from django.db.models import Sum
+from django.core.mail import send_mail
+from django.conf import settings
 from django.utils import timezone
 
 from .models import (
@@ -18,7 +21,7 @@ def get_wallet(user):
     return wallet
 
 
-def refund_amount_for_item(item):
+def refund_amount_for_item(item, quantity=None):
 
     order = item.order
     items = sorted(order.items.all(), key=lambda row: row.pk)
@@ -36,7 +39,10 @@ def refund_amount_for_item(item):
     )
     for share in sorted(shares, key=lambda value: (-value[2], value[0]))[:cents_left]:
         share[1] += CENT
-    return next(amount for item_id, amount, _remainder in shares if item_id == item.pk)
+    amount = next(amount for item_id, amount, _remainder in shares if item_id == item.pk)
+    if quantity is not None and item.quantity:
+        amount = (amount * quantity / item.quantity).quantize(CENT)
+    return amount
 
 
 def mark_fully_refunded(order):
@@ -112,28 +118,17 @@ def approve_return_request(return_request_id, admin_user=None):
     order = item.order
     if item.status != "Delivered":
         return False, "The order item is no longer eligible for return."
-    item.status = "Returned"
-    item.return_reason = request.reason
-    item.save(update_fields=["status", "return_reason"])
-    restock_item(item)
-
-    from orders.views import update_status
-
-    update_status(order)
-    if order.payment_status == "Paid":
-        credit_item_refund(
-            item,
-            WalletTransaction.RETURN_REFUND,
-            f"Approved return refund for order #{order.pk}",
-        )
-        mark_fully_refunded(order)
     request.status = ReturnRequest.APPROVED
     request.reviewed_by = admin_user
+    request.approved_at = timezone.now()
     request.reviewed_at = timezone.now()
-    request.save(update_fields=["status", "reviewed_by", "reviewed_at"])
-    if order.payment_status == "Paid":
-        return True, f"Return for order #{order.pk} approved and refunded to wallet."
-    return True, f"Return for order #{order.pk} approved. No payment refund was due."
+    request.return_instructions = request.return_instructions or (
+        "Pack the item with all included accessories. Our team will arrange pickup; "
+        "keep the item and order details ready for the courier."
+    )
+    request.save(update_fields=["status", "reviewed_by", "approved_at", "reviewed_at", "return_instructions", "updated_at"])
+    _notify_return_customer(request, "Return approved", request.return_instructions)
+    return True, f"Return request {request.return_id} approved."
 
 
 @transaction.atomic
@@ -141,12 +136,99 @@ def reject_return_request(return_request_id, admin_user, note=""):
     request = ReturnRequest.objects.select_for_update().get(pk=return_request_id)
     if request.status != ReturnRequest.PENDING:
         return False, "This return request has already been reviewed."
+    if not note.strip():
+        return False, "A rejection reason is required."
     request.status = ReturnRequest.REJECTED
     request.reviewed_by = admin_user
     request.reviewed_at = timezone.now()
-    request.review_note = note
-    request.save(update_fields=["status", "reviewed_by", "reviewed_at", "review_note"])
-    return True, f"Return request for order item #{request.order_item_id} rejected."
+    request.admin_note = note
+    request.save(update_fields=["status", "reviewed_by", "reviewed_at", "admin_note", "updated_at"])
+    _notify_return_customer(request, "Return rejected", request.admin_note)
+    return True, f"Return request {request.return_id} rejected."
+
+
+def _notify_return_customer(return_request, subject, detail):
+    user = return_request.user
+    if not user.email:
+        return
+    transaction.on_commit(lambda: send_mail(
+        subject=f"{subject} · {return_request.return_id}",
+        message=f"Your return request for {return_request.order_item.product_name} is {subject.lower()}.\n\n{detail}",
+        from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
+        recipient_list=[user.email],
+        fail_silently=True,
+    ))
+
+
+@transaction.atomic
+def update_return_status(return_request_id, status, admin_user=None, resellable=False):
+    request = ReturnRequest.objects.select_for_update().select_related(
+        "order_item__order", "order_item__variant"
+    ).get(pk=return_request_id)
+    allowed = {
+        ReturnRequest.APPROVED: {ReturnRequest.PICKUP_SCHEDULED},
+        ReturnRequest.PICKUP_SCHEDULED: {ReturnRequest.PRODUCT_RECEIVED},
+        ReturnRequest.PRODUCT_RECEIVED: {ReturnRequest.REFUND_PROCESSING},
+        ReturnRequest.REFUND_PROCESSING: {ReturnRequest.REFUNDED},
+        ReturnRequest.REFUNDED: {ReturnRequest.COMPLETED},
+    }
+    if status not in allowed.get(request.status, set()):
+        return False, "This return status cannot be changed to the selected step."
+    item, order = request.order_item, request.order_item.order
+    if status == ReturnRequest.PRODUCT_RECEIVED:
+        request.resellable = bool(resellable)
+        update_fields = []
+        completed_statuses = [
+            ReturnRequest.PRODUCT_RECEIVED,
+            ReturnRequest.REFUND_PROCESSING,
+            ReturnRequest.REFUNDED,
+            ReturnRequest.COMPLETED,
+        ]
+        already_received = item.return_request.filter(
+            status__in=completed_statuses
+        ).aggregate(total=Sum("quantity"))["total"] or 0
+        if already_received + request.quantity >= item.quantity:
+            item.status = "Returned"
+            update_fields.append("status")
+        item.return_reason = request.get_reason_display()
+        update_fields.append("return_reason")
+        item.save(update_fields=update_fields)
+        if request.resellable and item.variant_id:
+            variant = type(item.variant).objects.select_for_update().get(pk=item.variant_id)
+            variant.quantity += request.quantity
+            variant.save(update_fields=["quantity", "updated_at"])
+        from orders.views import update_status
+        update_status(order)
+    if status == ReturnRequest.REFUND_PROCESSING:
+        if order.payment_status != "Paid":
+            return False, "A refund is not due because the order payment was not captured."
+        request.refund_amount = refund_amount_for_item(item, request.quantity)
+    if status == ReturnRequest.REFUNDED:
+        if order.payment_status != "Paid":
+            return False, "A refund is not due because the order payment was not captured."
+        existing = WalletTransaction.objects.filter(
+            return_request=request, transaction_type=WalletTransaction.RETURN_REFUND
+        ).exists()
+        if existing:
+            return False, "A refund has already been credited for this order item."
+        wallet, _ = Wallet.objects.get_or_create(user=order.user)
+        wallet = Wallet.objects.select_for_update().get(pk=wallet.pk)
+        amount = request.refund_amount or refund_amount_for_item(item, request.quantity)
+        wallet.balance += amount
+        wallet.save(update_fields=["balance", "updated_at"])
+        WalletTransaction.objects.create(
+            wallet=wallet, transaction_type=WalletTransaction.RETURN_REFUND,
+            amount=amount, balance_after=wallet.balance,
+            description=f"Return refund for order #{order.pk}", order=order, order_item=item,
+            return_request=request,
+        )
+        request.refund_amount = amount
+        mark_fully_refunded(order)
+        _notify_return_customer(request, "Refund credited", f"₹{amount:.2f} has been credited to your wallet.")
+    request.status = status
+    request.reviewed_by = admin_user
+    request.save(update_fields=["status", "reviewed_by", "refund_amount", "resellable", "updated_at"])
+    return True, f"Return request {request.return_id} updated to {request.get_status_display()}."
 
 
 @transaction.atomic

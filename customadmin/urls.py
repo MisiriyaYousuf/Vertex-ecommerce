@@ -43,6 +43,8 @@ urlpatterns = [
         views.review_refund_request,
         name="review_refund_request",
     ),
+    path("orders/returns/<str:return_id>/", views.admin_return_detail, name="admin_return_detail"),
+    path("orders/returns/<str:return_id>/update/", views.admin_update_return, name="admin_update_return"),
     path("coupons/", views.coupon_management, name="coupon_management"),
     path("coupons/list/", views.coupon_list, name="coupon_list"),
     path("coupons/view/", views.view_coupon, name="view_coupon"),

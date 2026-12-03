@@ -988,6 +988,43 @@
         -webkit-text-fill-color: #244766 !important;
     }
     body:has(.order-detail-page) .main-content .order-detail-page :is(.back-btn,.view-orders-btn,.invoice-btn,.order-btn) :is(i,svg) { color: inherit !important; fill: currentColor !important; }
+    body:has(.order-detail-page) .main-content .order-detail-page .order-content-wrapper {
+        padding: 26px;
+        border: 1px solid #c5d4e0;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(38,63,88,.10);
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page .order-content-wrapper .glass-card {
+        margin: 0 0 20px;
+        padding: 0;
+        border: 0 !important;
+        border-radius: 0;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page .order-content-wrapper .bottom-grid :is(.address-card,.total-card) {
+        padding: 20px !important;
+        border: 1px solid #c5d4e0 !important;
+        border-radius: 10px !important;
+        background: #eaf1f6 !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page .product-details-grid {
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 9px !important;
+        background: #eaf1f6 !important;
+        box-shadow: none !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page :is(.order-header h1,.section-title,.product-name) {
+        color: #244766 !important;
+        -webkit-text-fill-color: #244766 !important;
+    }
+    body:has(.order-detail-page) .main-content .order-detail-page .page-actions {
+        margin-top: 8px;
+        padding-top: 18px;
+        border-top: 1px solid #c5d4e0;
+    }
     body:has(.order-detail-page) .main-content .order-detail-page * {
         background-image: none !important;
         -webkit-backdrop-filter: none !important;
@@ -995,6 +1032,7 @@
     }
     </style>
     <div class="order-detail-page">
+        <div class="order-content-wrapper">
         <!-- HEADER -->
         <div class="order-header">
             <div>
@@ -1021,14 +1059,14 @@
             <div class="summary-grid">
                 <div class="summary-box">
                     <span class="summary-label">Order ID</span>
-                    <span class="summary-value">{{ order.id }}</span>
+                    <span class="summary-value">{{ order.user_order_number }}</span>
                 </div>
                 <div class="summary-box">
                     <span class="summary-label">Order Placed</span>
                     <span class="summary-value">
-                        {{ placed_datetime|date:"d M Y" }}
+                        {{ order.created_at|date:"d M Y" }}
                         <br>
-                        {{ placed_datetime|date:"h:i A" }}
+                        {{ order.created_at|date:"h:i A" }}
                     </span>
                 </div>
                 <div class="summary-box">
@@ -1104,28 +1142,6 @@
                                 <div>
                                     <h3 class="product-name">{{ item.product_name }}</h3>
                                     <div class="product-id">Product ID: {{ item.product.id }}</div>
-                                </div>
-                                <!-- ITEM STATUS -->
-                                <div>
-                                    {% if item.display_status == "Pending" %}
-                                        <span class="status-badge status-pending">Pending</span>
-                                    {% elif item.display_status == "Shipped" %}
-                                        <span class="status-badge status-shipped">Shipped</span>
-                                    {% elif item.display_status == "Out for Delivery" %}
-                                        <span class="status-badge status-out">
-                                            Out for Delivery
-                                        </span>
-                                    {% elif item.display_status == "Delivered" %}
-                                        <span class="status-badge status-delivered">
-                                            Delivered
-                                        </span>
-                                    {% elif item.display_status == "Cancelled" %}
-                                        <span class="status-badge status-cancelled">
-                                            Cancelled
-                                        </span>
-                                    {% elif item.display_status == "Returned" %}
-                                        <span class="status-badge status-returned">Returned</span>
-                                    {% endif %}
                                 </div>
                             </div>
                             <!-- DESCRIPTION -->
@@ -1323,6 +1339,7 @@
                     </form>
                 {% endif %}
             </div>
+        </div>
         </div>
     </div>
     <script>

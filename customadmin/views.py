@@ -16,7 +16,7 @@ from django.http import (
     HttpResponseNotAllowed,
     JsonResponse,
 )
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
@@ -39,6 +39,7 @@ from wallet.services import (
     mark_fully_refunded,
     refund_amount_for_item,
     reject_return_request,
+    update_return_status,
 )
 
 from .forms import CategoryForm, CouponForm, ProductForm, ProductVariantForm
@@ -1343,25 +1344,86 @@ def refund_request_management(request):
     if not request.user.is_superuser:
         return redirect("users:home")
 
-    return_requests = list(
-        ReturnRequest.objects.filter(status=ReturnRequest.PENDING)
-        .select_related(
-            "order_item__order__user",
-            "order_item__product",
-            "order_item__variant",
-        )
-        .order_by("requested_at")
-    )
-    for refund_request in return_requests:
-        refund_request.refund_amount = refund_amount_for_item(refund_request.order_item)
+    status = request.GET.get("status", "")
+    search = request.GET.get("q", "").strip()
+    return_requests = ReturnRequest.objects.all()
+    if status in dict(ReturnRequest.STATUS_CHOICES):
+        return_requests = return_requests.filter(status=status)
+    if search:
+        if search.isdigit():
+            return_requests = return_requests.filter(
+                Q(order_id=int(search)) | Q(return_id__iexact=search)
+            )
+        else:
+            return_requests = return_requests.filter(return_id__iexact=search)
+    return_requests = return_requests.select_related(
+        "user",
+        "order",
+        "order__address",
+        "order_item__product",
+        "order_item__variant",
+    ).order_by("-requested_at")
+    return_requests = Paginator(return_requests, 5).get_page(request.GET.get("page"))
+    for refund_request in return_requests.object_list:
+        if not refund_request.refund_amount:
+            refund_request.refund_amount = refund_amount_for_item(
+                refund_request.order_item, refund_request.quantity
+            )
 
     return render(
         request,
         "refund_request_management.html",
         {
             "return_requests": return_requests,
+            "selected_status": status,
+            "search": search,
+            "status_choices": ReturnRequest.STATUS_CHOICES,
         },
     )
+
+
+@never_cache
+@login_required
+def admin_return_detail(request, return_id):
+    if not request.user.is_superuser:
+        return redirect("users:home")
+    return_request = get_object_or_404(
+        ReturnRequest.objects.select_related(
+            "user", "order", "order__address",
+            "order_item__product", "order_item__variant",
+            "reviewed_by",
+        ), return_id=return_id,
+    )
+    eligible_until = ReturnRequest.eligibility_deadline(return_request.order_item)
+    return render(request, "admin_return_detail.html", {
+        "return_request": return_request,
+        "eligible_until": eligible_until,
+        "return_eligible": timezone.localdate() <= eligible_until,
+    })
+
+
+@never_cache
+@login_required
+def admin_update_return(request, return_id):
+    if not request.user.is_superuser:
+        return redirect("users:home")
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    return_request = get_object_or_404(ReturnRequest, return_id=return_id)
+    action = request.POST.get("action")
+    if action == "approve":
+        success, message = approve_return_request(return_request.pk, request.user)
+    elif action == "reject":
+        success, message = reject_return_request(
+            return_request.pk, request.user, request.POST.get("admin_note", "").strip()
+        )
+    else:
+        success, message = update_return_status(
+            return_request.pk, action, request.user,
+            resellable=request.POST.get("resellable") == "on",
+        )
+    (messages.success if success else messages.error)(request, message)
+    return redirect("customadmin:admin_return_detail", return_id=return_request.return_id)
 
 
 @never_cache
@@ -1516,19 +1578,17 @@ def update_order_status(request):
         "Shipped",
         "Out for Delivery",
         "Delivered",
-        "Cancelled",
-        "Returned",
     ]
+
+    if new_status in ["Cancelled", "Returned"]:
+        messages.error(
+            request,
+            "Cancelled and returned statuses can only be set through the customer cancellation or return workflow.",
+        )
+        return redirect("customadmin:order_management")
 
     if new_status not in valid_statuses:
         messages.error(request, "Invalid item status.")
-        return redirect("customadmin:order_management")
-
-    if new_status == "Returned":
-        messages.error(
-            request,
-            "Use Order Management → Refund Requests to review a customer return and issue its wallet refund.",
-        )
         return redirect("customadmin:order_management")
 
     order = Order.objects.select_for_update().filter(id=order_id).first()
@@ -1548,19 +1608,6 @@ def update_order_status(request):
         messages.error(request, "Order item not found.")
         return redirect("customadmin:order_management")
 
-    if (
-        new_status == "Cancelled"
-        and CancellationRequest.objects.filter(
-            order_item=item,
-            status=CancellationRequest.PENDING,
-        ).exists()
-    ):
-        messages.error(
-            request,
-            "Use Order Management → Refund Requests to approve or reject this customer cancellation request.",
-        )
-        return redirect("customadmin:refund_request_management")
-
     old_status = item.status
 
     if old_status == new_status:
@@ -1575,54 +1622,12 @@ def update_order_status(request):
         messages.error(request, "A delivered item cannot be changed.")
         return redirect("customadmin:order_management")
 
-    if new_status == "Cancelled":
-        if item.variant:
-            item.variant.quantity += item.quantity
-
-            item.variant.save(update_fields=["quantity"])
-
-        item.cancellation_reason = "Cancelled by admin."
-        item.status = "Cancelled"
-        item.save(
-            update_fields=[
-                "cancellation_reason",
-                "status",
-            ]
-        )
-
-        if order.payment_status == "Paid":
-            credit_item_refund(
-                item,
-                WalletTransaction.CANCEL_REFUND,
-                f"Cancellation refund for order #{order.pk}",
-            )
-
-    elif new_status == "Returned":
-        if item.status != "Delivered":
-            messages.error(request, "Only delivered items can be returned.")
-            return redirect("customadmin:order_management")
-
-        if item.variant:
-            item.variant.quantity += item.quantity
-
-            item.variant.save(update_fields=["quantity"])
-
-        item.is_returned = True
-        item.return_reason = "Returned by admin."
-        item.status = "Returned"
-
-        item.save(
-            update_fields=[
-                "is_returned",
-                "return_reason",
-                "status",
-            ]
-        )
-
-    else:
-        item.status = new_status
-
-        item.save(update_fields=["status"])
+    item.status = new_status
+    update_fields = ["status"]
+    if new_status == "Delivered":
+        item.delivered_at = timezone.now()
+        update_fields.append("delivered_at")
+    item.save(update_fields=update_fields)
 
     update_status(order)
     mark_fully_refunded(order)
