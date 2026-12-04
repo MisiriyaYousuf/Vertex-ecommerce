@@ -629,13 +629,8 @@ body:has(.add-address-section) .main-content .address-form-card .field-error {
                     <p>Please provide accurate information for smooth delivery.</p>
                 </div>
                 <!-- FORM -->
-                <form method="post" novalidate>
+                <form method="post">
                     {% csrf_token %}
-                    {% if form.non_field_errors %}
-                        <div class="field-error" role="alert">
-                            {% for error in form.non_field_errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
-                        </div>
-                    {% endif %}
                     <div class="address-form-grid">
                         <!-- COUNTRY -->
                         <div class="form-group">
@@ -706,10 +701,10 @@ body:has(.add-address-section) .main-content .address-form-card .field-error {
                                     </span>
                                 </label>
                             </div>
-                            {% if form.address_type.errors %}
-                                <div class="field-error" role="alert">{{ form.address_type.errors.0 }}</div>
-                            {% endif %}
                         </div>
+                        {% if form.address_type.errors %}
+                            <div class="field-error">{{ form.address_type.errors.0 }}</div>
+                        {% endif %}
                         <!-- BUILDING -->
                         <div class="form-group full-width">
                             <label for="building">
