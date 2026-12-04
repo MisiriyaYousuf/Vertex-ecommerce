@@ -4,7 +4,7 @@ cffi==2.1.1
 charset-normalizer==3.4.0
 cryptography==50.0.0
 distlib==0.3.8
-Django==5.1
+Django==5.2.20
 django-allauth==65.19.1
 et_xmlfile==2.0.0
 filelock==3.15.4
@@ -13,7 +13,7 @@ idna==3.10
 oauthlib==3.3.1
 openpyxl==3.1.5
 pbr==6.1.0
-pillow==11.0.0
+Pillow==13.0.0
 platformdirs==4.2.2
 pycparser==3.0
 PyJWT==2.13.0
