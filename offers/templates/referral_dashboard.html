@@ -144,18 +144,18 @@
                     readonly
                 >
                 <button
-                    class="btn btn-light referral-copy-btn"
+                    class="btn btn-light"
                     type="button"
-                    onclick="copyValue('referral-code', this)"
+                    onclick="copyValue('referral-code')"
                 >Copy code</button>
             </div>
             <label class="form-label" for="referral-link">Your invitation link</label>
             <div class="input-group">
                 <input id="referral-link" class="form-control" value="{{ invite_url }}" readonly>
                 <button
-                    class="btn btn-light referral-copy-btn"
+                    class="btn btn-light"
                     type="button"
-                    onclick="copyValue('referral-link', this)"
+                    onclick="copyValue('referral-link')"
                 >Copy link</button>
             </div>
         </div>
@@ -193,7 +193,7 @@
         </div>
     </div>
     <script>
-async function copyValue(id, button) {
+function copyValue(id) {
     const input = document.getElementById(id);
     if (!input) return;
 
