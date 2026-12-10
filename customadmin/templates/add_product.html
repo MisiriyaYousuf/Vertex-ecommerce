@@ -1387,7 +1387,7 @@
                                 {% endif %}
                             </div>
                             <!-- NAME -->
-                            <div class="col-md-6">
+                            <div class="col-12">
                                 <label class="form-label">
                                     Watch Name
                                     <span>*</span>
@@ -1433,46 +1433,10 @@
                         </div>
                         <hr class="section-divider">
                         <!-- =================================================
-                         SECTION 02 — PRODUCT IMAGES
-                    ================================================= -->
-                        <div class="section-heading">
-                            <div class="section-number">02</div>
-                            <div>
-                                <h5>Product Images</h5>
-                                <p>Upload the main image used in the product list.</p>
-                            </div>
-                        </div>
-                        <div class="image-info-box">
-                            <strong>Image structure:</strong>
-                            Only the Main image is needed for the base product. Upload Front, Main, Side and Back images for each variant below.
-                            Each image can be cropped before saving.
-                        </div>
-                        <div class="image-upload-grid">
-                            <!-- MAIN -->
-                            <div class="image-upload-card">
-                                <div class="image-type-label">
-                                    <strong>Main Image</strong>
-                                    <span>*</span>
-                                </div>
-                                <input
-                                    type="file"
-                                    id="productImageMain"
-                                    name="product_image_main"
-                                    class="image-upload-input product-image-input"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    required
-                                >
-                                <p class="image-upload-help">Primary product image.</p>
-                            </div>
-                        </div>
-                        <!-- PRODUCT IMAGE PREVIEWS -->
-                        <div id="productImagePreview" class="image-preview-container"></div>
-                        <hr class="section-divider">
-                        <!-- =================================================
-                         SECTION 03 — VARIANTS
+                         SECTION 02 — VARIANTS
                     ================================================= -->
                         <div class="section-heading variant-heading">
-                            <div class="section-number">03</div>
+                            <div class="section-number">02</div>
                             <div>
                                 <h5>
                                     Product Variants
@@ -1734,7 +1698,7 @@ document.addEventListener("DOMContentLoaded", function () {
        PRODUCT IMAGE TYPES
     ========================================================= */
 
-    const productImageTypes = ["main"];
+    const productImageTypes = [];
     const variantImageTypes = ["front", "main", "side", "back"];
 
 
@@ -1752,10 +1716,7 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
 
-    const productPreview =
-        document.getElementById(
-            "productImagePreview"
-        );
+    const productPreview = null;
 
 
     const productImageFiles = {
@@ -3050,13 +3011,6 @@ function renderProductImages() {
                CHECK PRODUCT IMAGES
             ----------------------------------------- */
 
-            /* The main product image is required. */
-            if (!productImageFiles.main) {
-                event.preventDefault();
-                alert("Please upload the main product image.");
-                return;
-            }
-
             /* -----------------------------------------
                COPY CROPPED PRODUCT FILES
                BACK INTO INPUTS
@@ -3183,8 +3137,6 @@ function renderProductImages() {
     /* FIX: Start with two variants because every product requires at least two. */
     addVariant.click();
     addVariant.click();
-
-    renderProductImages();
 
 });
 

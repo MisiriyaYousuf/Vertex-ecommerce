@@ -1383,7 +1383,13 @@
                                 href="{% url 'products:products_details' product.name %}"
                                 class="product-image-link"
                             >
-                                {% if product.primary_image %}
+                                {% if product.display_variant_image %}
+                                    <img
+                                        class="product-image product-card-image"
+                                        src="{{ product.display_variant_image.image.url }}"
+                                        alt="{{ product.name }}"
+                                    >
+                                {% elif product.primary_image %}
                                     <img
                                         class="product-image product-card-image"
                                         src="{{ product.primary_image.image.url }}"
@@ -1420,9 +1426,6 @@
                         <div class="product-card-body">
                             {% if product.category %}
                                 <div class="product-category">{{ product.category.name }}</div>
-                            {% endif %}
-                            {% if product.brand %}
-                                <div class="product-brand">{{ product.brand }}</div>
                             {% endif %}
                             <div class="product-name">
                                 <a href="{% url 'products:products_details' product.name %}">

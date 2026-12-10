@@ -211,13 +211,21 @@ def products(request):
 
     for product in products_page:
         priced_variants = []
-        for variant in product.variants.all():
+        for variant in product.variants.all().order_by("id"):
             add_pricing(product, variant)
             if variant.is_active:
                 priced_variants.append(variant)
-        product.display_variant = (
-            min(priced_variants, key=lambda variant: variant.pricing.unit_price)
-            if priced_variants
+        product.display_variant = priced_variants[0] if priced_variants else None
+        product.display_variant_image = (
+            next(
+                (
+                    image
+                    for image in product.display_variant.images.all()
+                    if image.image_type == "front"
+                ),
+                None,
+            )
+            if product.display_variant
             else None
         )
         product.pricing = (
