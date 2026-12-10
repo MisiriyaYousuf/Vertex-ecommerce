@@ -565,7 +565,7 @@
 .category-eyebrow { color:#315170; }
 .product-page-header .header-content h2 { color:#1f2937; font-size:25px; font-weight:750; }
 .product-page-header .header-content p { color:#7b8794; font-size:13px; }
-.product-count-box { display:inline-flex; align-items:center; gap:9px; flex-shrink:0; padding:9px 14px; border:1px solid #dce5ec; border-radius:9px; background:#fff; color:#315170; font-size:12px; font-weight:700; }
+.header-actions { display:flex; flex-direction:column; align-items:stretch; gap:8px; }
 .add-product-btn,.product-search-btn { background:#315170; color:#fff; }
 .add-product-btn:hover,.product-search-btn:hover { background:#263f58; color:#fff; }
 .product-search-input:focus { border-color:#315170; box-shadow:0 0 0 3px rgba(49,81,112,.09); }
@@ -770,7 +770,6 @@
 .product-page-header .header-content p { font-size:12px; }
 .category-eyebrow { margin-bottom:4px; font-size:9px; }
 .add-product-btn { padding:7px 12px; border-radius:7px; font-size:11px; }
-.product-count-box { padding:7px 11px; font-size:11px; }
 .product-search-wrapper { margin-bottom:14px; padding:12px; border-radius:10px; }
 .product-search-wrapper .filter-header { margin-bottom:10px !important; }
 .product-search-wrapper .filter-header-icon { width:28px; height:28px; }
@@ -829,11 +828,12 @@
                 <h2>Manage products</h2>
                 <p>Manage all watch products from one place.</p>
             </div>
-            <a href="{% url 'customadmin:add_product' %}" class="add-product-btn">
-                <i class="fas fa-plus"></i>
-                Add Product
-            </a>
-            <div class="product-count-box"><i class="fas fa-box"></i>{{ products.paginator.count }} Products</div>
+            <div class="header-actions">
+                <a href="{% url 'customadmin:add_product' %}" class="add-product-btn">
+                    <i class="fas fa-plus"></i>
+                    Add Product
+                </a>
+            </div>
         </div>
         <!-- =====================================================
          SEARCH
@@ -892,17 +892,25 @@
                     <div class="col-12 col-md-6 col-lg-4 product-column">
                         <article class="product-card">
                             <div class="product-image-wrapper">
-                                {% for product_image in product.images.all %}
-                                    {% if product_image.image_type == "main" %}
-                                        <img
-                                            src="{{ product_image.image.url }}"
-                                            alt="{{ product.name }}"
-                                            class="product-image"
-                                        >
-                                    {% endif %}
-                                {% empty %}
-                                    <div class="no-image"><i class="fas fa-image me-2"></i>No Image</div>
-                                {% endfor %}
+                                {% if product.display_variant_image %}
+                                    <img
+                                        src="{{ product.display_variant_image.image.url }}"
+                                        alt="{{ product.name }}"
+                                        class="product-image"
+                                    >
+                                {% else %}
+                                    {% for product_image in product.images.all %}
+                                        {% if product_image.image_type == "main" %}
+                                            <img
+                                                src="{{ product_image.image.url }}"
+                                                alt="{{ product.name }}"
+                                                class="product-image"
+                                            >
+                                        {% endif %}
+                                    {% empty %}
+                                        <div class="no-image"><i class="fas fa-image me-2"></i>No Image</div>
+                                    {% endfor %}
+                                {% endif %}
                                 {% if product.is_active %}<span class="status-badge status-active">Active</span>{% else %}<span class="status-badge status-inactive">Inactive</span>{% endif %}
                             {% if product.total_stock <= 0 %}<span class="stock-badge stock-out">Out of Stock</span>
                 {% elif product.total_stock <= 5 %}<span class="stock-badge stock-low">Low Stock</span>
@@ -910,7 +918,6 @@
             </div>
             <div class="product-card-body">
                 <div class="product-category">{{ product.category.name|default:"Uncategorized" }}</div>
-                {% if product.brand %}<div class="product-brand">{{ product.brand }}</div>{% endif %}
                 <h3 class="product-name">{{ product.name }}</h3>
                 <div class="product-price-row">
                     {% if product.display_variant %}
@@ -924,7 +931,6 @@
             </div>
             <div class="product-meta">
                 <div class="product-meta-item"><span class="product-meta-label">Stock</span><span class="product-meta-value">{{ product.total_stock }} units</span></div>
-                <div class="product-meta-item"><span class="product-meta-label">Brand</span><span class="product-meta-value">{{ product.brand|default:"—" }}</span></div>
             </div>
             <div class="product-actions">
                 <a

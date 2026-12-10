@@ -418,34 +418,6 @@ def add_product(request):
 
         max_image_size = 5 * 1024 * 1024  # 5 MB
 
-        product_image_fields = {
-            "main": "product_image_main",
-        }
-
-        product_images = []
-
-        for image_type, field_name in product_image_fields.items():
-            image = request.FILES.get(field_name)
-
-            if image:
-                product_images.append(
-                    {
-                        "image_type": image_type,
-                        "image": image,
-                    }
-                )
-
-                if image.size > max_image_size:
-                    custom_errors.append(f"{image.name} is larger than 5 MB.")
-
-                if image.content_type not in allowed_types:
-                    custom_errors.append(
-                        f"{image.name}: only JPG, PNG and WEBP images are allowed."
-                    )
-
-        if not request.FILES.get("product_image_main"):
-            custom_errors.append("Main product image is required.")
-
         variant_indexes = request.POST.getlist("variant_index")
 
         variant_indexes = [index.strip() for index in variant_indexes if index.strip()]
@@ -555,17 +527,6 @@ def add_product(request):
             with transaction.atomic():
                 product = form.save()
 
-                product_images_objects = []
-
-                for position, image_data in enumerate(product_images):
-                    product_image = ProductImage.objects.create(
-                        product=product,
-                        image=image_data["image"],
-                        image_type=image_data["image_type"],
-                        position=position,
-                    )
-
-                    product_images_objects.append(product_image)
                 for variant_data in validated_variants:
                     variant_form = variant_data["form"]
 
@@ -655,11 +616,21 @@ def list_product(request):
 
     for product in products:
         variants = list(
-            product.variants.filter(is_active=True).order_by("sale_price", "id")
+            product.variants.prefetch_related("images")
+            .order_by("id")
         )
         product.inventory_variants = variants
-        product.total_stock = sum(variant.quantity for variant in variants)
+        product.total_stock = variants[0].quantity if variants else 0
         product.display_variant = variants[0] if variants else None
+        product.display_variant_image = (
+            next(
+                (image for image in product.display_variant.images.all()
+                 if image.image_type == "front"),
+                None,
+            )
+            if product.display_variant
+            else None
+        )
         product.display_pricing = (
             get_effective_price(product, product.display_variant)
             if product.display_variant
