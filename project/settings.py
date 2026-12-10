@@ -6,10 +6,11 @@ from dotenv import load_dotenv
 load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = os.getenv("SECRET_KEY")
-DEBUG = True
+DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
-ALLOWED_HOSTS = ["127.0.0.1", "localhost", "skier-imprecise-detention.ngrok-free.dev"]
+ALLOWED_HOSTS = [ "16.179.55.242","localhost","127.0.0.1", "skier-imprecise-detention.ngrok-free.dev"]
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",

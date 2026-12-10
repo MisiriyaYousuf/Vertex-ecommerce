@@ -155,7 +155,14 @@ def signup(request):
             }
         )
 
-
+    return render(
+        request,
+        "signup.html",
+        {
+            "form": form,
+            "referral_notice": referral_notice,
+        },
+     )	
 
 @never_cache
 def verify_view(request):
