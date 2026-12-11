@@ -22,7 +22,10 @@ urlpatterns = [
     path("sales/", include("sales.urls")),
 ]
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Serve the local static and uploaded files in this app, including when
+# DEBUG=False. This keeps the configured local run usable without a separate
+# web server or a collectstatic step.
+urlpatterns += static(settings.STATIC_URL, document_root=settings.STATICFILES_DIRS[0])
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 handler404 = "project.urls.custom_404"
