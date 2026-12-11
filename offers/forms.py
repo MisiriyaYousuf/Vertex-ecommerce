@@ -22,7 +22,8 @@ class ProductOfferForm(BootstrapModelForm):
         fields = [
             "name",
             "product",
-            "discount_percentage",
+            "discount_type",
+            "discount_value",
             "start_date",
             "end_date",
             "is_active",
@@ -30,9 +31,7 @@ class ProductOfferForm(BootstrapModelForm):
         widgets = {
             "start_date": forms.DateInput(attrs={"type": "date"}),
             "end_date": forms.DateInput(attrs={"type": "date"}),
-            "discount_percentage": forms.NumberInput(
-                attrs={"min": "0.01", "max": "100", "step": "0.01"}
-            ),
+            "discount_value": forms.NumberInput(attrs={"min": "0.01", "step": "0.01"}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -48,7 +47,8 @@ class CategoryOfferForm(BootstrapModelForm):
         fields = [
             "name",
             "category",
-            "discount_percentage",
+            "discount_type",
+            "discount_value",
             "start_date",
             "end_date",
             "is_active",
@@ -56,9 +56,7 @@ class CategoryOfferForm(BootstrapModelForm):
         widgets = {
             "start_date": forms.DateInput(attrs={"type": "date"}),
             "end_date": forms.DateInput(attrs={"type": "date"}),
-            "discount_percentage": forms.NumberInput(
-                attrs={"min": "0.01", "max": "100", "step": "0.01"}
-            ),
+            "discount_value": forms.NumberInput(attrs={"min": "0.01", "step": "0.01"}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -75,9 +73,6 @@ class ReferralOfferForm(BootstrapModelForm):
             "name",
             "discount_type",
             "discount_value",
-            "minimum_purchase",
-            "maximum_discount",
-            "valid_days",
             "start_date",
             "end_date",
             "is_active",
@@ -86,7 +81,4 @@ class ReferralOfferForm(BootstrapModelForm):
             "start_date": forms.DateInput(attrs={"type": "date"}),
             "end_date": forms.DateInput(attrs={"type": "date"}),
             "discount_value": forms.NumberInput(attrs={"min": "0.01", "step": "0.01"}),
-            "minimum_purchase": forms.NumberInput(attrs={"min": "0", "step": "0.01"}),
-            "maximum_discount": forms.NumberInput(attrs={"min": "0", "step": "0.01"}),
-            "valid_days": forms.NumberInput(attrs={"min": "1"}),
         }

@@ -964,7 +964,14 @@
                      ========================================= -->
                     <div class="product-gallery-column">
                         <div class="gallery-main-wrapper">
-                            {% if product_images %}
+                            {% if display_variant_front_image %}
+                                <img
+                                    id="mainProductImage"
+                                    class="gallery-main-image"
+                                    src="{{ display_variant_front_image.image.url }}"
+                                    alt="{{ product.name }} front view"
+                                >
+                            {% elif product_images %}
                                 <img
                                     id="mainProductImage"
                                     class="gallery-main-image"
@@ -1426,14 +1433,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     /* =====================================================
        SORT IMAGES
-       Main → Front → Side → Back
+       Front → Main → Side → Back
        ===================================================== */
 
     function sortImages(images) {
 
         const order = {
-            main: 0,
-            front: 1,
+            front: 0,
+            main: 1,
             side: 2,
             back: 3
         };

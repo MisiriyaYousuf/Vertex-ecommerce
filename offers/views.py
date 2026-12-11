@@ -79,10 +79,18 @@ def offer_list(request):
         for offer in queryset:
             if offer_type == "product":
                 target_name = offer.product.name
-                discount_label = f"{offer.discount_percentage}%"
+                discount_label = (
+                    f"{offer.discount_value}%"
+                    if offer.discount_type == offer.PERCENTAGE
+                    else f"₹{offer.discount_value}"
+                )
             elif offer_type == "category":
                 target_name = offer.category.name
-                discount_label = f"{offer.discount_percentage}%"
+                discount_label = (
+                    f"{offer.discount_value}%"
+                    if offer.discount_type == offer.PERCENTAGE
+                    else f"₹{offer.discount_value}"
+                )
             else:
                 target_name = (
                     f"{offer.discount_value}% coupon"

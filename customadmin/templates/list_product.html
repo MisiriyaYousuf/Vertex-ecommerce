@@ -401,6 +401,7 @@
     text-overflow: ellipsis;
 }
 
+
 /* =========================================================
    ACTIONS
 ========================================================= */
@@ -412,23 +413,31 @@
     margin-top: auto;
 }
 
+/* View and Edit occupy equal widths */
+.product-actions > .view-btn,
+.product-actions > .product-action-form {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* Edit form */
 .product-action-form {
-    flex: 1;
     margin: 0;
+    display: flex;
+    min-width: 0;
 }
 
-.product-action-form .action-btn {
+.product-action-form .edit-product-btn {
     width: 100%;
-    cursor: pointer;
+    flex: 1;
 }
 
-.product-action-form button,
-.edit-product-btn,
-.delete-product-btn {
-    border: none;
-    outline: none;
+/* Common button styling */
+.product-actions .view-btn,
+.product-actions .edit-product-btn,
+.product-actions .delete-product-btn {
     height: 38px;
-    min-width: 38px;
+    min-height: 38px;
     padding: 0 12px;
     border-radius: 8px;
     display: inline-flex;
@@ -440,20 +449,15 @@
     cursor: pointer;
     text-decoration: none;
     transition: all 0.2s ease;
+    box-sizing: border-box;
 }
 
-.product-action-form button i,
-.edit-product-btn i,
-.delete-product-btn i {
-    font-size: 13px;
-}
-
+/* View and Edit */
 .view-btn,
 .edit-product-btn {
     background: #315170;
     color: #ffffff;
     border: 1px solid #315170 !important;
-    text-decoration: none !important;
 }
 
 .view-btn:hover,
@@ -466,12 +470,19 @@
     box-shadow: 0 4px 10px rgba(44, 62, 80, 0.20);
 }
 
+/* Delete form */
 .delete-product-form {
     display: inline-flex;
     align-items: center;
+    flex: 0 0 auto;
+    margin: 0;
 }
 
+/* Delete button */
 .delete-product-btn {
+    width: 38px;
+    min-width: 38px;
+    padding: 0;
     background: #eef3f7;
     color: #315170;
     border: 1px solid #d8e3ec;
@@ -485,18 +496,29 @@
     box-shadow: 0 4px 10px rgba(49, 81, 112, 0.18);
 }
 
-.product-action-form button:active,
-.edit-product-btn:active,
-.delete-product-btn:active {
+/* Button icons */
+.product-actions .view-btn i,
+.product-actions .edit-product-btn i,
+.product-actions .delete-product-btn i {
+    font-size: 13px;
+}
+
+/* Active state */
+.product-actions .view-btn:active,
+.product-actions .edit-product-btn:active,
+.product-actions .delete-product-btn:active {
     transform: translateY(0);
     box-shadow: none;
 }
 
-.product-action-form button:focus-visible,
-.edit-product-btn:focus-visible,
-.delete-product-btn:focus-visible {
+/* Focus state */
+.product-actions .view-btn:focus-visible,
+.product-actions .edit-product-btn:focus-visible,
+.product-actions .delete-product-btn:focus-visible {
+    outline: none;
     box-shadow: 0 0 0 3px rgba(57, 79, 102, 0.25);
 }
+
 
 /* =========================================================
    PAGINATION

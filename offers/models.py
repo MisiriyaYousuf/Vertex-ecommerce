@@ -17,9 +17,27 @@ def generate_referral_code():
     return secrets.token_hex(4).upper()
 
 
-class TimedPercentageOffer(models.Model):
-    name = models.CharField(max_length=100)
-    discount_percentage = models.DecimalField(max_digits=5, decimal_places=2)
+def validate_offer_name(value):
+    allowed = all(character.isalnum() or character == " " for character in value)
+    if not value or not allowed:
+        raise ValidationError(
+            "Use letters and numbers only; spaces are allowed between words."
+        )
+
+
+class TimedOffer(models.Model):
+    PERCENTAGE = "PERCENTAGE"
+    FIXED = "FIXED"
+    DISCOUNT_TYPE_CHOICES = [
+        (PERCENTAGE, "Percentage"),
+        (FIXED, "Fixed amount"),
+    ]
+
+    name = models.CharField(max_length=100, validators=[validate_offer_name])
+    discount_type = models.CharField(
+        max_length=20, choices=DISCOUNT_TYPE_CHOICES, default=PERCENTAGE
+    )
+    discount_value = models.DecimalField(max_digits=10, decimal_places=2, default=10)
     start_date = models.DateField(default=timezone.localdate)
     end_date = models.DateField(default=default_offer_end_date)
     is_active = models.BooleanField(default=True)
@@ -31,22 +49,23 @@ class TimedPercentageOffer(models.Model):
 
     def clean(self):
         super().clean()
-        if self.discount_percentage <= 0 or self.discount_percentage > 100:
+        if self.discount_value <= 0:
             raise ValidationError(
-                {
-                    "discount_percentage": "Enter a percentage greater than 0 and no more than 100."
-                }
+                {"discount_value": "Enter a value greater than zero."}
             )
+        if self.discount_type == self.PERCENTAGE and self.discount_value > 100:
+            raise ValidationError({"discount_value": "A percentage cannot exceed 100."})
         if self.end_date < self.start_date:
             raise ValidationError(
                 {"end_date": "The end date must be on or after the start date."}
             )
 
     def __str__(self):
-        return f"{self.name} ({self.discount_percentage}% off)"
+        unit = "%" if self.discount_type == self.PERCENTAGE else ""
+        return f"{self.name} ({self.discount_value}{unit} off)"
 
 
-class ProductOffer(TimedPercentageOffer):
+class ProductOffer(TimedOffer):
     product = models.OneToOneField(
         "products.Product",
         on_delete=models.CASCADE,
@@ -57,7 +76,7 @@ class ProductOffer(TimedPercentageOffer):
         ordering = ["-is_active", "-created_at"]
 
 
-class CategoryOffer(TimedPercentageOffer):
+class CategoryOffer(TimedOffer):
     category = models.OneToOneField(
         "customadmin.Category",
         on_delete=models.CASCADE,
@@ -76,16 +95,11 @@ class ReferralOffer(models.Model):
         (FIXED, "Fixed amount"),
     ]
 
-    name = models.CharField(max_length=100)
+    name = models.CharField(max_length=100, validators=[validate_offer_name])
     discount_type = models.CharField(
         max_length=20, choices=DISCOUNT_TYPE_CHOICES, default=PERCENTAGE
     )
     discount_value = models.DecimalField(max_digits=10, decimal_places=2, default=10)
-    minimum_purchase = models.DecimalField(max_digits=12, decimal_places=2, default=0)
-    maximum_discount = models.DecimalField(
-        max_digits=12, decimal_places=2, null=True, blank=True
-    )
-    valid_days = models.PositiveIntegerField(default=30)
     start_date = models.DateField(default=timezone.localdate)
     end_date = models.DateField(default=default_offer_end_date)
     is_active = models.BooleanField(default=True)

@@ -18,7 +18,7 @@ from .models import (
 
 MONEY = Decimal("0.01")
 DEFAULT_REFERRAL_DISCOUNT = Decimal("10.00")
-DEFAULT_REFERRAL_VALID_DAYS = 30
+DEFAULT_REFERRAL_CAMPAIGN_DAYS = 30
 
 
 @dataclass(frozen=True)
@@ -45,6 +45,18 @@ def _valid_offer(queryset, today):
     ).first()
 
 
+def _offer_discount(original_price, offer):
+    if offer.discount_type == offer.PERCENTAGE:
+        amount = original_price * Decimal(offer.discount_value) / Decimal("100")
+    else:
+        amount = Decimal(offer.discount_value)
+    amount = min(amount, original_price).quantize(MONEY, rounding=ROUND_HALF_UP)
+    if amount <= 0:
+        return None
+    percentage = amount / original_price * Decimal("100")
+    return percentage, (original_price - amount).quantize(MONEY)
+
+
 def get_effective_price(product, variant=None, on_date=None):
     if variant is None:
         variant = (
@@ -65,35 +77,17 @@ def get_effective_price(product, variant=None, on_date=None):
 
     product_offer = _valid_offer(ProductOffer.objects.filter(product=product), today)
     if product_offer:
-        candidates.append(
-            (
-                Decimal(product_offer.discount_percentage),
-                (
-                    original_price
-                    * (Decimal("100") - Decimal(product_offer.discount_percentage))
-                    / Decimal("100")
-                ).quantize(MONEY, rounding=ROUND_HALF_UP),
-                product_offer.name,
-                "product",
-            )
-        )
+        offer_price = _offer_discount(original_price, product_offer)
+        if offer_price:
+            candidates.append((*offer_price, product_offer.name, "product"))
 
     category_offer = _valid_offer(
         CategoryOffer.objects.filter(category=product.category), today
     )
     if category_offer:
-        candidates.append(
-            (
-                Decimal(category_offer.discount_percentage),
-                (
-                    original_price
-                    * (Decimal("100") - Decimal(category_offer.discount_percentage))
-                    / Decimal("100")
-                ).quantize(MONEY, rounding=ROUND_HALF_UP),
-                category_offer.name,
-                "category",
-            )
-        )
+        offer_price = _offer_discount(original_price, category_offer)
+        if offer_price:
+            candidates.append((*offer_price, category_offer.name, "category"))
 
     if not candidates:
         return PriceBreakdown(
@@ -182,16 +176,16 @@ def award_referral_coupon(referred_user, referral_code):
     if referral_offer:
         discount_type = referral_offer.discount_type
         discount_value = referral_offer.discount_value
-        minimum_purchase = referral_offer.minimum_purchase
-        maximum_discount = referral_offer.maximum_discount
-        valid_days = referral_offer.valid_days
+        minimum_purchase = Decimal("0.00")
+        maximum_discount = None
+        coupon_end_date = referral_offer.end_date
         program_name = referral_offer.name
     else:
         discount_type = ReferralOffer.PERCENTAGE
         discount_value = DEFAULT_REFERRAL_DISCOUNT
         minimum_purchase = Decimal("0.00")
         maximum_discount = None
-        valid_days = DEFAULT_REFERRAL_VALID_DAYS
+        coupon_end_date = today + timedelta(days=DEFAULT_REFERRAL_CAMPAIGN_DAYS)
         program_name = "Referral reward"
 
     coupon = Coupon.objects.create(
@@ -201,7 +195,7 @@ def award_referral_coupon(referred_user, referral_code):
         minimum_purchase=minimum_purchase,
         maximum_discount=maximum_discount,
         start_date=today,
-        end_date=today + timedelta(days=valid_days),
+        end_date=coupon_end_date,
         usage_limit=1,
         is_active=True,
     )

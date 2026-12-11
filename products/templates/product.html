@@ -382,23 +382,21 @@
 
     margin-right: -10px;
 }
-.product-offer-info {
-    font-size: 11px;
-}
-
 .product-offer-badge {
+    position: absolute;
+    top: 52px;
+    right: 9px;
+    z-index: 5;
     display: inline-block;
-    padding: 4px 8px;
-    border: 1px solid rgba(117, 214, 165, 0.35);
-    border-radius: 5px;
-    background: rgba(25, 80, 55, 0.28);
-    color: #75d6a5;
+    padding: 6px 9px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    background: #c62828;
+    color: #fff;
     font-weight: 700;
-}
-
-.product-offer-name {
-    color: rgba(255, 255, 255, 0.70);
-    overflow-wrap: anywhere;
+    font-size: 11px;
+    line-height: 1;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
 }
 
 .product-column {
@@ -1419,6 +1417,11 @@
                                     </button>
                                 </form>
                             {% endif %}
+                            {% if product.pricing and product.pricing.has_offer %}
+                                <span class="product-offer-badge">
+                                    {{ product.pricing.discount_percentage }}% OFF
+                                </span>
+                            {% endif %}
                         </div>
                         <!-- =================================================
                          PRODUCT INFORMATION
@@ -1444,16 +1447,6 @@
                                         </del>
                                     {% endif %}
                                 </div>
-                                {% if product.pricing.has_offer %}
-                                    <div class="product-offer-info mt-2">
-                                        <span class="product-offer-badge">
-                                            {{ product.pricing.discount_percentage }}% OFF
-                                        </span>
-                                        <div class="product-offer-name mt-1">
-                                            {{ product.pricing.offer_name }}
-                                        </div>
-                                    </div>
-                                {% endif %}
                             {% else %}
                                 {% if product.has_stock %}
                                     <div class="product-price unavailable">Unavailable</div>

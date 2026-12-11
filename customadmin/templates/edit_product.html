@@ -767,7 +767,7 @@ body.crop-modal-open {
                                     {% endif %}
                                 </div>
                                 <!-- PRODUCT NAME -->
-                                <div class="col-md-6 mb-3">
+                                <div class="col-12 mb-3">
                                     <label class="form-label">
                                         Product Name
                                         <span class="text-danger">*</span>
@@ -792,75 +792,6 @@ body.crop-modal-open {
                                         </div>
                                     {% endif %}
                                 </div>
-                                <!-- SALE PRICE -->
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">
-                                        Sale Price
-                                        <span class="text-danger">*</span>
-                                    </label>
-                                    {{ form.sale_price }}
-                                    {% if form.sale_price.errors %}
-                                        <div class="text-danger small mt-1">
-                                            {{ form.sale_price.errors }}
-                                        </div>
-                                    {% endif %}
-                                </div>
-                                <!-- DISCOUNT PRICE -->
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Discount Price</label>
-                                    {{ form.discount_price }}
-                                    {% if form.discount_price.errors %}
-                                        <div class="text-danger small mt-1">
-                                            {{ form.discount_price.errors }}
-                                        </div>
-                                    {% endif %}
-                                </div>
-                                <!-- BASE PRODUCT COLOR -->
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Color</label>
-                                    {{ form.color }}
-                                    {% if form.color.errors %}
-                                        <div class="text-danger small mt-1">
-                                            {{ form.color.errors }}
-                                        </div>
-                                    {% endif %}
-                                </div>
-                                <!-- BASE PRODUCT SIZE -->
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Size</label>
-                                    {{ form.size }}
-                                    {% if form.size.errors %}
-                                        <div class="text-danger small mt-1">
-                                            {{ form.size.errors }}
-                                        </div>
-                                    {% endif %}
-                                </div>
-                                <!-- BASE PRODUCT CODE -->
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">
-                                        Product Code
-                                        <span class="text-danger">*</span>
-                                    </label>
-                                    {{ form.product_code }}
-                                    {% if form.product_code.errors %}
-                                        <div class="text-danger small mt-1">
-                                            {{ form.product_code.errors }}
-                                        </div>
-                                    {% endif %}
-                                </div>
-                                <!-- BASE PRODUCT QUANTITY -->
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">
-                                        Quantity
-                                        <span class="text-danger">*</span>
-                                    </label>
-                                    {{ form.quantity }}
-                                    {% if form.quantity.errors %}
-                                        <div class="text-danger small mt-1">
-                                            {{ form.quantity.errors }}
-                                        </div>
-                                    {% endif %}
-                                </div>
                             </div>
                             <div class="status-box">
                                 <div class="form-check">
@@ -873,82 +804,13 @@ body.crop-modal-open {
                                 </div>
                             </div>
                         </div>
-                        <!-- =================================================
-                     PRODUCT IMAGES
-                     ================================================= -->
-                        <div class="section">
-                            <div class="section-title">
-                                <div class="section-number">02</div>
-                                <div>
-                                    <h5>Product Images</h5>
-                                    <p>Delete existing images or upload new ones.</p>
-                                </div>
-                            </div>
-                            <div class="image-info-box"><strong>Image structure:</strong> The base product uses only its Main image. Variant images are managed in each variant below.</div>
-                            <div class="product-image-upload-grid">
-                                {% for slot in product_image_slots %}
-                                    <div class="image-upload-card">
-                                        <div class="image-type-label"><strong>{{ slot.label }} image</strong></div>
-                                        <input
-                                            type="file"
-                                            name="product_image_{{ slot.type }}"
-                                            class="form-control image-upload-input product-slot-input"
-                                            data-image-type="{{ slot.type }}"
-                                            accept="image/jpeg,image/png,image/webp"
-                                        >
-                                        <p class="image-upload-help">Upload or replace the {{ slot.label|lower }} view.</p>
-                                    </div>
-                                {% endfor %}
-                            </div>
-                            <div id="productImagePreview" class="product-image-preview-grid">
-                                {% for slot in product_image_slots %}
-                                    <div
-                                        class="product-image-preview-slot"
-                                        data-product-preview-type="{{ slot.type }}"
-                                        data-image-label="{{ slot.label }} image"
-                                    >
-                                        {% if slot.image %}
-                                            <div
-                                                class="image-card existing-product-image"
-                                                data-image-id="{{ slot.image.id }}"
-                                            >
-                                                <img
-                                                    src="{{ slot.image.image.url }}"
-                                                    alt="{{ product.name }} {{ slot.label }}"
-                                                >
-                                                <button
-                                                    type="button"
-                                                    class="delete-image-btn delete-product-image"
-                                                    data-image-id="{{ slot.image.id }}"
-                                                    title="Delete image"
-                                                >
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    class="delete-image-btn crop-existing-image"
-                                                    data-image-url="{{ slot.image.image.url }}"
-                                                    data-file-name="{{ slot.type }}.jpg"
-                                                    title="Crop image"
-                                                    style="right:34px;
-                                                           background:#563b68"
-                                                >
-                                                    <i class="fas fa-crop-alt"></i>
-                                                </button>
-                                            </div>
-                                        {% else %}
-                                            <div class="image-preview-empty">{{ slot.label|upper }} IMAGE</div>
-                                        {% endif %}
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        </div>
+
                         <!-- =================================================
                      PRODUCT VARIANTS
                      ================================================= -->
                         <div class="section">
                             <div class="section-title">
-                                <div class="section-number">03</div>
+                                <div class="section-number">02</div>
                                 <div>
                                     <h5>Product Variants</h5>
                                     <p>Edit existing variants or add more variants.</p>

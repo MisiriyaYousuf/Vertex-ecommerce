@@ -287,7 +287,7 @@ def products_details(request, name):
 
     variants = product.variants.filter(
         is_active=True,
-    ).prefetch_related(
+    ).order_by("id").prefetch_related(
         Prefetch(
             "images",
             queryset=ProductVariantImage.objects.all().order_by(
@@ -317,21 +317,45 @@ def products_details(request, name):
 
     for variant in variants:
         add_pricing(product, variant)
-    product.display_variant = (
-        min(variants, key=lambda variant: variant.pricing.unit_price)
-        if variants
-        else None
+    product.display_variant = variants[0] if variants else None
+    product.display_variant_images = (
+        sorted(
+            product.display_variant.images.all(),
+            key=lambda image: {"front": 0, "main": 1, "side": 2, "back": 3}.get(
+                image.image_type, 99
+            ),
+        )
+        if product.display_variant
+        else []
+    )
+    product.display_variant_front_image = next(
+        (
+            image
+            for image in product.display_variant_images
+            if image.image_type == "front"
+        ),
+        None,
     )
     product.pricing = (
         product.display_variant.pricing if product.display_variant else None
     )
     for related_product in related_products:
-        related_variants = [v for v in related_product.variants.all() if v.is_active]
+        related_variants = [
+            v for v in related_product.variants.all().order_by("id") if v.is_active
+        ]
         for variant in related_variants:
             add_pricing(related_product, variant)
-        related_product.display_variant = (
-            min(related_variants, key=lambda variant: variant.pricing.unit_price)
-            if related_variants
+        related_product.display_variant = related_variants[0] if related_variants else None
+        related_product.display_variant_image = (
+            next(
+                (
+                    image
+                    for image in related_product.display_variant.images.all()
+                    if image.image_type == "front"
+                ),
+                None,
+            )
+            if related_product.display_variant
             else None
         )
         related_product.pricing = (

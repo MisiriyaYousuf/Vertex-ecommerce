@@ -25,7 +25,7 @@
                     <td>
                         {% if offer_type == "referral" %}
                             {% if offer.discount_type == "PERCENTAGE" %}{{ offer.discount_value }}%{% else %}₹{{ offer.discount_value }}{% endif %}
-                {% else %}{{ offer.discount_percentage }}%{% endif %}
+                {% elif offer.discount_type == "PERCENTAGE" %}{{ offer.discount_value }}%{% else %}₹{{ offer.discount_value }}{% endif %}
                     </td>
                     <td>{{ offer.start_date }} to {{ offer.end_date }}</td>
                     <td><span

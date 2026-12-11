@@ -672,11 +672,27 @@ def view_product(request, product_id):
     if product is None:
         raise Http404("Product not found.")
 
-    variants = list(product.variants.all())
+    variants = list(product.variants.order_by("id"))
 
     total_variant_stock = sum(variant.quantity or 0 for variant in variants)
-    display_variant = (
-        min(variants, key=lambda variant: variant.sale_price) if variants else None
+    display_variant = variants[0] if variants else None
+    display_variant_images = (
+        sorted(
+            display_variant.images.all(),
+            key=lambda image: {"front": 0, "main": 1, "side": 2, "back": 3}.get(
+                image.image_type, 99
+            ),
+        )
+        if display_variant
+        else []
+    )
+    display_variant_front_image = next(
+        (
+            image
+            for image in display_variant_images
+            if image.image_type == "front"
+        ),
+        None,
     )
 
     context = {
@@ -685,6 +701,8 @@ def view_product(request, product_id):
         "variants": variants,
         "total_variant_stock": total_variant_stock,
         "display_variant": display_variant,
+        "display_variant_images": display_variant_images,
+        "display_variant_front_image": display_variant_front_image,
     }
 
     return render(request, "view_product.html", context)

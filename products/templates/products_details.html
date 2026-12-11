@@ -1232,10 +1232,10 @@
                         <div class="col-lg-5">
                             <div class="product-gallery">
                                 <div class="product-image-box" id="productImageBox">
-                                    {% if product.primary_image %}
+                                    {% if product.display_variant_front_image or product.primary_image %}
                                         <img
                                             id="mainProductImage"
-                                            src="{{ product.primary_image.image.url }}"
+                                            src="{% if product.display_variant_front_image %}{{ product.display_variant_front_image.image.url }}{% else %}{{ product.primary_image.image.url }}{% endif %}"
                                             alt="{{ product.name }}"
                                             class="product-main-image"
                                         >
@@ -1266,14 +1266,17 @@
                                     {% endif %}
                                 </div>
                                 <div class="thumbnail-container" id="productThumbnails">
-                                    {% if product.primary_image %}
+                                    {% for image in product.display_variant_images %}
                                         <img
-                                            src="{{ product.primary_image.image.url }}"
-                                            alt="{{ product.name }}"
-                                            class="product-thumb active"
+                                            src="{{ image.image.url }}"
+                                            alt="{{ product.name }} {{ image.image_type }} angle"
+                                            title="{{ image.image_type|title }} view"
+                                            class="product-thumb{% if image.image_type == 'front' %} active{% endif %}"
                                             onclick="changeProductImage(this)"
                                         >
-                                    {% endif %}
+                                    {% empty %}
+                                        {% if product.primary_image %}<img src="{{ product.primary_image.image.url }}" alt="{{ product.name }}" title="Main view" class="product-thumb active" onclick="changeProductImage(this)">{% endif %}
+                                    {% endfor %}
                                 </div>
                             </div>
                         </div>
@@ -1615,12 +1618,14 @@
                                         href="{% url 'products:products_details' related_product.name %}"
                                         class="text-decoration-none"
                                     >
-                                        {% if related_product.primary_image %}
+                                        {% if related_product.display_variant_image %}
                                             <img
-                                                src="{{ related_product.primary_image.image.url }}"
+                                                src="{{ related_product.display_variant_image.image.url }}"
                                                 alt="{{ related_product.name }}"
                                                 class="related-image"
                                             >
+                                        {% elif related_product.primary_image %}
+                                            <img src="{{ related_product.primary_image.image.url }}" alt="{{ related_product.name }}" class="related-image">
                                         {% else %}
                                             <div
                                                 class="related-image-placeholder d-flex align-items-center justify-content-center"
@@ -1765,7 +1770,8 @@ const variantGalleryData = {
 
         {
             src: "{{ image.image.url }}",
-            alt: "{{ product.name|escapejs }} variant"
+            alt: "{{ product.name|escapejs }} {{ image.image_type|escapejs }} angle",
+            type: "{{ image.image_type|escapejs }}"
         }{% if not forloop.last %},{% endif %}
 
         {% endfor %}
@@ -1791,6 +1797,11 @@ function renderGallery(images) {
 
 
     thumbnails.innerHTML = "";
+
+    const imageOrder = { front: 0, main: 1, side: 2, back: 3 };
+    images = [...(images || [])].sort((a, b) =>
+        (imageOrder[a.type] ?? 99) - (imageOrder[b.type] ?? 99)
+    );
 
 
     if (!images || !images.length) {
@@ -1829,6 +1840,9 @@ function renderGallery(images) {
 
         thumbnail.alt =
             image.alt || "";
+
+        thumbnail.title =
+            image.type ? image.type.charAt(0).toUpperCase() + image.type.slice(1) + " view" : "Product view";
 
         thumbnail.className =
             "product-thumb";
