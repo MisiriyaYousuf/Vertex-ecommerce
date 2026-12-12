@@ -8,8 +8,7 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = os.getenv("SECRET_KEY")
-
-DEBUG = os.getenv("DEBUG", "False").lower() == "false"
+DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
 ALLOWED_HOSTS = [ "16.179.55.242","localhost","127.0.0.1","54.252.201.31","verttex.in","www.verttex.in", "skier-imprecise-detention.ngrok-free.dev"]
 
