@@ -12,7 +12,8 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 # Django's development server. Deployments should set DEBUG=False explicitly.
 DEBUG = os.getenv("DEBUG", "True").lower() == "true"
 
-ALLOWED_HOSTS = [ "16.179.55.242","localhost","127.0.0.1", "skier-imprecise-detention.ngrok-free.dev"]
+ALLOWED_HOSTS = [ "16.179.55.242","localhost","127.0.0.1","54.252.201.31","verttex.in","www.verttex.in", "skier-imprecise-detention.ngrok-free.dev"]
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
