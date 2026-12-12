@@ -1363,6 +1363,29 @@ body:has(.checkout-page) .error-messages .alert {
 
 }
 
+/* Keep nested checkout content on the same pale-blue surface as its option. */
+body.checkout-page-body .checkout-left .address-option > .address-option-content,
+body.checkout-page-body .checkout-left .address-option > .address-option-content .address-option-details,
+body.checkout-page-body .checkout-left .payment-option > .payment-content,
+body.checkout-page-body .checkout-left .payment-option > .payment-content > .payment-title,
+body.checkout-page-body .checkout-left .payment-option > .payment-content > .payment-description {
+    background: inherit !important;
+    background-color: inherit !important;
+    background-image: none !important;
+}
+
+body.checkout-page-body .checkout-right .summary-card .summary-row,
+body.checkout-page-body .checkout-right .summary-card .summary-total {
+    background: #eaf1f6 !important;
+    background-image: none !important;
+    border-radius: 6px;
+    padding: 9px 10px;
+}
+
+body.checkout-page-body .checkout-right .summary-card .summary-total {
+    border-top: 1px solid #c5d4e0 !important;
+}
+
     </style>
     <section class="checkout-page">
         <div class="checkout-wrapper">

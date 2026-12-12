@@ -230,7 +230,7 @@
                             <tr>
                                 <th>Date</th>
                                 <th>Activity</th>
-                                <th>Order</th>
+                                <th>Order Number</th>
                                 <th>Amount</th>
                                 <th>Balance</th>
                             </tr>
@@ -239,8 +239,8 @@
                             {% for entry in transactions %}
                                 <tr>
                                     <td>{{ entry.created_at|date:"d M Y, H:i" }}</td>
-                                    <td>{{ entry.get_transaction_type_display }}{% if entry.description %}<br><small>{{ entry.description }}</small>{% endif %}</td>
-                                    <td>{% if entry.order_id %}#{{ entry.order_id }}{% else %}—{% endif %}</td>
+                                    <td>{{ entry.get_transaction_type_display }}{% if entry.display_description %}<br><small>{{ entry.display_description }}</small>{% endif %}</td>
+                                    <td>{% if entry.customer_order_number %}{{ entry.customer_order_number }}{% else %}—{% endif %}</td>
                                     <td>{% if entry.transaction_type == "PURCHASE" %}−{% else %}+{% endif %}₹{{ entry.amount|floatformat:2 }}</td>
                                     <td>₹{{ entry.balance_after|floatformat:2 }}</td>
                                 </tr>

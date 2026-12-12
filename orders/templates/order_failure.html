@@ -452,6 +452,11 @@ body:has(.order-failure-page) .main-content { background: transparent !important
                 been completed. You can try the payment again or return
                 to your order details.
             </p>
+            {% if order %}
+                <p class="failure-submessage">
+                    Order Number: <strong>#{{ user_order_number }}</strong>
+                </p>
+            {% endif %}
             <!-- =====================================================
          ACTION BUTTONS
          ===================================================== -->

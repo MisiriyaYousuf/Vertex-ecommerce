@@ -22,9 +22,8 @@ urlpatterns = [
     path("sales/", include("sales.urls")),
 ]
 
-# Serve the local static and uploaded files in this app, including when
-# DEBUG=False. This keeps the configured local run usable without a separate
-# web server or a collectstatic step.
+# Django's development server serves static and uploaded files when DEBUG is
+# enabled. Production should serve these paths through its web server instead.
 urlpatterns += static(settings.STATIC_URL, document_root=settings.STATICFILES_DIRS[0])
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 

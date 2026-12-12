@@ -643,7 +643,7 @@ body:has(.orders-page) .main-content .pagination-page.active {
                     type="text"
                     name="search"
                     value="{{ search }}"
-                    placeholder="Search by order ID or product..."
+                    placeholder="Search by order number or product..."
                 >
                 <button type="submit" class="search-btn">Search</button>
             </form>
@@ -658,8 +658,8 @@ body:has(.orders-page) .main-content .pagination-page.active {
                     <div class="order-top">
                         <div class="order-meta">
                             <div class="meta-item">
-                                <span class="meta-label">Order ID</span>
-                                <span class="meta-value">#{{ order.id }}</span>
+                                <span class="meta-label">Order Number</span>
+                                <span class="meta-value">{{ order.user_order_number }}</span>
                             </div>
                             <div class="meta-item">
                                 <span class="meta-label">Order Placed</span>

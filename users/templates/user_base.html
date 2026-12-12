@@ -3378,6 +3378,13 @@ body {
         -webkit-backdrop-filter: none !important;
         backdrop-filter: none !important;
     }
+    body.checkout-page-body .checkout-layout {
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 20px;
+        background: transparent !important;
+    }
+    body.checkout-page-body .checkout-left,
+    body.checkout-page-body .checkout-right { background: transparent !important; }
     body.checkout-page-body .checkout-card :is(h2,h3,h4,h5,p,label,span,strong,small,li,div) { color: #263f58; }
     body.checkout-page-body .checkout-card :is(.section-number,.highlight-box,.coupon-section,.checkout-product) {
         border-color: #c5d4e0 !important;
@@ -3402,6 +3409,45 @@ body {
         color: #263f58 !important;
         box-shadow: none !important;
     }
+    body.checkout-page-body .checkout-card input[type="radio"] {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        width: 18px !important;
+        height: 18px !important;
+        margin: 0 8px 0 0 !important;
+        padding: 0 !important;
+        border: 2px solid #7893a9 !important;
+        border-radius: 50% !important;
+        background: #eaf1f6 !important;
+        accent-color: #315170 !important;
+        box-sizing: border-box !important;
+        flex: 0 0 18px;
+    }
+    body.checkout-page-body .checkout-card input[type="radio"]:checked {
+        border-color: #315170 !important;
+        background: radial-gradient(circle, #315170 0 42%, #eaf1f6 46% 100%) !important;
+    }
+    body.checkout-page-body .checkout-card .address-option,
+    body.checkout-page-body .checkout-card .payment-option {
+        box-sizing: border-box;
+        background: #eaf1f6 !important;
+    }
+    body.checkout-page-body .checkout-card .address-option-content,
+    body.checkout-page-body .checkout-card .address-option-details,
+    body.checkout-page-body .checkout-card .payment-content,
+    body.checkout-page-body .checkout-card .payment-title,
+    body.checkout-page-body .checkout-card .payment-description {
+        display: block;
+        border: 0 !important;
+        background: #eaf1f6 !important;
+        background-image: none !important;
+        box-shadow: none !important;
+    }
+    body.checkout-page-body .checkout-card .address-option:is(:hover,.selected),
+    body.checkout-page-body .checkout-card .payment-option:is(:hover,.selected) {
+        background: #dce8f1 !important;
+        border-color: #9bbbd3 !important;
+    }
     body.checkout-page-body .checkout-card :is(input,select,textarea)::placeholder { color: #6f8193 !important; opacity: 1; }
     body.checkout-page-body .checkout-card :is(button,.btn,[class*="btn"]) {
         border-color: #315170 !important;
@@ -3421,7 +3467,22 @@ body {
         background: #263f58 !important;
         color: #fff !important;
     }
-    body.checkout-page-body .checkout-card .checkout-product-image { background: #fff !important; }
+    body.checkout-page-body .checkout-card .checkout-product-image {
+        box-sizing: border-box;
+        background: #eaf1f6 !important;
+        border-color: #c5d4e0 !important;
+    }
+    body.checkout-page-body .checkout-card .checkout-product-image img {
+        display: block;
+        mix-blend-mode: multiply;
+        object-fit: contain;
+    }
+    body.checkout-page-body .checkout-card .checkout-product {
+        box-sizing: border-box;
+        width: 100%;
+        gap: 16px;
+    }
+    body.checkout-page-body .checkout-card .checkout-product-info { flex: 1 1 auto; }
     body.checkout-page-body .checkout-card .checkout-product-original-price { color: #6f8193 !important; }
     body.checkout-page-body .checkout-page :is(.form-errors,.field-error,.error-message) {
         border: 1px solid #9bbbd3 !important;
@@ -3431,6 +3492,9 @@ body {
         box-shadow: none !important;
         -webkit-backdrop-filter: none !important;
         backdrop-filter: none !important;
+    }
+    @media (max-width: 900px) {
+        body.checkout-page-body .checkout-layout { grid-template-columns: minmax(0, 1fr); }
     }
     body:has(.profile-page),
     body:has(.edit-profile-section),

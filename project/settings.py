@@ -8,7 +8,9 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = os.getenv("SECRET_KEY")
-DEBUG = os.getenv("DEBUG", "False").lower() == "true"
+# A fresh local checkout should serve its static and uploaded images through
+# Django's development server. Deployments should set DEBUG=False explicitly.
+DEBUG = os.getenv("DEBUG", "True").lower() == "true"
 
 ALLOWED_HOSTS = [ "16.179.55.242","localhost","127.0.0.1", "skier-imprecise-detention.ngrok-free.dev"]
 INSTALLED_APPS = [

@@ -1171,6 +1171,29 @@
         border-radius: 10px !important;
         background: #eaf1f6 !important;
     }
+    body:has(.order-review-page) .main-content .order-review-page .secure-order-note {
+        color: #244766 !important;
+        -webkit-text-fill-color: #244766 !important;
+    }
+    body:has(.order-review-page) #toastContainer .vertex-toast.glass-toast {
+        background: rgba(220,232,241,.96) !important;
+        border: 1px solid #9bbbd3 !important;
+        color: #244766 !important;
+        box-shadow: 0 6px 18px rgba(38,63,88,.12) !important;
+        backdrop-filter: blur(8px) !important;
+        -webkit-backdrop-filter: blur(8px) !important;
+    }
+    body:has(.order-review-page) #toastContainer .vertex-toast.glass-toast .toast-body {
+        min-width: 220px;
+        padding: 11px 20px;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: center;
+        color: #244766 !important;
+    }
+    body:has(.order-review-page) #toastContainer .vertex-toast.glass-toast :is(i,svg) {
+        color: #315170 !important;
+    }
     body:has(.order-review-page) .main-content .order-review-page .summary-card :is(.summary-title,.summary-row,.summary-row span,.summary-total,.summary-total span) {
         background: transparent !important;
         background-color: transparent !important;
@@ -1444,8 +1467,9 @@
                                                 <input type="hidden" name="action" value="increase">
                                                 <button
                                                     type="submit"
-                                                    class="quantity-btn"
-                                                    {% if item.quantity >= item.max_quantity %}disabled{% endif %}
+                                                    class="quantity-btn js-order-increment"
+                                                    data-current-quantity="{{ item.quantity }}"
+                                                    data-max-quantity="{{ item.max_quantity }}"
                                                 >+</button>
                                             </form>
                                         </div>
@@ -1499,21 +1523,16 @@
                         <span>Subtotal</span>
                         <span>₹{{ subtotal|floatformat:2 }}</span>
                     </div>
-                    {% if order.discount > 0 %}
+                    {% if discount_amount > 0 %}
                         <div class="summary-row">
                             <span>Discount</span>
-                            <span>- ₹{{ order.discount|floatformat:2 }}</span>
+                            <span>- ₹{{ discount_amount|floatformat:2 }}</span>
                         </div>
                     {% endif %}
-                    {% if order.coupon_discount > 0 %}
+                    {% if coupon and coupon_discount > 0 %}
                         <div class="summary-row">
-                            <span>
-                                Coupon Discount
-                                {% if order.coupon_discount %}
-                                    ({{ coupon.code }})
-                                {% endif %}
-                            </span>
-                            <span>- ₹{{ order.coupon_discount|floatformat:2 }}</span>
+                            <span>Coupon Discount ({{ coupon.code }})</span>
+                            <span>- ₹{{ coupon_discount|floatformat:2 }}</span>
                         </div>
                     {% endif %}
                     <div class="summary-row">
@@ -1553,6 +1572,7 @@
                         ← Back to Checkout
                     </a>
                     <div
+                        class="secure-order-note"
                         style="margin-top: 13px;
                                text-align: center;
                                color: rgba(255,255,255,.42);
@@ -1563,6 +1583,47 @@
         </div>
     </section>
     <script>
+
+const orderQuantityToastQueue = [];
+let orderQuantityToastActive = false;
+
+function queueOrderQuantityToast(message) {
+    orderQuantityToastQueue.push(message);
+    if (orderQuantityToastActive) return;
+
+    const showNext = () => {
+        const nextMessage = orderQuantityToastQueue.shift();
+        if (!nextMessage) {
+            orderQuantityToastActive = false;
+            return;
+        }
+
+        orderQuantityToastActive = true;
+        if (typeof showToast === "function") {
+            showToast(nextMessage, "glass");
+            window.setTimeout(showNext, 4100);
+        } else {
+            window.alert(nextMessage);
+            showNext();
+        }
+    };
+
+    showNext();
+}
+
+document.querySelectorAll(".js-order-increment").forEach((button) => {
+    button.closest("form")?.addEventListener("submit", (event) => {
+        const currentQuantity = Number(button.dataset.currentQuantity);
+        const maxQuantity = Number(button.dataset.maxQuantity);
+        if (currentQuantity < maxQuantity) return;
+
+        event.preventDefault();
+        const message = maxQuantity >= 5
+            ? "You can order a maximum of 5 units per product."
+            : `Only ${maxQuantity} unit(s) are available.`;
+        queueOrderQuantityToast(message);
+    });
+});
 
 /* =========================================================
    CHANGE PRODUCT IMAGE

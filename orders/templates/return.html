@@ -18,7 +18,11 @@
 ========================================================= */
 
 .return-header {
-    margin-bottom: 25px;
+    margin: 0;
+    padding: 16px 18px;
+    border: 1px solid #c5d4e0;
+    border-radius: 9px;
+    background: #eaf1f6;
 }
 
 .return-header h1 {
@@ -347,8 +351,23 @@ body:has(.return-page) .main-content { background: transparent !important; }
 
 .main-content .return-page .return-header h1,
 .main-content .return-page .return-header p {
-    color: #fff !important;
-    text-shadow: 0 2px 5px rgba(20, 38, 54, 0.9);
+    text-shadow: none !important;
+}
+
+.main-content .return-page .return-header h1 {
+    color: #244766 !important;
+    -webkit-text-fill-color: #244766 !important;
+}
+
+.main-content .return-page .return-header p {
+    color: #526b80 !important;
+    -webkit-text-fill-color: #526b80 !important;
+}
+
+.main-content .return-page .return-header-shell {
+    margin-bottom: 20px;
+    padding: 12px;
+    background: #fff !important;
 }
 
 .main-content .return-page .content-card {
@@ -516,9 +535,11 @@ body:has(.return-page) .main-content { background: transparent !important; }
         <!-- =====================================================
          PAGE HEADER
     ====================================================== -->
-        <div class="return-header">
-            <h1>Return Order</h1>
-            <p>Select the product(s) you want to return.</p>
+        <div class="content-card return-header-shell">
+            <div class="return-header">
+                <h1>Return Order</h1>
+                <p>Select the product(s) you want to return.</p>
+            </div>
         </div>
         <!-- =====================================================
          MESSAGES
@@ -534,7 +555,7 @@ body:has(.return-page) .main-content { background: transparent !important; }
         <div class="content-card order-info">
             <div class="order-info-row">
                 <div class="order-info-item">
-                    <div class="order-info-label">Order ID</div>
+                    <div class="order-info-label">Order Number</div>
                     <div class="order-info-value">{{ order.user_order_number }}</div>
                 </div>
                 <div class="order-info-item">

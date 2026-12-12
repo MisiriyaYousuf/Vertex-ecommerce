@@ -746,7 +746,7 @@ def order_detail(request, order_id=None):
                     else:
                         messages.warning(
                             request,
-                            f"You can add a maximum of {MAX_CART_QUANTITY} items.",
+                            f"You can order a maximum of {MAX_CART_QUANTITY} units per product.",
                         )
 
             elif action == "decrease":
@@ -1832,6 +1832,11 @@ def razorpay_create(request):
 
     request.session.modified = True
 
+    user_order_number = Order.objects.filter(
+        user=request.user,
+        id__lte=order.id,
+    ).count()
+
     return JsonResponse(
         {
             "success": True,
@@ -1841,7 +1846,7 @@ def razorpay_create(request):
             "currency": "INR",
             "key": settings.RAZORPAY_KEY_ID,
             "name": "Vertex",
-            "description": f"Payment for Order #{order.id}",
+            "description": f"Payment for Order #{user_order_number}",
             "prefill": {
                 "name": (request.user.get_full_name() or request.user.username),
                 "email": request.user.email,
@@ -2257,6 +2262,10 @@ def order_failure(request):
         )
 
     if order:
+        user_order_number = Order.objects.filter(
+            user=request.user,
+            id__lte=order.id,
+        ).count()
         request.session["razorpay_django_order_id"] = order.id
         for item in order.items.all():
             item.purchase_label = get_purchase_label(
@@ -2271,6 +2280,7 @@ def order_failure(request):
         "order_failure.html",
         {
             "order": order,
+            "user_order_number": user_order_number if order else None,
         },
     )
 
@@ -2302,6 +2312,17 @@ def download_invoice(request):
         messages.error(request, "Order not found.")
         return redirect("orders:order_list")
 
+    coupon_usage = (
+        CouponUsage.objects.select_related("coupon")
+        .filter(order=order)
+        .first()
+    )
+
+    user_order_number = Order.objects.filter(
+        user=request.user,
+        id__lte=order.id,
+    ).count()
+
     buffer = BytesIO()
 
     font_path = os.path.join(
@@ -2330,7 +2351,7 @@ def download_invoice(request):
         bottomMargin=15 * mm,
         title=f"Invoice ",
         author="Vertex",
-        subject=f"Customer Invoice for Order #{order.id}",
+        subject=f"Customer Invoice for Order #{user_order_number}",
     )
 
     styles = getSampleStyleSheet()
@@ -2371,6 +2392,13 @@ def download_invoice(request):
     elements.append(
         Paragraph(
             f"<b>Order Date:</b> {order.created_at.strftime('%d-%m-%Y %H:%M')}",
+            normal_style,
+        )
+    )
+
+    elements.append(
+        Paragraph(
+            f"<b>Order Number:</b> {user_order_number}",
             normal_style,
         )
     )
@@ -2528,19 +2556,28 @@ def download_invoice(request):
             "Discount",
             f"- ₹{order.discount:.2f}",
         ],
-        [
-            "Tax",
-            f"₹{order.tax:.2f}",
-        ],
-        [
-            "Shipping",
-            f"₹{order.shipping_charge:.2f}",
-        ],
-        [
-            "Grand Total",
-            f"₹{order.total_amount:.2f}",
-        ],
     ]
+
+    if coupon_usage or order.coupon_discount > 0:
+        coupon_label = "Coupon Discount"
+        if coupon_usage:
+            coupon_label += f" ({coupon_usage.coupon.code})"
+        totals_data.append([coupon_label, f"- ₹{order.coupon_discount:.2f}"])
+
+    invoice_total = (
+        order.subtotal
+        - order.discount
+        - order.coupon_discount
+        + order.tax
+        + order.shipping_charge
+    )
+    totals_data.extend(
+        [
+            ["Tax", f"₹{order.tax:.2f}"],
+            ["Shipping", f"₹{order.shipping_charge:.2f}"],
+            ["Grand Total", f"₹{invoice_total:.2f}"],
+        ]
+    )
 
     totals_table = Table(
         totals_data,
@@ -2593,7 +2630,9 @@ def download_invoice(request):
         content_type="application/pdf",
     )
 
-    response["Content-Disposition"] = f'attachment; filename="Invoice.pdf"'
+    response["Content-Disposition"] = (
+        f'attachment; filename="Invoice-Order-{user_order_number}.pdf"'
+    )
 
     return response
 
@@ -2615,8 +2654,21 @@ def order_list(request):
     search = request.GET.get("search", "").strip()
 
     if search:
+        matching_order_id = None
+        order_number = search.lstrip("#").strip()
+        if order_number.isdigit() and int(order_number) > 0:
+            matching_ids = (
+                Order.objects.filter(user=request.user)
+                .order_by("id")
+                .values_list("id", flat=True)
+            )
+            matching_order_id = next(
+                iter(matching_ids[int(order_number) - 1 : int(order_number)]),
+                None,
+            )
+
         orders = orders.filter(
-            Q(id__icontains=search) | Q(items__product_name__icontains=search)
+            Q(id=matching_order_id) | Q(items__product_name__icontains=search)
         ).distinct()
 
     selected_status = request.GET.get("status", "").strip()
@@ -2899,6 +2951,11 @@ def cancel_order(request):
     if not order:
         messages.error(request, "Order not found.")
         return redirect("orders:order_list")
+
+    order.user_order_number = Order.objects.filter(
+        user=request.user,
+        id__lte=order.id,
+    ).count()
 
     cancellable_items = order.items.filter(
         status__in=["Pending", "Shipped", "Out for Delivery"]

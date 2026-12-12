@@ -36,7 +36,7 @@ body:has(.return-details-page) .main-content { background:transparent !important
       <span class="return-details-status">{{ return_request.get_status_display }}</span>
     </header>
     <div class="return-details-grid">
-      <div class="return-detail-field"><span class="return-detail-label">Order</span><div class="return-detail-value">{{ user_order_number }}</div></div>
+      <div class="return-detail-field"><span class="return-detail-label">Order Number</span><div class="return-detail-value">{{ user_order_number }}</div></div>
       <div class="return-detail-field"><span class="return-detail-label">Product and quantity</span><div class="return-detail-value">{{ return_request.order_item.product_name }} × {{ return_request.quantity }}</div></div>
       <div class="return-detail-field"><span class="return-detail-label">Reason</span><div class="return-detail-value">{{ return_request.get_reason_display }}</div></div>
       {% if return_request.description %}<div class="return-detail-field"><span class="return-detail-label">Your description</span><div class="return-detail-value">{{ return_request.description }}</div></div>{% endif %}

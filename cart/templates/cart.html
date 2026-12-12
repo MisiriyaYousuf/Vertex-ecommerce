@@ -1452,6 +1452,33 @@
     </div>
     <script>
 const productsCatalogUrl = "{% url 'products:products' %}";
+const cartQuantityToastQueue = [];
+let cartQuantityToastActive = false;
+
+function queueCartQuantityToast(message) {
+    cartQuantityToastQueue.push(message);
+    if (cartQuantityToastActive) return;
+
+    const showNext = () => {
+        const nextMessage = cartQuantityToastQueue.shift();
+        if (!nextMessage) {
+            cartQuantityToastActive = false;
+            return;
+        }
+
+        cartQuantityToastActive = true;
+        if (typeof showToast === "function") {
+            showToast(nextMessage, "glass");
+            window.setTimeout(showNext, 4100);
+        } else {
+            window.alert(nextMessage);
+            showNext();
+        }
+    };
+
+    showNext();
+}
+
 document.querySelectorAll(".js-cart-quantity").forEach((form) => {
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -1504,11 +1531,7 @@ document.querySelectorAll(".js-cart-quantity").forEach((form) => {
             }
         } catch (error) {
             const message = error.message || "Unable to update quantity.";
-            if (typeof showToast === "function") {
-                showToast(message, "glass");
-            } else {
-                window.alert(message);
-            }
+            queueCartQuantityToast(message);
         } finally {
             if (button?.isConnected) button.disabled = false;
         }

@@ -410,7 +410,7 @@ def increment_cart(request):
         if cart_item.quantity >= MAX_CART_QUANTITY:
             return _cart_quantity_error(
                 request,
-                f"You can add a maximum of {MAX_CART_QUANTITY} items of this variant.",
+                f"You can order a maximum of {MAX_CART_QUANTITY} units per product.",
             )
 
     else:
