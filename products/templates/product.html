@@ -1228,139 +1228,123 @@
     }
 }
 
+.catalog-controls {
+    display: grid;
+    grid-template-columns: minmax(190px, 2fr) repeat(2, minmax(125px, 1.1fr)) repeat(2, minmax(95px, .8fr)) minmax(145px, 1.2fr) auto;
+    align-items: end;
+    gap: 10px;
+    margin: 0 0 24px;
+    padding: 14px;
+    border: 1px solid #315170;
+    border-radius: 12px;
+    background: #eaf1f6;
+    box-shadow: 0 5px 18px rgba(31, 56, 78, .12);
+}
+.catalog-control { min-width: 0; }
+.catalog-control label {
+    display: block;
+    margin-bottom: 4px;
+    color: #315170;
+    font-size: 11px;
+    font-weight: 700;
+}
+.catalog-controls input,
+.catalog-controls select {
+    width: 100%;
+    height: 38px;
+    padding: 6px 9px;
+    border: 1px solid #315170;
+    border-radius: 7px;
+    background: #fff;
+    color: #263f58;
+    font-size: 12px;
+}
+.catalog-controls input:focus,
+.catalog-controls select:focus {
+    outline: 2px solid rgba(49, 81, 112, .2);
+    border-color: #244766;
+}
+.catalog-search-control { display: flex; gap: 6px; }
+.catalog-controls .catalog-search-control input { flex: 1; min-width: 0; }
+.catalog-search-button,
+.catalog-apply-button {
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid #315170;
+    border-radius: 7px;
+    background: #315170;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.catalog-search-button:hover,
+.catalog-apply-button:hover { background: #244766; }
+.catalog-apply-control { align-self: end; }
+
+@media (max-width: 1000px) {
+    .catalog-controls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .catalog-search-field { grid-column: span 3; }
+}
+@media (max-width: 620px) {
+    .catalog-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding: 11px; }
+    .catalog-search-field { grid-column: 1 / -1; }
+    .catalog-apply-control { grid-column: 1 / -1; }
+    .catalog-apply-button { width: 100%; }
+}
+
     </style>
     <div class="container products-page">
         <div class="products-header">
             <h2>Our Products</h2>
             <p>Explore our latest collection</p>
         </div>
-        <form method="get" class="search-card">
-            <div class="search-title">Search Products</div>
-            <div class="search-row">
-                <div class="search-input-wrapper">
-                    <input
-                        type="text"
-                        name="search"
-                        class="search-input"
-                        placeholder="Search by product name, brand, code, category, color or size..."
-                        value="{{ search_query }}"
-                    >
+        <form method="get" class="catalog-controls">
+            <div class="catalog-control catalog-search-field">
+                <label for="catalog-search">Search products</label>
+                <div class="catalog-search-control">
+                    <input id="catalog-search" type="search" name="search" placeholder="Name, brand, code..." value="{{ search_query }}">
+                    <button type="submit" class="catalog-search-button">Search</button>
                 </div>
-                <button type="submit" class="search-button">Search</button>
-                <a href="{% url 'products:products' %}" class="search-clear">Clear</a>
             </div>
-        </form>
-        <form method="get" class="filter-card">
-            <input type="hidden" name="search" value="{{ search_query }}">
-            <div class="filter-title">Filter & Sort</div>
-            <div class="filter-row">
-                <!-- =================================================
-                 CATEGORY
-                 ================================================= -->
-                <div class="filter-field filter-category">
-                    <label class="filter-label">Category</label>
-                    <select name="category" class="form-select">
-                        <option value="">All Categories</option>
-                        {% for category in categories %}
-                            <option
-                                value="{{ category.id }}"
-                                {% if selected_category == category.id|stringformat:"s" %} selected {% endif %}
-                            >{{ category.name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="filter-field filter-category">
-                    <label class="filter-label">Brand</label>
-                    <select name="brand" class="form-select">
-                        <option value="">All Brands</option>
-                        {% for brand in brands %}
-                            <option
-                                value="{{ brand }}"
-                                {% if selected_brand == brand %}selected{% endif %}
-                            >{{ brand }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <!-- =================================================
-                 MIN PRICE
-                 ================================================= -->
-                <div class="filter-field filter-price">
-                    <label class="filter-label">Min Price</label>
-                    <input
-                        type="number"
-                        name="min_price"
-                        class="form-control"
-                        placeholder="₹ Min"
-                        min="0"
-                        value="{{ min_price }}"
-                    >
-                </div>
-                <!-- =================================================
-                 MAX PRICE
-                 ================================================= -->
-                <div class="filter-field filter-price">
-                    <label class="filter-label">Max Price</label>
-                    <input
-                        type="number"
-                        name="max_price"
-                        class="form-control"
-                        placeholder="₹ Max"
-                        min="0"
-                        value="{{ max_price }}"
-                    >
-                </div>
-                <!-- =================================================
-                 STOCK
-                 ================================================= -->
-                <div class="filter-field filter-stock">
-                    <label class="filter-label">Stock</label>
-                    <select name="stock" class="form-select">
-                        <option value="">All Products</option>
-                        <option
-                            value="in_stock"
-                            {% if selected_stock == "in_stock" %} selected {% endif %}
-                        >In Stock</option>
-                        <option
-                            value="out_of_stock"
-                            {% if selected_stock == "out_of_stock" %} selected {% endif %}
-                        >Out of Stock</option>
-                    </select>
-                </div>
-                <!-- =================================================
-                 SORT
-                 ================================================= -->
-                <div class="filter-field filter-sort">
-                    <label class="filter-label">Sort By</label>
-                    <select name="sort" class="form-select">
-                        <option
-                            value="newest"
-                            {% if selected_sort == "newest" %} selected {% endif %}
-                        >Newest</option>
-                        <option
-                            value="price_low"
-                            {% if selected_sort == "price_low" %} selected {% endif %}
-                        >Price: Low to High</option>
-                        <option
-                            value="price_high"
-                            {% if selected_sort == "price_high" %} selected {% endif %}
-                        >Price: High to Low</option>
-                        <option
-                            value="name_asc"
-                            {% if selected_sort == "name_asc" %} selected {% endif %}
-                        >Name: A to Z</option>
-                        <option
-                            value="name_desc"
-                            {% if selected_sort == "name_desc" %} selected {% endif %}
-                        >Name: Z to A</option>
-                    </select>
-                </div>
-                <!-- =================================================
-                 ACTIONS
-                 ================================================= -->
-                <div class="filter-actions">
-                    <button type="submit" class="btn btn-dark">Apply</button>
-                    <a href="{% url 'products:products' %}" class="search-clear">Clear</a>
-                </div>
+            <div class="catalog-control">
+                <label for="catalog-category">Category</label>
+                <select id="catalog-category" name="category">
+                    <option value="">All categories</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="catalog-control">
+                <label for="catalog-brand">Brand</label>
+                <select id="catalog-brand" name="brand">
+                    <option value="">All brands</option>
+                    {% for brand in brands %}
+                        <option value="{{ brand }}" {% if selected_brand == brand %}selected{% endif %}>{{ brand }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="catalog-control">
+                <label for="catalog-min-price">Min price</label>
+                <input id="catalog-min-price" type="number" name="min_price" min="0" placeholder="₹ Min" value="{{ min_price }}">
+            </div>
+            <div class="catalog-control">
+                <label for="catalog-max-price">Max price</label>
+                <input id="catalog-max-price" type="number" name="max_price" min="0" placeholder="₹ Max" value="{{ max_price }}">
+            </div>
+            <div class="catalog-control">
+                <label for="catalog-sort">Sort by</label>
+                <select id="catalog-sort" name="sort">
+                    <option value="newest" {% if selected_sort == "newest" %}selected{% endif %}>Newest</option>
+                    <option value="price_low" {% if selected_sort == "price_low" %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_high" {% if selected_sort == "price_high" %}selected{% endif %}>Price: High to Low</option>
+                    <option value="name_asc" {% if selected_sort == "name_asc" %}selected{% endif %}>Name: A to Z</option>
+                    <option value="name_desc" {% if selected_sort == "name_desc" %}selected{% endif %}>Name: Z to A</option>
+                </select>
+            </div>
+            <div class="catalog-apply-control">
+                <button type="submit" class="catalog-apply-button">Apply</button>
             </div>
         </form>
         <!-- =====================================================
@@ -1474,7 +1458,6 @@
                             <!-- =================================================
                              PURCHASE OPTION
                              ================================================= -->
-                            <label class="variant-label">Choose Option</label>
                             <form
                                 method="post"
                                 action="{% url 'cart:add_to_cart' %}"
@@ -1485,47 +1468,9 @@
                                 <input
                                     type="hidden"
                                     name="variant_id"
-                                    value=""
-                                    class="selected-variant-id"
+                                    value="{% if product.display_variant %}{{ product.display_variant.id }}{% endif %}"
                                 >
                                 <input type="hidden" name="quantity" value="1">
-                                <select class="variant-select product-option-select">
-                                    <!-- =====================================
-                                     VARIANTS
-                                     ===================================== -->
-                                    {% for variant in product.variants.all %}
-                                        {% if variant.is_active %}
-                                            {% with variant_image=variant.images.first %}
-                                                <option
-                                                    value="{{ variant.id }}"
-                                                    {% if variant.id == product.display_variant.id %}selected{% endif %}
-                                                    data-type="variant"
-                                                    data-price="{{ variant.pricing.unit_price }}"
-                                                    data-mrp="{{ variant.pricing.original_price }}"
-                                                    data-stock="{% if variant.quantity > 0 %}1{% else %}0{% endif %}"
-                                                    {% if variant_image and variant_image.image %} data-image="{{ variant_image.image.url }}" {% else %} data-image="" {% endif %}
-                                                    {% if variant.quantity <= 0 %} disabled {% endif %}
-                                                >
-                                                    {% if variant.color %}
-                                                        {{ variant.color }}
-                                                    {% endif %}
-                                                    {% if variant.color and variant.size %}
-                                                        /
-                                                    {% endif %}
-                                                    {% if variant.size %}
-                                                        {{ variant.size }}
-                                                    {% endif %}
-                                                    {% if not variant.color and not variant.size %}
-                                                        Variant
-                                                    {% endif %}
-                                                    {% if variant.quantity <= 0 %}
-                                                        - Out of Stock
-                                                    {% endif %}
-                                                </option>
-                                            {% endwith %}
-                                        {% endif %}
-                                    {% endfor %}
-                                </select>
                                 <!-- =============================================
                                  ACTION BUTTONS
                                  ============================================= -->

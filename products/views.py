@@ -215,7 +215,10 @@ def products(request):
             add_pricing(product, variant)
             if variant.is_active:
                 priced_variants.append(variant)
-        product.display_variant = priced_variants[0] if priced_variants else None
+        product.display_variant = (
+            next((variant for variant in priced_variants if variant.quantity > 0), None)
+            or (priced_variants[0] if priced_variants else None)
+        )
         product.display_variant_image = (
             next(
                 (

@@ -182,6 +182,23 @@
     color: #ffffff;
 }
 
+.avatar-edit-btn { padding: 0; }
+
+.photo-picker-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border: 1px solid rgba(255,255,255,.24);
+    border-radius: 8px;
+    background: rgba(255,255,255,.12);
+    color: #fff;
+    cursor: pointer;
+    font-size: 13px;
+}
+.photo-picker-btn:hover { background: rgba(255,255,255,.2); }
+
 
 /* ========================================
    PROFILE NAME
@@ -777,13 +794,15 @@ textarea.form-control {
                                         <i class="fas fa-user"></i>
                                     </div>
                                 {% endif %}
-                                <label
-                                    for="profile-image-input"
+                                <button
+                                    type="button"
+                                    id="profile-photo-trigger"
                                     class="avatar-edit-btn"
                                     title="Change profile picture"
+                                    aria-label="Choose a profile photo"
                                 >
                                     <i class="fas fa-pen"></i>
-                                </label>
+                                </button>
                             </div>
                             <div style="display:none;">{{ form.profile_image }}</div>
                             {% for error in form.profile_image.errors %}
@@ -795,9 +814,12 @@ textarea.form-control {
                             </h3>
                             <div class="profile-email">{{ user.email }}</div>
                             <p class="profile-help">
-                                Click the pencil icon to change your profile picture.
+                                Choose a photo, adjust the crop, and preview it before saving.
                                 JPG, PNG and WEBP up to 2 MB.
                             </p>
+                            <button type="button" class="photo-picker-btn" id="profile-photo-picker">
+                                <i class="fas fa-image"></i> Choose photo
+                            </button>
                         </div>
                         <!-- SIDEBAR MENU -->
                         <nav class="edit-profile-menu">
@@ -917,6 +939,14 @@ textarea.form-control {
         (function () {
             const imageInput = document.getElementById('profile-image-input');
             if (!imageInput) return;
+            [
+                document.getElementById('profile-photo-trigger'),
+                document.getElementById('profile-photo-picker')
+            ].forEach(function (trigger) {
+                if (trigger) trigger.addEventListener('click', function () {
+                    imageInput.click();
+                });
+            });
             const dialog = document.getElementById('profile-crop-dialog');
             const canvas = document.getElementById('profile-crop-canvas');
             const context = canvas.getContext('2d');
