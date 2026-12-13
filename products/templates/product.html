@@ -1384,157 +1384,67 @@ body.products-page-body .products-page .product-card .product-actions .btn {
         <!-- =====================================================
          PRODUCTS
          ===================================================== -->
-        <div class="row g-4 products-grid">
+        <div class="product-grid products-grid">
             {% for product in products %}
-                <div class="col-12 col-sm-6 col-lg-4 product-column">
-                    <div
-                        class="product-card product-selection-card"
-                        data-product-id="{{ product.id }}"
-                    >
-                        <!-- =================================================
-                         PRODUCT IMAGE
-                         ================================================= -->
-                        <div class="product-image-wrapper">
-                            <a
-                                href="{% url 'products:products_details' product.name %}"
-                                class="product-image-link"
-                            >
-                                {% if product.display_variant_image %}
-                                    <img
-                                        class="product-image product-card-image"
-                                        src="{{ product.display_variant_image.image.url }}"
-                                        alt="{{ product.name }}"
-                                    >
-                                {% elif product.primary_image %}
-                                    <img
-                                        class="product-image product-card-image"
-                                        src="{{ product.primary_image.image.url }}"
-                                        alt="{{ product.name }}"
-                                    >
-                                {% else %}
-                                    <div class="no-image product-no-image">No Image Available</div>
+                <div class="product-card">
+                    <a href="{% url 'products:products_details' product.name %}" class="product-image">
+                        {% if product.primary_image %}
+                            <img src="{{ product.primary_image.image.url }}" alt="{{ product.name }}">
+                        {% elif product.display_variant_image %}
+                            <img src="{{ product.display_variant_image.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                            <span class="product-no-image">No image available</span>
+                        {% endif %}
+                    </a>
+                    <div class="product-details">
+                        <a href="{% url 'products:products_details' product.name %}" class="product-name-link">
+                            <h6 class="product-name">{{ product.name }}</h6>
+                        </a>
+                        <div class="product-price">
+                            {% if product.pricing %}
+                                <span>₹{{ product.pricing.unit_price|floatformat:2 }}</span>
+                                {% if product.pricing.has_discount %}
+                                    <del class="old-price">₹{{ product.pricing.original_price|floatformat:2 }}</del>
+                                    <span class="offer-badge">OFFER</span>
                                 {% endif %}
-                            </a>
-                            <!-- Wishlist -->
-                            {% if product.id not in cart_product_ids %}
-                                <form
-                                    method="post"
-                                    action="{% url 'cart:add_to_wishlist' %}"
-                                    class="wishlist-form"
-                                >
+                            {% else %}
+                                <span>Unavailable</span>
+                            {% endif %}
+                        </div>
+                        <div class="product-rating" aria-label="Rated 5 out of 5">
+                            <i class="fa fa-star" aria-hidden="true"></i>
+                            <i class="fa fa-star" aria-hidden="true"></i>
+                            <i class="fa fa-star" aria-hidden="true"></i>
+                            <i class="fa fa-star" aria-hidden="true"></i>
+                            <i class="fa fa-star" aria-hidden="true"></i>
+                            <span class="rating-text">(5.0)</span>
+                        </div>
+                        <div class="product-actions">
+                            {% if product.has_stock %}
+                                <form method="post" action="{% url 'cart:add_to_cart' %}" class="add-cart-form">
                                     {% csrf_token %}
                                     <input type="hidden" name="product_id" value="{{ product.id }}">
-                                    <button
-                                        type="submit"
-                                        class="wishlist-btn{% if product.id in wishlisted_product_ids %} is-wishlisted{% endif %}"
-                                        title="{% if product.id in wishlisted_product_ids %}Added to Wishlist{% else %}Add to Wishlist{% endif %}"
-                                        aria-label="{% if product.id in wishlisted_product_ids %}{{ product.name }} is in your wishlist{% else %}Add {{ product.name }} to wishlist{% endif %}"
-                                        aria-pressed="{% if product.id in wishlisted_product_ids %}true{% else %}false{% endif %}"
-                                    >
-                                        {% if product.id in wishlisted_product_ids %}♥{% else %}♡{% endif %}
-                                    </button>
+                                    <input type="hidden" name="variant_id" value="{% if product.display_variant %}{{ product.display_variant.id }}{% endif %}">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="add-to-cart-btn"><i class="fas fa-cart-plus" aria-hidden="true"></i> Add to Cart</button>
                                 </form>
-                            {% endif %}
-                            {% if product.pricing and product.pricing.has_offer %}
-                                <span class="product-offer-badge">
-                                    {{ product.pricing.discount_percentage }}% OFF
-                                </span>
-                            {% endif %}
-                        </div>
-                        <!-- =================================================
-                         PRODUCT INFORMATION
-                         ================================================= -->
-                        <div class="product-card-body">
-                            {% if product.category %}
-                                <div class="product-category">{{ product.category.name }}</div>
-                            {% endif %}
-                            <div class="product-name">
-                                <a href="{% url 'products:products_details' product.name %}">
-                                    {{ product.name }}
-                                </a>
-                            </div>
-                            <!-- Price -->
-                            {% if product.pricing %}
-                                <div class="product-price">
-                                    <span class="current-price product-current-price">
-                                        ₹{{ product.pricing.unit_price }}
-                                    </span>
-                                    {% if product.pricing.has_discount %}
-                                        <del class="old-price product-old-price">
-                                            ₹{{ product.pricing.original_price }}
-                                        </del>
-                                    {% endif %}
-                                </div>
                             {% else %}
-                                {% if product.has_stock %}
-                                    <div class="product-price unavailable">Unavailable</div>
-                                {% endif %}
+                                <button type="button" class="add-to-cart-btn" disabled>Out of Stock</button>
                             {% endif %}
-                        </div>
-                        <!-- =================================================
-                         PRODUCT FOOTER
-                         ================================================= -->
-                        <div class="product-card-footer">
-                            <!-- =================================================
-                             STOCK
-                             ================================================= -->
-                            <div class="stock-row">
-                                {% if product.has_stock %}
-                                    <span class="badge bg-success stock-badge product-stock-badge">
-                                        In Stock
-                                    </span>
-                                {% else %}
-                                    <span class="badge bg-danger stock-badge product-stock-badge">
-                                        Out of Stock
-                                    </span>
-                                {% endif %}
-                            </div>
-                            <!-- =================================================
-                             PURCHASE OPTION
-                             ================================================= -->
-                            <form
-                                method="post"
-                                action="{% url 'cart:add_to_cart' %}"
-                                class="add-to-cart-form"
-                            >
+                            <a href="{% url 'products:products_details' product.name %}" class="view-details-btn">View</a>
+                            <form method="post" action="{% url 'cart:add_to_wishlist' %}" class="wishlist-form">
                                 {% csrf_token %}
                                 <input type="hidden" name="product_id" value="{{ product.id }}">
-                                <input
-                                    type="hidden"
-                                    name="variant_id"
-                                    value="{% if product.display_variant %}{{ product.display_variant.id }}{% endif %}"
-                                >
-                                <input type="hidden" name="quantity" value="1">
-                                <!-- =============================================
-                                 ACTION BUTTONS
-                                 ============================================= -->
-                                <div class="product-actions">
-                                    <a
-                                        href="{% url 'products:products_details' product.name %}"
-                                        class="btn btn-outline-dark"
-                                    >View</a>
-                                    <button
-                                        type="submit"
-                                        class="btn btn-dark add-to-cart-button"
-                                        {% if not product.has_stock %}disabled{% endif %}
-                                    >
-                                        {% if product.has_stock %}
-                                            Add to Cart
-                                        {% else %}
-                                            Out of Stock
-                                        {% endif %}
-                                    </button>
-                                </div>
+                                <button type="submit" class="wishlist-btn{% if product.id in wishlisted_product_ids %} is-wishlisted{% endif %}" title="{% if product.id in wishlisted_product_ids %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}" aria-label="{% if product.id in wishlisted_product_ids %}Remove {{ product.name }} from wishlist{% else %}Add {{ product.name }} to wishlist{% endif %}" aria-pressed="{% if product.id in wishlisted_product_ids %}true{% else %}false{% endif %}">{% if product.id in wishlisted_product_ids %}♥{% else %}♡{% endif %}</button>
                             </form>
                         </div>
                     </div>
                 </div>
             {% empty %}
-                <div class="col-12">
-                    <div class="empty-products">
-                        <h4>No Products Found</h4>
-                        <p>Try changing your filters or search criteria.</p>
-                    </div>
+                <div class="no-products-message">
+                    <i class="fas fa-box-open" aria-hidden="true"></i>
+                    <h4>No Products Found</h4>
+                    <p>Try changing your filters or search criteria.</p>
                 </div>
             {% endfor %}
         </div>
