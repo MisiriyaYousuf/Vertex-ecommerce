@@ -890,6 +890,21 @@ textarea.form-control {
                                     Save Changes
                                 </button>
                             </div>
+                <div class="crop-dialog" id="profile-crop-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="crop-title">
+                    <div class="crop-panel">
+                        <h3 id="crop-title">Crop profile photo</h3>
+                        <p>Drag the image to position it, then adjust the zoom.</p>
+                        <canvas class="crop-canvas" id="profile-crop-canvas" width="320" height="320" aria-label="Profile photo crop area"></canvas>
+                        <label class="crop-zoom" for="profile-crop-zoom">
+                            Zoom
+                            <input id="profile-crop-zoom" type="range" min="1" max="3" step="0.01" value="1">
+                        </label>
+                        <div class="crop-actions">
+                            <button class="crop-cancel" id="profile-crop-cancel" type="button">Cancel</button>
+                            <button class="crop-apply" id="profile-crop-apply" type="button">Use photo</button>
+                        </div>
+                    </div>
+                </div>
                         </form>
                     </div>
                 </main>
@@ -902,6 +917,33 @@ textarea.form-control {
         (function () {
             const imageInput = document.getElementById('profile-image-input');
             if (!imageInput) return;
+            const dialog = document.getElementById('profile-crop-dialog');
+            const canvas = document.getElementById('profile-crop-canvas');
+            const context = canvas.getContext('2d');
+            const zoomInput = document.getElementById('profile-crop-zoom');
+            const applyButton = document.getElementById('profile-crop-apply');
+            const cancelButton = document.getElementById('profile-crop-cancel');
+            let sourceImage = null;
+            let scale = 1;
+            let offsetX = 0;
+            let offsetY = 0;
+            let dragPoint = null;
+
+            function drawCrop() {
+                if (!sourceImage) return;
+                const width = sourceImage.naturalWidth * scale;
+                const height = sourceImage.naturalHeight * scale;
+                offsetX = Math.min(0, Math.max(canvas.width - width, offsetX));
+                offsetY = Math.min(0, Math.max(canvas.height - height, offsetY));
+                context.clearRect(0, 0, canvas.width, canvas.height);
+                context.drawImage(sourceImage, offsetX, offsetY, width, height);
+            }
+
+            function closeCrop(discardFile) {
+                dialog.hidden = true;
+                sourceImage = null;
+                if (discardFile) imageInput.value = '';
+            }
 
             imageInput.addEventListener('change', function () {
                 const file = imageInput.files && imageInput.files[0];
@@ -925,6 +967,79 @@ textarea.form-control {
                     imageInput.value = '';
                 };
                 reader.onload = function (event) {
+                    sourceImage = new Image();
+                    sourceImage.onerror = function () {
+                        alert('This image could not be opened. Please choose another file.');
+                        imageInput.value = '';
+                    };
+                    sourceImage.onload = function () {
+                        const fit = Math.max(canvas.width / sourceImage.naturalWidth,
+                                             canvas.height / sourceImage.naturalHeight);
+                        scale = fit;
+                        offsetX = (canvas.width - sourceImage.naturalWidth * scale) / 2;
+                        offsetY = (canvas.height - sourceImage.naturalHeight * scale) / 2;
+                        zoomInput.value = '1';
+                        drawCrop();
+                        dialog.hidden = false;
+                        applyButton.focus();
+                    };
+                    sourceImage.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            zoomInput.addEventListener('input', function () {
+                if (!sourceImage) return;
+                const oldScale = scale;
+                const fit = Math.max(canvas.width / sourceImage.naturalWidth,
+                                     canvas.height / sourceImage.naturalHeight);
+                scale = fit * Number(zoomInput.value);
+                const ratio = scale / oldScale;
+                offsetX = canvas.width / 2 - (canvas.width / 2 - offsetX) * ratio;
+                offsetY = canvas.height / 2 - (canvas.height / 2 - offsetY) * ratio;
+                drawCrop();
+            });
+
+            canvas.addEventListener('pointerdown', function (event) {
+                if (!sourceImage) return;
+                dragPoint = { x: event.clientX, y: event.clientY };
+                canvas.setPointerCapture(event.pointerId);
+            });
+            canvas.addEventListener('pointermove', function (event) {
+                if (!dragPoint) return;
+                const rect = canvas.getBoundingClientRect();
+                offsetX += (event.clientX - dragPoint.x) * canvas.width / rect.width;
+                offsetY += (event.clientY - dragPoint.y) * canvas.height / rect.height;
+                dragPoint = { x: event.clientX, y: event.clientY };
+                drawCrop();
+            });
+            canvas.addEventListener('pointerup', function () { dragPoint = null; });
+            canvas.addEventListener('pointercancel', function () { dragPoint = null; });
+            cancelButton.addEventListener('click', function () { closeCrop(true); });
+
+            applyButton.addEventListener('click', function () {
+                if (!sourceImage) return;
+                const output = document.createElement('canvas');
+                output.width = 512;
+                output.height = 512;
+                output.getContext('2d').drawImage(
+                    sourceImage,
+                    -offsetX / scale,
+                    -offsetY / scale,
+                    canvas.width / scale,
+                    canvas.height / scale,
+                    0, 0, output.width, output.height
+                );
+                output.toBlob(function (blob) {
+                    if (!blob) {
+                        alert('The cropped photo could not be created. Please try again.');
+                        return;
+                    }
+                    const croppedFile = new File([blob], 'profile-photo.png', { type: 'image/png' });
+                    const transfer = new DataTransfer();
+                    transfer.items.add(croppedFile);
+                    imageInput.files = transfer.files;
+
                     let preview = document.getElementById('profile-preview');
                     if (preview.tagName.toLowerCase() !== 'img') {
                         const image = document.createElement('img');
@@ -934,9 +1049,9 @@ textarea.form-control {
                         preview.replaceWith(image);
                         preview = image;
                     }
-                    preview.src = event.target.result;
-                };
-                reader.readAsDataURL(file);
+                    preview.src = URL.createObjectURL(blob);
+                    closeCrop(false);
+                }, 'image/png');
             });
         })();
 
