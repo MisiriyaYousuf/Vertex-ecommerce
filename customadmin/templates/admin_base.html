@@ -114,7 +114,9 @@
         .content {
             margin-left: 250px;
             padding: 20px;
-            width: 100%;
+            flex: 1 1 auto;
+            width: auto;
+            min-width: 0;
             min-height: 100vh;
         }
 
@@ -123,6 +125,7 @@
             border-radius: 10px;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
             min-height: 90vh;
+            min-width: 0;
             overflow: hidden;
         }
 
@@ -158,6 +161,7 @@
 
         .page-content {
             padding: 25px;
+            min-width: 0;
         }
 
         @media (max-width: 768px) {
@@ -204,6 +208,27 @@
         @media (max-width: 576px) {
             .sidebar-toggle {
                 display: block;
+            }
+        }
+
+        .page-content img,
+        .page-content video {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .page-content .table-responsive {
+            max-width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .content { min-width: 0; }
+            .page-content > * { min-width: 0; max-width: 100%; }
+            .admin-navbar .container-fluid { gap: 8px; }
+            .admin-navbar .navbar-brand {
+                min-width: 0;
+                white-space: normal;
+                line-height: 1.2;
             }
         }
         </style>
@@ -549,10 +574,10 @@
     
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
-            if (sidebar.style.display === 'block' || sidebar.style.display === '') {
-                sidebar.style.display = 'none';
-            } else {
+            if (window.getComputedStyle(sidebar).display === 'none') {
                 sidebar.style.display = 'block';
+            } else {
+                sidebar.style.display = 'none';
             }
         }
 
