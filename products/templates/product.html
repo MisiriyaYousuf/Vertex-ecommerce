@@ -512,7 +512,7 @@
     text-decoration: none;
 }
 
-.product-card-image {
+.product-image {
 
     width: auto;
 
@@ -530,7 +530,7 @@
         transform 0.3s ease;
 }
 
-.product-card:hover .product-card-image {
+.product-card:hover .product-image {
 
     transform:
         scale(1.03);
@@ -1310,145 +1310,38 @@
     .catalog-apply-button { width: 100%; }
 }
 
-/* Match the home page card proportions and keep the listing cards compact. */
+/* Keep the product details and purchase actions close together. */
 body.products-page-body .products-page .product-card {
-    width: 75% !important;
-    height: 300px !important;
-    min-height: 300px !important;
+    height: auto !important;
+    min-height: 0 !important;
 }
-body.products-page-body .products-page .product-card .product-image {
-    display: flex;
-    flex: 0 0 150px;
-    width: 100%;
-    height: 150px;
-    min-height: 150px;
-    max-width: none;
-    max-height: none;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
-    overflow: hidden;
-    border-bottom: 1px solid #dce6ee;
-    background: #fff;
+body.products-page-body .products-page .product-card .product-image-wrapper {
+    flex: 0 0 185px !important;
+    height: 185px !important;
 }
-body.products-page-body .products-page .product-card .product-card-image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-}
-body.products-page-body .products-page .product-card .product-details {
-    flex: 1 1 auto;
-    min-height: 0;
-    padding: 7px 10px;
-}
-body.products-page-body .products-page .product-card .product-actions .wishlist-form {
-    position: static;
-    flex: 0 0 auto;
-    margin: 0;
-}
-body.products-page-body .products-page .product-card .product-actions .add-cart-form {
-    flex: 1 1 auto;
-    min-width: 0;
-    margin: 0;
-}
-body.products-page-body .products-page .product-card .product-category-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-width: 0;
-    margin-bottom: 2px;
-}
-body.products-page-body .products-page .product-card .product-category {
-    min-width: 0;
-    margin: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-body.products-page-body .products-page .product-card .product-stock-badge {
-    flex: 0 0 auto;
-    padding: 2px 6px;
-    border: 1px solid rgba(255,255,255,.65);
-    border-radius: 10px;
-    background: #fff;
-    color: #315170;
-    font-size: 9px;
-    line-height: 1.2;
-}
-body.products-page-body .products-page .product-card .product-stock-badge.out-of-stock {
-    background: #eaf1f6;
-    color: #526579;
+body.products-page-body .products-page .product-card .product-card-body {
+    flex: 0 0 auto !important;
+    padding: 7px 12px 4px !important;
 }
 body.products-page-body .products-page .product-card .product-name {
-    height: 32px;
-    min-height: 32px;
-    margin: 0 0 3px;
-    font-size: 12px;
-    line-height: 16px;
+    min-height: 0 !important;
+    margin-bottom: 3px !important;
 }
 body.products-page-body .products-page .product-card .product-price {
-    margin: 0 0 2px;
-    padding: 0;
-    font-size: 14px;
-    line-height: 18px;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
 }
-body.products-page-body .products-page .product-card .product-rating {
-    height: 16px;
-    margin: 0 0 2px;
+body.products-page-body .products-page .product-card .product-card-footer {
+    flex: 0 0 auto !important;
+    padding: 0 12px 8px !important;
 }
-body.products-page-body .products-page .product-card .product-actions {
-    gap: 6px;
-    margin-top: auto;
-    padding-top: 5px;
-    border-top: 0;
+body.products-page-body .products-page .product-card .stock-row {
+    min-height: 16px !important;
+    margin-bottom: 3px !important;
 }
-body.products-page-body .products-page .products-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-    margin: 0;
-}
-body.products-page-body .products-page .product-card .product-actions::before {
-    position: absolute;
-    top: -2px;
-    right: 0;
-    left: 0;
-    height: 1px;
-    background: rgba(255,255,255,.78);
-    content: "";
-}
-body.products-page-body .products-page .product-card .add-to-cart-btn,
-body.products-page-body .products-page .product-card .view-details-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 30px;
-    min-height: 30px;
-    padding: 0 7px;
-    border: 1px solid #fff;
-    border-radius: 16px;
-    background: #fff;
-    color: #315170 !important;
-    font-size: 10px;
-}
-body.products-page-body .products-page .product-card .add-to-cart-btn { width: 100%; gap: 5px; }
-body.products-page-body .products-page .product-card .wishlist-btn {
-    width: 30px;
-    height: 30px;
-    border: 1px solid #fff;
-    background: #fff;
-    color: #315170;
-}
-@media (max-width: 575px) {
-    body.products-page-body .products-page .product-card { width: 100% !important; }
-    body.products-page-body .products-page .products-grid { grid-template-columns: 1fr; }
-}
-@media (min-width: 576px) and (max-width: 991px) {
-    body.products-page-body .products-page .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.products-page-body .products-page .product-card .product-actions .btn {
+    min-height: 32px !important;
+    padding: 5px 8px !important;
 }
 
     </style>
@@ -1615,17 +1508,13 @@ document.querySelectorAll(".wishlist-form").forEach((form) => {
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
         const button = form.querySelector(".wishlist-btn");
-        if (!button || button.disabled) return;
+        if (!button) return;
 
         button.disabled = true;
         try {
             const response = await fetch(form.action, {
                 method: "POST",
-                body: (() => {
-                    const data = new FormData(form);
-                    data.set("wishlist_action", button.getAttribute("aria-pressed") === "true" ? "remove" : "add");
-                    return data;
-                })(),
+                body: new FormData(form),
                 headers: { "X-Requested-With": "XMLHttpRequest" },
                 credentials: "same-origin",
             });

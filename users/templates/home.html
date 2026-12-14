@@ -1677,11 +1677,10 @@ body .main-content .product-card .rating-text {
                                     <input type="hidden" name="product_id" value="{{ product.id }}">
                                     <button
                                         type="submit"
-                                        class="wishlist-btn{% if product.id in wishlisted_product_ids %} is-wishlisted{% endif %}"
-                                        title="{% if product.id in wishlisted_product_ids %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}"
-                                        aria-label="{% if product.id in wishlisted_product_ids %}Remove {{ product.name }} from wishlist{% else %}Add {{ product.name }} to wishlist{% endif %}"
-                                        aria-pressed="{% if product.id in wishlisted_product_ids %}true{% else %}false{% endif %}"
-                                    >{% if product.id in wishlisted_product_ids %}♥{% else %}♡{% endif %}</button>
+                                        class="wishlist-btn"
+                                        title="Add to Wishlist"
+                                        aria-label="Add {{ product.name }} to wishlist"
+                                    >♡</button>
                                 </form>
                             </div>
                         </div>
@@ -1731,11 +1730,7 @@ document.querySelectorAll(".wishlist-form").forEach(form => {
         try {
             const response = await fetch(form.action, {
                 method: "POST",
-                body: (() => {
-                    const data = new FormData(form);
-                    data.set("wishlist_action", button.getAttribute("aria-pressed") === "true" ? "remove" : "add");
-                    return data;
-                })(),
+                body: new FormData(form),
                 headers: { "X-Requested-With": "XMLHttpRequest" },
                 credentials: "same-origin"
             });

@@ -14,7 +14,6 @@ from django.db.models.functions import Coalesce
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from cart.models import Wishlist
 from offers.services import add_pricing, award_referral_coupon
 from orders.models import Coupon
 from products.models import Product
@@ -553,9 +552,6 @@ def home(request):
     context = {
         "products": products,
         "coupons": coupons,
-        "wishlisted_product_ids": set(
-            Wishlist.objects.filter(user=request.user).values_list("product_id", flat=True)
-        ),
     }
 
     return render(request, "home.html", context)
