@@ -1886,6 +1886,14 @@ body {
             .main-content img,
             .main-content video { max-width: 100%; }
             .main-content .table-responsive { max-width: 100%; }
+            body.home-page #toastContainer,
+            body.products-page-body #toastContainer {
+                top: 120px;
+                right: auto;
+                left: 50%;
+                transform: translateX(-50%);
+                width: min(320px, calc(100% - 30px));
+            }
 
             @media (max-width: 767px) {
                 .main-content { overflow-x: clip; }
@@ -2826,6 +2834,8 @@ body {
     .products-page-body .product-card .variant-select { height: 30px; margin-bottom: 4px; }
     .products-page-body .product-card .product-actions .btn { min-height: 30px; padding: 4px 7px; font-size: 11px; }
     .products-page-body .product-card:hover .product-image { transform: none !important; }
+    body.products-page-body .main-content .product-card .product-rating i { color: #e0a526 !important; }
+    body.products-page-body .main-content .product-card .rating-text { color: #fff !important; }
     .products-page-body .no-image { background: #f4f7fa !important; color: #587795 !important; }
     .products-page-body .product-card-body,
     .products-page-body .product-card-footer { background: #315170 !important; color: #fff !important; }
@@ -3640,6 +3650,11 @@ body {
         const toast =
             document.createElement('div');
 
+        const existingToast = Array.from(
+            container.querySelectorAll('.vertex-toast')
+        ).find(item => item.dataset.message === message);
+        if (existingToast) return;
+
 
         let bgClass = 'bg-success';
 
@@ -3678,6 +3693,10 @@ body {
 
         toast.className =
             `vertex-toast ${bgClass} text-white`;
+        toast.dataset.message = message;
+        toast.dataset.centered = String(
+            type === 'glass' || type === 'blue-glass' || type === 'blue-success'
+        );
 
 
         toast.setAttribute(
@@ -3727,7 +3746,7 @@ body {
                 'click',
                 () => {
                     toast.remove();
-                    if (type === 'glass' || type === 'blue-glass' || type === 'blue-success') container.classList.remove('toast-centered');
+                    if (!container.querySelector('.vertex-toast[data-centered="true"]')) container.classList.remove('toast-centered');
                 }
             );
         }
@@ -3738,7 +3757,7 @@ body {
             if (toast.parentNode) {
 
                 toast.remove();
-                if (type === 'glass' || type === 'blue-glass' || type === 'blue-success') container.classList.remove('toast-centered');
+                if (!container.querySelector('.vertex-toast[data-centered="true"]')) container.classList.remove('toast-centered');
             }
 
         }, 4000);
