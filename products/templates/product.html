@@ -512,7 +512,7 @@
     text-decoration: none;
 }
 
-.product-image {
+.product-card-image {
 
     width: auto;
 
@@ -530,7 +530,7 @@
         transform 0.3s ease;
 }
 
-.product-card:hover .product-image {
+.product-card:hover .product-card-image {
 
     transform:
         scale(1.03);
@@ -1310,38 +1310,145 @@
     .catalog-apply-button { width: 100%; }
 }
 
-/* Keep the product details and purchase actions close together. */
+/* Match the home page card proportions and keep the listing cards compact. */
 body.products-page-body .products-page .product-card {
-    height: auto !important;
-    min-height: 0 !important;
+    width: 75% !important;
+    height: 300px !important;
+    min-height: 300px !important;
 }
-body.products-page-body .products-page .product-card .product-image-wrapper {
-    flex: 0 0 185px !important;
-    height: 185px !important;
+body.products-page-body .products-page .product-card .product-image {
+    display: flex;
+    flex: 0 0 150px;
+    width: 100%;
+    height: 150px;
+    min-height: 150px;
+    max-width: none;
+    max-height: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    overflow: hidden;
+    border-bottom: 1px solid #dce6ee;
+    background: #fff;
 }
-body.products-page-body .products-page .product-card .product-card-body {
-    flex: 0 0 auto !important;
-    padding: 7px 12px 4px !important;
+body.products-page-body .products-page .product-card .product-card-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+body.products-page-body .products-page .product-card .product-details {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 7px 10px;
+}
+body.products-page-body .products-page .product-card .product-actions .wishlist-form {
+    position: static;
+    flex: 0 0 auto;
+    margin: 0;
+}
+body.products-page-body .products-page .product-card .product-actions .add-cart-form {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+}
+body.products-page-body .products-page .product-card .product-category-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    margin-bottom: 2px;
+}
+body.products-page-body .products-page .product-card .product-category {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+body.products-page-body .products-page .product-card .product-stock-badge {
+    flex: 0 0 auto;
+    padding: 2px 6px;
+    border: 1px solid rgba(255,255,255,.65);
+    border-radius: 10px;
+    background: #fff;
+    color: #315170;
+    font-size: 9px;
+    line-height: 1.2;
+}
+body.products-page-body .products-page .product-card .product-stock-badge.out-of-stock {
+    background: #eaf1f6;
+    color: #526579;
 }
 body.products-page-body .products-page .product-card .product-name {
-    min-height: 0 !important;
-    margin-bottom: 3px !important;
+    height: 32px;
+    min-height: 32px;
+    margin: 0 0 3px;
+    font-size: 12px;
+    line-height: 16px;
 }
 body.products-page-body .products-page .product-card .product-price {
-    margin-top: 0 !important;
-    padding-top: 0 !important;
+    margin: 0 0 2px;
+    padding: 0;
+    font-size: 14px;
+    line-height: 18px;
 }
-body.products-page-body .products-page .product-card .product-card-footer {
-    flex: 0 0 auto !important;
-    padding: 0 12px 8px !important;
+body.products-page-body .products-page .product-card .product-rating {
+    height: 16px;
+    margin: 0 0 2px;
 }
-body.products-page-body .products-page .product-card .stock-row {
-    min-height: 16px !important;
-    margin-bottom: 3px !important;
+body.products-page-body .products-page .product-card .product-actions {
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 5px;
+    border-top: 0;
 }
-body.products-page-body .products-page .product-card .product-actions .btn {
-    min-height: 32px !important;
-    padding: 5px 8px !important;
+body.products-page-body .products-page .products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 0;
+}
+body.products-page-body .products-page .product-card .product-actions::before {
+    position: absolute;
+    top: -2px;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: rgba(255,255,255,.78);
+    content: "";
+}
+body.products-page-body .products-page .product-card .add-to-cart-btn,
+body.products-page-body .products-page .product-card .view-details-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    min-height: 30px;
+    padding: 0 7px;
+    border: 1px solid #fff;
+    border-radius: 16px;
+    background: #fff;
+    color: #315170 !important;
+    font-size: 10px;
+}
+body.products-page-body .products-page .product-card .add-to-cart-btn { width: 100%; gap: 5px; }
+body.products-page-body .products-page .product-card .wishlist-btn {
+    width: 30px;
+    height: 30px;
+    border: 1px solid #fff;
+    background: #fff;
+    color: #315170;
+}
+@media (max-width: 575px) {
+    body.products-page-body .products-page .product-card { width: 100% !important; }
+    body.products-page-body .products-page .products-grid { grid-template-columns: 1fr; }
+}
+@media (min-width: 576px) and (max-width: 991px) {
+    body.products-page-body .products-page .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
     </style>
@@ -1401,161 +1508,78 @@ body.products-page-body .products-page .product-card .product-actions .btn {
         <!-- =====================================================
          PRODUCTS
          ===================================================== -->
-        <div class="row g-4 products-grid">
+        <div class="product-grid products-grid">
             {% for product in products %}
-                <div class="col-12 col-sm-6 col-lg-4 product-column">
-                    <div
-                        class="product-card product-selection-card"
-                        data-product-id="{{ product.id }}"
-                    >
-                        <!-- =================================================
-                         PRODUCT IMAGE
-                         ================================================= -->
-                        <div class="product-image-wrapper">
-                            <a
-                                href="{% url 'products:products_details' product.name %}"
-                                class="product-image-link"
-                            >
-                                {% if product.display_variant_image %}
-                                    <img
-                                        class="product-image product-card-image"
-                                        src="{{ product.display_variant_image.image.url }}"
-                                        alt="{{ product.name }}"
-                                    >
-                                {% elif product.primary_image %}
-                                    <img
-                                        class="product-image product-card-image"
-                                        src="{{ product.primary_image.image.url }}"
-                                        alt="{{ product.name }}"
-                                    >
-                                {% else %}
-                                    <div class="no-image product-no-image">No Image Available</div>
+                <div class="product-card">
+                    <a href="{% url 'products:products_details' product.name %}" class="product-image">
+                        {% if product.primary_image %}
+                            <img class="product-card-image" src="{{ product.primary_image.image.url }}" alt="{{ product.name }}">
+                        {% elif product.display_variant_image %}
+                            <img class="product-card-image" src="{{ product.display_variant_image.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                            <span class="product-no-image">No image available</span>
+                        {% endif %}
+                    </a>
+                    <div class="product-details">
+                        <div class="product-category-row">
+                            <span class="product-category">{{ product.category.name|default:"Watch" }}</span>
+                            {% if product.has_stock %}
+                                <span class="product-stock-badge">In Stock</span>
+                            {% else %}
+                                <span class="product-stock-badge out-of-stock">Out of Stock</span>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'products:products_details' product.name %}" class="product-name-link">
+                            <h6 class="product-name">{{ product.name }}</h6>
+                        </a>
+                        <div class="product-price">
+                            {% if product.pricing %}
+                                <span>₹{{ product.pricing.unit_price|floatformat:2 }}</span>
+                                {% if product.pricing.has_discount %}
+                                    <del class="old-price">₹{{ product.pricing.original_price|floatformat:2 }}</del>
+                                    <span class="offer-badge">OFFER</span>
                                 {% endif %}
-                            </a>
-                            <!-- Wishlist -->
-                            {% if product.id not in cart_product_ids %}
-                                <form
-                                    method="post"
-                                    action="{% url 'cart:add_to_wishlist' %}"
-                                    class="wishlist-form"
-                                >
+                            {% else %}
+                                <span>Unavailable</span>
+                            {% endif %}
+                        </div>
+                        <div class="product-rating" aria-label="Rated 5 out of 5">
+                            <i class="fa fa-star" aria-hidden="true"></i>
+                            <i class="fa fa-star" aria-hidden="true"></i>
+                            <i class="fa fa-star" aria-hidden="true"></i>
+                            <i class="fa fa-star" aria-hidden="true"></i>
+                            <i class="fa fa-star" aria-hidden="true"></i>
+                            <span class="rating-text">(5.0)</span>
+                        </div>
+                        <div class="product-actions">
+                            {% if product.has_stock %}
+                                <form method="post" action="{% url 'cart:add_to_cart' %}" class="add-cart-form">
                                     {% csrf_token %}
                                     <input type="hidden" name="product_id" value="{{ product.id }}">
-                                    <button
-                                        type="submit"
-                                        class="wishlist-btn{% if product.id in wishlisted_product_ids %} is-wishlisted{% endif %}"
-                                        title="{% if product.id in wishlisted_product_ids %}Added to Wishlist{% else %}Add to Wishlist{% endif %}"
-                                        aria-label="{% if product.id in wishlisted_product_ids %}{{ product.name }} is in your wishlist{% else %}Add {{ product.name }} to wishlist{% endif %}"
-                                        aria-pressed="{% if product.id in wishlisted_product_ids %}true{% else %}false{% endif %}"
-                                    >
-                                        {% if product.id in wishlisted_product_ids %}♥{% else %}♡{% endif %}
-                                    </button>
+                                    <input type="hidden" name="variant_id" value="{% if product.display_variant %}{{ product.display_variant.id }}{% endif %}">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="add-to-cart-btn"><i class="fas fa-cart-plus" aria-hidden="true"></i> Add to Cart</button>
                                 </form>
-                            {% endif %}
-                            {% if product.pricing and product.pricing.has_offer %}
-                                <span class="product-offer-badge">
-                                    {{ product.pricing.discount_percentage }}% OFF
-                                </span>
-                            {% endif %}
-                        </div>
-                        <!-- =================================================
-                         PRODUCT INFORMATION
-                         ================================================= -->
-                        <div class="product-card-body">
-                            {% if product.category %}
-                                <div class="product-category">{{ product.category.name }}</div>
-                            {% endif %}
-                            <div class="product-name">
-                                <a href="{% url 'products:products_details' product.name %}">
-                                    {{ product.name }}
-                                </a>
-                            </div>
-                            <!-- Price -->
-                            {% if product.pricing %}
-                                <div class="product-price">
-                                    <span class="current-price product-current-price">
-                                        ₹{{ product.pricing.unit_price }}
-                                    </span>
-                                    {% if product.pricing.has_discount %}
-                                        <del class="old-price product-old-price">
-                                            ₹{{ product.pricing.original_price }}
-                                        </del>
-                                    {% endif %}
-                                </div>
                             {% else %}
-                                {% if product.has_stock %}
-                                    <div class="product-price unavailable">Unavailable</div>
-                                {% endif %}
+                                <button type="button" class="add-to-cart-btn" disabled>Out of Stock</button>
                             {% endif %}
-                        </div>
-                        <!-- =================================================
-                         PRODUCT FOOTER
-                         ================================================= -->
-                        <div class="product-card-footer">
-                            <!-- =================================================
-                             STOCK
-                             ================================================= -->
-                            <div class="stock-row">
-                                {% if product.has_stock %}
-                                    <span class="badge bg-success stock-badge product-stock-badge">
-                                        In Stock
-                                    </span>
-                                {% else %}
-                                    <span class="badge bg-danger stock-badge product-stock-badge">
-                                        Out of Stock
-                                    </span>
-                                {% endif %}
-                            </div>
-                            <!-- =================================================
-                             PURCHASE OPTION
-                             ================================================= -->
-                            <form
-                                method="post"
-                                action="{% url 'cart:add_to_cart' %}"
-                                class="add-to-cart-form"
-                            >
+                            <a href="{% url 'products:products_details' product.name %}" class="view-details-btn">View</a>
+                            <form method="post" action="{% url 'cart:add_to_wishlist' %}" class="wishlist-form">
                                 {% csrf_token %}
                                 <input type="hidden" name="product_id" value="{{ product.id }}">
-                                <input
-                                    type="hidden"
-                                    name="variant_id"
-                                    value="{% if product.display_variant %}{{ product.display_variant.id }}{% endif %}"
-                                >
-                                <input type="hidden" name="quantity" value="1">
-                                <!-- =============================================
-                                 ACTION BUTTONS
-                                 ============================================= -->
-                                <div class="product-actions">
-                                    <a
-                                        href="{% url 'products:products_details' product.name %}"
-                                        class="btn btn-outline-dark"
-                                    >View</a>
-                                    <button
-                                        type="submit"
-                                        class="btn btn-dark add-to-cart-button"
-                                        {% if not product.has_stock %}disabled{% endif %}
-                                    >
-                                        {% if product.has_stock %}
-                                            Add to Cart
-                                        {% else %}
-                                            Out of Stock
-                                        {% endif %}
-                                    </button>
-                                </div>
+                                <button type="submit" class="wishlist-btn{% if product.id in wishlisted_product_ids %} is-wishlisted{% endif %}" title="{% if product.id in wishlisted_product_ids %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}" aria-label="{% if product.id in wishlisted_product_ids %}Remove {{ product.name }} from wishlist{% else %}Add {{ product.name }} to wishlist{% endif %}" aria-pressed="{% if product.id in wishlisted_product_ids %}true{% else %}false{% endif %}">{% if product.id in wishlisted_product_ids %}♥{% else %}♡{% endif %}</button>
                             </form>
                         </div>
                     </div>
                 </div>
             {% empty %}
-                <div class="col-12">
-                    <div class="empty-products">
-                        <h4>No Products Found</h4>
-                        <p>Try changing your filters or search criteria.</p>
-                    </div>
+                <div class="no-products-message">
+                    <i class="fas fa-box-open" aria-hidden="true"></i>
+                    <h4>No Products Found</h4>
+                    <p>Try changing your filters or search criteria.</p>
                 </div>
             {% endfor %}
-        </div>
-        <!-- =====================================================
+        </div>        <!-- =====================================================
          PAGINATION
          ===================================================== -->
         {% if products.paginator.num_pages > 1 %}
@@ -1587,275 +1611,21 @@ body.products-page-body .products-page .product-card .product-actions .btn {
         {% endif %}
     </div>
     <script>
-
-document.addEventListener(
-    "DOMContentLoaded",
-    function () {
-
-        const productCards =
-            document.querySelectorAll(
-                ".product-selection-card"
-            );
-
-
-        productCards.forEach(
-            function (card) {
-
-                const select =
-                    card.querySelector(
-                        ".product-option-select"
-                    );
-
-                const image =
-                    card.querySelector(
-                        ".product-card-image"
-                    );
-
-                const noImage =
-                    card.querySelector(
-                        ".product-no-image"
-                    );
-
-                const currentPrice =
-                    card.querySelector(
-                        ".product-current-price"
-                    );
-
-                const oldPrice =
-                    card.querySelector(
-                        ".product-old-price"
-                    );
-
-                const stockBadge =
-                    card.querySelector(
-                        ".product-stock-badge"
-                    );
-
-                const variantInput =
-                    card.querySelector(
-                        ".selected-variant-id"
-                    );
-
-                const addButton =
-                    card.querySelector(
-                        ".add-to-cart-button"
-                    );
-
-
-                if (!select) {
-                    return;
-                }
-
-
-                function updateProductSelection() {
-
-                    const selectedOption =
-                        select.options[
-                            select.selectedIndex
-                        ];
-
-
-                    if (!selectedOption) {
-                        return;
-                    }
-
-
-                    const optionType =
-                        selectedOption.dataset.type;
-
-                    if (optionType === "variant") {
-
-                        variantInput.value =
-                            selectedOption.value;
-
-                    } else {
-
-                        variantInput.value = "";
-
-                    }
-
-
-                    const price =
-                        selectedOption.dataset.price;
-
-                    const mrp =
-                        selectedOption.dataset.mrp;
-
-
-                    if (price) {
-
-                        currentPrice.textContent =
-                            "₹" + price;
-
-                    }
-
-
-                    if (
-                        mrp &&
-                        price &&
-                        parseFloat(mrp) >
-                        parseFloat(price)
-                    ) {
-
-                        oldPrice.textContent =
-                            "₹" + mrp;
-
-                        oldPrice.style.display =
-                            "inline";
-
-                    } else {
-
-                        oldPrice.textContent =
-                            "";
-
-                        oldPrice.style.display =
-                            "none";
-
-                    }
-
-                    const selectedImage =
-                        selectedOption.dataset.image;
-
-
-                    if (selectedImage) {
-
-                        if (image) {
-
-                            image.src =
-                                selectedImage;
-
-                            image.style.display =
-                                "block";
-
-                        }
-
-                        if (noImage) {
-
-                            noImage.style.display =
-                                "none";
-
-                        }
-
-                    } else {
-
-                        const baseOption =
-                            select.options[0];
-
-                        const baseImage =
-                            baseOption.dataset.image;
-
-
-                        if (baseImage) {
-
-                            if (image) {
-
-                                image.src =
-                                    baseImage;
-
-                                image.style.display =
-                                    "block";
-
-                            }
-
-                            if (noImage) {
-
-                                noImage.style.display =
-                                    "none";
-
-                            }
-
-                        } else {
-
-                            if (image) {
-
-                                image.style.display =
-                                    "none";
-
-                            }
-
-                            if (noImage) {
-
-                                noImage.style.display =
-                                    "flex";
-
-                            }
-
-                        }
-
-                    }
-
-                    const hasStock =
-                        selectedOption.dataset.stock === "1";
-
-
-                    if (hasStock) {
-
-                        stockBadge.textContent =
-                            "In Stock";
-
-                        stockBadge.classList.remove(
-                            "bg-danger"
-                        );
-
-                        stockBadge.classList.add(
-                            "bg-success"
-                        );
-
-                        addButton.disabled =
-                            false;
-
-                        addButton.textContent =
-                            "Add to Cart";
-
-                    } else {
-
-                        stockBadge.textContent =
-                            "Out of Stock";
-
-                        stockBadge.classList.remove(
-                            "bg-success"
-                        );
-
-                        stockBadge.classList.add(
-                            "bg-danger"
-                        );
-
-                        addButton.disabled =
-                            true;
-
-                        addButton.textContent =
-                            "Out of Stock";
-
-                    }
-
-                }
-
-                updateProductSelection();
-
-                select.addEventListener(
-                    "change",
-                    updateProductSelection
-                );
-
-            }
-        );
-
-    }
-);
-
-    </script>
-    <script>
 document.querySelectorAll(".wishlist-form").forEach((form) => {
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
         const button = form.querySelector(".wishlist-btn");
-        if (!button) return;
+        if (!button || button.disabled) return;
 
         button.disabled = true;
         try {
             const response = await fetch(form.action, {
                 method: "POST",
-                body: new FormData(form),
+                body: (() => {
+                    const data = new FormData(form);
+                    data.set("wishlist_action", button.getAttribute("aria-pressed") === "true" ? "remove" : "add");
+                    return data;
+                })(),
                 headers: { "X-Requested-With": "XMLHttpRequest" },
                 credentials: "same-origin",
             });
