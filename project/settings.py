@@ -143,6 +143,11 @@ LOGIN_URL = "users:signin"
 LOGIN_REDIRECT_URL = "users:home"
 LOGOUT_REDIRECT_URL = "users:signin"
 
+# Google OAuth callbacks are built from the incoming request by django-allauth.
+# Honor the reverse proxy's public host and always use HTTPS in generated URLs.
+USE_X_FORWARDED_HOST = True
+ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https"
+
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
