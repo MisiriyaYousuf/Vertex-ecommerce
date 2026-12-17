@@ -1433,12 +1433,6 @@
                                                     name="product_id"
                                                     value="{{ product.id }}"
                                                 >
-                                                <input
-                                                    type="hidden"
-                                                    name="variant_id"
-                                                    id="wishlist-variant-id"
-                                                    value=""
-                                                >
                                                 <button
                                                     type="submit"
                                                     class="wishlist-detail-btn{% if is_wishlisted %} is-wishlisted{% endif %}"
@@ -2323,11 +2317,6 @@ function updatePurchaseControls(
             "selected-variant-id"
         );
 
-    const wishlistVariantId =
-        getElement(
-            "wishlist-variant-id"
-        );
-
     const selectedStockText =
         getElement(
             "selected-stock-text"
@@ -2389,20 +2378,6 @@ function updatePurchaseControls(
     if (selectedId) {
 
         selectedId.value =
-            type === "variant"
-                ? variantId
-                : "";
-
-    }
-
-
-    /* =====================================================
-       WISHLIST VARIANT ID
-       ===================================================== */
-
-    if (wishlistVariantId) {
-
-        wishlistVariantId.value =
             type === "variant"
                 ? variantId
                 : "";
