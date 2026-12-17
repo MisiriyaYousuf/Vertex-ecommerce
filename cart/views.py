@@ -561,12 +561,15 @@ def add_to_wishlist(request):
         return redirect("cart:cart")
 
     wishlist_items = Wishlist.objects.filter(user=request.user, product=product)
-    variant_id = request.POST.get("variant_id")
+    variant_id = (request.POST.get("variant_id") or "").strip()
     selected_variant = None
     if variant_id:
-        selected_variant = ProductVariant.objects.filter(
-            id=variant_id, product=product
-        ).first()
+        if not variant_id.isdecimal():
+            selected_variant = None
+        else:
+            selected_variant = ProductVariant.objects.filter(
+                id=variant_id, product=product
+            ).first()
         if not selected_variant:
             if is_ajax:
                 return JsonResponse(
