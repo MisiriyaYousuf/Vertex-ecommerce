@@ -3249,7 +3249,6 @@ document.addEventListener(
 
     </script>
     <script>
-let savedWishlistVariantId = "{{ wishlisted_variant_id|default:'' }}";
 document.querySelectorAll(".wishlist-form").forEach((form) => {
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -3261,10 +3260,7 @@ document.querySelectorAll(".wishlist-form").forEach((form) => {
                 method: "POST",
                 body: (() => {
                     const data = new FormData(form);
-                    const selectedVariantId = data.get("variant_id") || "";
-                    const isWishlisted = button.getAttribute("aria-pressed") === "true";
-                    const isDifferentVariant = selectedVariantId && selectedVariantId !== savedWishlistVariantId;
-                    data.set("wishlist_action", isWishlisted && !isDifferentVariant ? "remove" : "add");
+                    data.set("wishlist_action", button.getAttribute("aria-pressed") === "true" ? "remove" : "add");
                     return data;
                 })(),
                 headers: { "X-Requested-With": "XMLHttpRequest" },
@@ -3285,11 +3281,6 @@ document.querySelectorAll(".wishlist-form").forEach((form) => {
                 throw new Error(result.message || "Unable to update your wishlist.");
             }
             const wishlisted = result.in_wishlist;
-            if (wishlisted) {
-                savedWishlistVariantId = document.getElementById("wishlist-variant-id")?.value || "";
-            } else {
-                savedWishlistVariantId = "";
-            }
             button.textContent = wishlisted ? "♥" : "♡";
             button.classList.toggle("is-wishlisted", wishlisted);
             button.title = wishlisted ? "Remove from Wishlist" : "Add to Wishlist";

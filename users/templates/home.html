@@ -346,20 +346,12 @@
     color: rgba(255, 255, 255, 0.82);
 }
 .offer-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 8px;
-    border: 1px solid rgba(255, 255, 255, 0.55);
-    border-radius: 999px;
-    background: linear-gradient(115deg, #ff8a45, #ef476f);
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: #27845c;
     color: #fff;
-    font-size: 9px;
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: .4px;
-    white-space: nowrap;
-    box-shadow: 0 3px 9px rgba(239, 71, 111, 0.22);
+    font-size: 10px;
+    font-weight: 700;
 }
 /* =========================================================
    HERO BUTTON
@@ -1633,10 +1625,7 @@ body .main-content .product-card .rating-text {
                                     <del class="old-price">
                                         ₹{{ product.pricing.original_price|floatformat:2 }}
                                     </del>
-                                    <span class="offer-badge" title="Save {{ product.pricing.discount_percentage|floatformat:0 }}%">
-                                        <i class="fas fa-bolt" aria-hidden="true"></i>
-                                        <span>{{ product.pricing.discount_percentage|floatformat:0 }}% OFF</span>
-                                    </span>
+                                    <span class="offer-badge">OFFER</span>
                                 {% endif %}
                             </div>
                             <!-- Rating -->
