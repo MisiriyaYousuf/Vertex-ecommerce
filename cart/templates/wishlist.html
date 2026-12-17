@@ -800,7 +800,13 @@ body:has(.wishlist-page) .error-messages :is(h6,.alert)::after {
                             href="{% url 'products:products_details' item.product.name %}"
                             class="text-decoration-none"
                         >
-                            {% if item.product.primary_image %}
+                            {% if item.display_variant_image %}
+                                <img
+                                    src="{{ item.display_variant_image.image.url }}"
+                                    alt="{{ item.product.name }}{% if item.display_variant.color %} {{ item.display_variant.color }}{% endif %}"
+                                    class="wishlist-image"
+                                >
+                            {% elif item.product.primary_image %}
                                 <img
                                     src="{{ item.product.primary_image.image.url }}"
                                     alt="{{ item.product.name }}"
@@ -824,6 +830,12 @@ body:has(.wishlist-page) .error-messages :is(h6,.alert)::after {
                                 {{ item.product.name }}
                             </a>
                         </h5>
+                        {% if item.display_variant %}
+                            <div class="wishlist-category">
+                                {% if item.display_variant.color %}{{ item.display_variant.color }}{% endif %}
+                                {% if item.display_variant.size %}{% if item.display_variant.color %} · {% endif %}{{ item.display_variant.size }}{% endif %}
+                            </div>
+                        {% endif %}
                         <!-- DESCRIPTION -->
                         {% if item.product.description %}
                             <p class="wishlist-description">

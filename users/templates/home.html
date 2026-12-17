@@ -1597,9 +1597,9 @@ body .main-content .product-card .rating-text {
                             href="{% url 'products:products_details' product.name %}"
                             class="product-image"
                         >
-                            {% if product.primary_image %}
+                            {% if product.home_image %}
                                 <img
-                                    src="{{ product.primary_image.image.url }}"
+                                    src="{{ product.home_image.image.url }}"
                                     alt="{{ product.name }}"
                                 >
                             {% else %}
@@ -1675,6 +1675,7 @@ body .main-content .product-card .rating-text {
                                 >
                                     {% csrf_token %}
                                     <input type="hidden" name="product_id" value="{{ product.id }}">
+                                    {% if product.display_variant %}<input type="hidden" name="variant_id" value="{{ product.display_variant.id }}">{% endif %}
                                     <button
                                         type="submit"
                                         class="wishlist-btn{% if product.id in wishlisted_product_ids %} is-wishlisted{% endif %}"

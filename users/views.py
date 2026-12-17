@@ -510,7 +510,7 @@ def home(request):
         )
         .prefetch_related(
             "images",
-            "variants",
+            "variants__images",
         )
         .annotate(
             variant_stock=Coalesce(
@@ -532,6 +532,19 @@ def home(request):
 
     for product in products:
         add_pricing(product)
+        variant = product.display_variant
+        product.home_image = product.primary_image or (
+            next(
+                (image for image in variant.images.all() if image.image_type == "main"),
+                None,
+            )
+            or next(
+                (image for image in variant.images.all() if image.image_type == "front"),
+                None,
+            )
+            if variant
+            else None
+        )
 
     products = [
         product
