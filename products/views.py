@@ -224,6 +224,14 @@ def products(request):
                 (
                     image
                     for image in product.display_variant.images.all()
+                    if image.image_type == "main"
+                ),
+                None,
+            )
+            or next(
+                (
+                    image
+                    for image in product.display_variant.images.all()
                     if image.image_type == "front"
                 ),
                 None,

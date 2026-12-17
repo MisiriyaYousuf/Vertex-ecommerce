@@ -560,14 +560,42 @@ def add_to_wishlist(request):
 
         return redirect("cart:cart")
 
+    variant_id = (request.POST.get("variant_id") or "").strip()
+    selected_variant = None
+    if variant_id:
+        if not variant_id.isdecimal():
+            if is_ajax:
+                return JsonResponse(
+                    {"success": False, "message": "Selected variant is invalid."},
+                    status=400,
+                )
+            messages.error(request, "Selected variant is invalid.")
+            return redirect("products:products_details", product.name)
+        selected_variant = ProductVariant.objects.filter(
+            id=variant_id, product=product
+        ).first()
+        if not selected_variant:
+            if is_ajax:
+                return JsonResponse(
+                    {"success": False, "message": "Selected variant is invalid."},
+                    status=400,
+                )
+            messages.error(request, "Selected variant is invalid.")
+            return redirect("products:products_details", product.name)
+
     wishlist_items = Wishlist.objects.filter(user=request.user, product=product)
     requested_action = request.POST.get("wishlist_action") if is_ajax else None
     remove_cart_item = False
 
     if requested_action == "add":
         wishlist_item, created = wishlist_items.get_or_create(
-            user=request.user, product=product
+            user=request.user,
+            product=product,
+            defaults={"variant": selected_variant},
         )
+        if not created and selected_variant and wishlist_item.variant_id != selected_variant.id:
+            wishlist_item.variant = selected_variant
+            wishlist_item.save(update_fields=["variant"])
         in_wishlist = True
         remove_cart_item = created
         message = (
@@ -591,7 +619,9 @@ def add_to_wishlist(request):
             message = "Product removed from wishlist."
         else:
             Wishlist.objects.create(
-                user=request.user, product=product
+                user=request.user,
+                product=product,
+                variant=selected_variant,
             )
             in_wishlist = True
             remove_cart_item = True
@@ -623,8 +653,8 @@ def wishlist_view(request):
 
     wishlist_items = (
         Wishlist.objects.filter(user=request.user)
-        .select_related("product", "product__category")
-        .prefetch_related("product__images", "product__variants__images")
+        .select_related("product", "product__category", "variant")
+        .prefetch_related("product__images", "product__variants__images", "variant__images")
     )
 
     cart_product_ids = Cart.objects.filter(user=request.user).values_list(
@@ -634,20 +664,27 @@ def wishlist_view(request):
     wishlist_items = wishlist_items.exclude(product_id__in=cart_product_ids)
 
     for item in wishlist_items:
-        variant = (
-            item.product.variants.filter(is_active=True, quantity__gt=0)
-            .order_by("sale_price", "id")
-            .first()
-        )
+        variant = item.variant
+        if not variant:
+            variant = (
+                item.product.variants.filter(is_active=True, quantity__gt=0)
+                .order_by("sale_price", "id")
+                .first()
+            )
         item.display_variant = variant
-        item.display_variant_image = (
+        variant_image = (
             next(
+                (image for image in variant.images.all() if image.image_type == "main"),
+                None,
+            )
+            or next(
                 (image for image in variant.images.all() if image.image_type == "front"),
                 None,
             )
             if variant
             else None
         )
+        item.display_variant_image = item.product.primary_image or variant_image
         item.product.pricing = (
             get_effective_price(item.product, variant) if variant else None
         )

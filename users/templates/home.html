@@ -1675,6 +1675,7 @@ body .main-content .product-card .rating-text {
                                 >
                                     {% csrf_token %}
                                     <input type="hidden" name="product_id" value="{{ product.id }}">
+                                    {% if product.display_variant %}<input type="hidden" name="variant_id" value="{{ product.display_variant.id }}">{% endif %}
                                     <button
                                         type="submit"
                                         class="wishlist-btn{% if product.id in wishlisted_product_ids %} is-wishlisted{% endif %}"
