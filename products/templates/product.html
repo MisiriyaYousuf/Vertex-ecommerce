@@ -399,6 +399,19 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
 }
 
+body.products-page-body .main-content .product-card .product-price .offer-badge {
+    display: inline-block;
+    padding: 3px 7px;
+    border: 1px solid #fff;
+    border-radius: 5px;
+    background: #315170 !important;
+    color: #fff !important;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: normal;
+    box-shadow: none;
+}
+
 .product-column {
 
     display: flex;
@@ -1584,7 +1597,6 @@ body.products-page-body .products-page .product-card .wishlist-btn {
                             <form method="post" action="{% url 'cart:add_to_wishlist' %}" class="wishlist-form">
                                 {% csrf_token %}
                                 <input type="hidden" name="product_id" value="{{ product.id }}">
-                                {% if product.display_variant %}<input type="hidden" name="variant_id" value="{{ product.display_variant.id }}">{% endif %}
                                 <button type="submit" class="wishlist-btn{% if product.id in wishlisted_product_ids %} is-wishlisted{% endif %}" title="{% if product.id in wishlisted_product_ids %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}" aria-label="{% if product.id in wishlisted_product_ids %}Remove {{ product.name }} from wishlist{% else %}Add {{ product.name }} to wishlist{% endif %}" aria-pressed="{% if product.id in wishlisted_product_ids %}true{% else %}false{% endif %}">{% if product.id in wishlisted_product_ids %}♥{% else %}♡{% endif %}</button>
                             </form>
                         </div>

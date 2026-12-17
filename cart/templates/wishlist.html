@@ -800,9 +800,9 @@ body:has(.wishlist-page) .error-messages :is(h6,.alert)::after {
                             href="{% url 'products:products_details' item.product.name %}"
                             class="text-decoration-none"
                         >
-                            {% if item.display_image %}
+                            {% if item.display_variant_image %}
                                 <img
-                                    src="{{ item.display_image.image.url }}"
+                                    src="{{ item.display_variant_image.image.url }}"
                                     alt="{{ item.product.name }}{% if item.display_variant.color %} {{ item.display_variant.color }}{% endif %}"
                                     class="wishlist-image"
                                 >
@@ -842,10 +842,6 @@ body:has(.wishlist-page) .error-messages :is(h6,.alert)::after {
                                 {{ item.product.description|truncatechars:80 }}
                             </p>
                         {% endif %}
-                        <div class="wishlist-rating" aria-label="Rated 5 out of 5">
-                            <span aria-hidden="true">★★★★★</span>
-                            <span class="rating-text">(5.0)</span>
-                        </div>
                         <!-- PRICE -->
                         <div class="wishlist-price">
                             {% if item.product.pricing and item.product.pricing.has_discount %}
@@ -869,7 +865,7 @@ body:has(.wishlist-page) .error-messages :is(h6,.alert)::after {
                     <div class="wishlist-footer">
                         <!-- STOCK STATUS -->
                         <div>
-                            {% if item.in_stock %}
+                            {% if item.display_variant %}
                                 <span class="wishlist-stock wishlist-in-stock">✓ In Stock</span>
                             {% else %}
                                 <span class="wishlist-stock wishlist-out-stock">Out of Stock</span>
@@ -893,7 +889,7 @@ body:has(.wishlist-page) .error-messages :is(h6,.alert)::after {
                                 </button>
                             </form>
                             <!-- ADD TO CART -->
-                            {% if item.display_variant and item.display_variant.is_active and item.display_variant.quantity > 0 %}
+                            {% if item.display_variant %}
                                 <form method="post" action="{% url 'cart:add_to_cart' %}">
                                     {% csrf_token %}
                                     <input
