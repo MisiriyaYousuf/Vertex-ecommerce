@@ -367,15 +367,18 @@ def products_details(request, name):
             else None
         )
 
+    wishlist_item = Wishlist.objects.filter(
+        user=request.user,
+        product=product,
+    ).first()
+
     return render(
         request,
         "products_details.html",
         {
             "product": product,
-            "is_wishlisted": Wishlist.objects.filter(
-                user=request.user,
-                product=product,
-            ).exists(),
+            "is_wishlisted": wishlist_item is not None,
+            "wishlisted_variant_id": wishlist_item.variant_id if wishlist_item else "",
             "variants": variants,
             "related_products": related_products,
             "max_cart_quantity": MAX_CART_QUANTITY,

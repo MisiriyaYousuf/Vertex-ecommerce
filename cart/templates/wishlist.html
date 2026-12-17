@@ -231,6 +231,16 @@
         rgba(255, 255, 255, 0.72) !important;
 }
 
+.wishlist-variant-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 10px;
+    margin: -2px 0 5px;
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 10px;
+    line-height: 1.25;
+}
+
 .wishlist-description {
     height: 30px;
     min-height: 30px;
@@ -800,10 +810,10 @@ body:has(.wishlist-page) .error-messages :is(h6,.alert)::after {
                             href="{% url 'products:products_details' item.product.name %}"
                             class="text-decoration-none"
                         >
-                            {% if item.product.primary_image %}
+                            {% if item.display_image %}
                                 <img
-                                    src="{{ item.product.primary_image.image.url }}"
-                                    alt="{{ item.product.name }}"
+                                    src="{{ item.display_image.image.url }}"
+                                    alt="{{ item.product.name }}{% if item.display_variant.color %} - {{ item.display_variant.color }}{% endif %}{% if item.display_variant.size %} - {{ item.display_variant.size }}{% endif %}"
                                     class="wishlist-image"
                                 >
                             {% else %}
@@ -824,6 +834,13 @@ body:has(.wishlist-page) .error-messages :is(h6,.alert)::after {
                                 {{ item.product.name }}
                             </a>
                         </h5>
+                        {% if item.display_variant %}
+                            <div class="wishlist-variant-details">
+                                {% if item.display_variant.color %}<span>Color: {{ item.display_variant.color }}</span>{% endif %}
+                                {% if item.display_variant.size %}<span>Size: {{ item.display_variant.size }}</span>{% endif %}
+                                {% if not item.display_variant.color and not item.display_variant.size and item.display_variant.product_code %}<span>Code: {{ item.display_variant.product_code }}</span>{% endif %}
+                            </div>
+                        {% endif %}
                         <!-- DESCRIPTION -->
                         {% if item.product.description %}
                             <p class="wishlist-description">
@@ -832,18 +849,18 @@ body:has(.wishlist-page) .error-messages :is(h6,.alert)::after {
                         {% endif %}
                         <!-- PRICE -->
                         <div class="wishlist-price">
-                            {% if item.product.pricing and item.product.pricing.has_discount %}
+                            {% if item.pricing and item.pricing.has_discount %}
                                 <span class="wishlist-current-price">
-                                    ₹{{ item.product.pricing.unit_price }}
+                                    ₹{{ item.pricing.unit_price }}
                                 </span>
-                                {% if item.product.pricing and item.product.pricing.has_discount %}
+                                {% if item.pricing and item.pricing.has_discount %}
                                     <del class="wishlist-old-price">
-                                        ₹{{ item.product.pricing.original_price }}
+                                        ₹{{ item.pricing.original_price }}
                                     </del>
                                 {% endif %}
-                            {% elif item.product.pricing %}
+                            {% elif item.pricing %}
                                 <span class="wishlist-current-price">
-                                    ₹{{ item.product.pricing.unit_price }}
+                                    ₹{{ item.pricing.unit_price }}
                                 </span>
                             {% elif item.display_variant %}
                                 <span class="wishlist-current-price">Unavailable</span>
@@ -853,7 +870,7 @@ body:has(.wishlist-page) .error-messages :is(h6,.alert)::after {
                     <div class="wishlist-footer">
                         <!-- STOCK STATUS -->
                         <div>
-                            {% if item.display_variant %}
+                            {% if item.display_variant and item.display_variant.is_active and item.display_variant.quantity > 0 %}
                                 <span class="wishlist-stock wishlist-in-stock">✓ In Stock</span>
                             {% else %}
                                 <span class="wishlist-stock wishlist-out-stock">Out of Stock</span>
@@ -877,7 +894,7 @@ body:has(.wishlist-page) .error-messages :is(h6,.alert)::after {
                                 </button>
                             </form>
                             <!-- ADD TO CART -->
-                            {% if item.display_variant %}
+                            {% if item.display_variant and item.display_variant.is_active and item.display_variant.quantity > 0 %}
                                 <form method="post" action="{% url 'cart:add_to_cart' %}">
                                     {% csrf_token %}
                                     <input
