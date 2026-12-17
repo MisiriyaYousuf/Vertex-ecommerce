@@ -1397,8 +1397,25 @@ body.products-page-body .products-page .product-card .product-price {
     line-height: 18px;
 }
 body.products-page-body .products-page .product-card .product-rating {
-    height: 16px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 14px;
+    min-height: 14px;
     margin: 0 0 2px;
+    overflow: hidden;
+    white-space: nowrap;
+}
+body.products-page-body .products-page .product-card .product-rating i {
+    flex: 0 0 auto;
+    font-size: 9px !important;
+    line-height: 1;
+}
+body.products-page-body .products-page .product-card .product-rating .rating-text {
+    flex: 0 0 auto;
+    margin-left: 2px;
+    font-size: 9px !important;
+    line-height: 1;
 }
 body.products-page-body .products-page .product-card .product-actions {
     gap: 6px;
@@ -1648,11 +1665,11 @@ document.querySelectorAll(".wishlist-form").forEach((form) => {
                 button.setAttribute("aria-pressed", "false");
             }
             if (typeof showToast === "function") {
-                showToast(result.in_wishlist ? "Product added to wishlist." : "Product removed from wishlist.", "blue-success");
+                showToast(result.message, "blue-success");
             }
         } catch (error) {
             if (typeof showToast === "function") {
-                showToast(error.message || "Unable to update your wishlist.", "blue-glass");
+                showToast(error.message || "Unable to update your wishlist.", "error");
             }
         } finally {
             button.disabled = false;

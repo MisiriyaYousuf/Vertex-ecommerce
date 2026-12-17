@@ -3258,7 +3258,11 @@ document.querySelectorAll(".wishlist-form").forEach((form) => {
         try {
             const response = await fetch(form.action, {
                 method: "POST",
-                body: new FormData(form),
+                body: (() => {
+                    const data = new FormData(form);
+                    data.set("wishlist_action", button.getAttribute("aria-pressed") === "true" ? "remove" : "add");
+                    return data;
+                })(),
                 headers: { "X-Requested-With": "XMLHttpRequest" },
                 credentials: "same-origin",
             });
@@ -3273,11 +3277,11 @@ document.querySelectorAll(".wishlist-form").forEach((form) => {
             button.setAttribute("aria-label", button.title);
             button.setAttribute("aria-pressed", String(wishlisted));
             if (typeof showToast === "function") {
-                showToast(wishlisted ? "Product added to wishlist." : "Product removed from wishlist.", "blue-success");
+                showToast(result.message, "blue-success");
             }
         } catch (error) {
             if (typeof showToast === "function") {
-                showToast(error.message || "Unable to update your wishlist.", "blue-glass");
+                showToast(error.message || "Unable to update your wishlist.", "error");
             } else {
                 window.alert(error.message || "Unable to update your wishlist.");
             }

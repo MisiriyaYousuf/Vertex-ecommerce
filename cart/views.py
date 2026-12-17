@@ -552,17 +552,25 @@ def add_to_wishlist(request):
 
     wishlist_items = Wishlist.objects.filter(user=request.user, product=product)
     requested_action = request.POST.get("wishlist_action") if is_ajax else None
+    remove_cart_item = False
 
     if requested_action == "add":
         _, created = wishlist_items.get_or_create()
         in_wishlist = True
-        message = "Product added to wishlist."
-        if created and request.POST.get("source") != "cart":
-            Cart.objects.filter(user=request.user, product=product).delete()
+        remove_cart_item = created
+        message = (
+            "Product added to wishlist."
+            if created
+            else "Product is already in your wishlist."
+        )
     elif requested_action == "remove":
-        wishlist_items.delete()
+        removed_count, _ = wishlist_items.delete()
         in_wishlist = False
-        message = "Product removed from wishlist."
+        message = (
+            "Product removed from wishlist."
+            if removed_count
+            else "Product was not in your wishlist."
+        )
     else:
         wishlist_item = wishlist_items.first()
         if wishlist_item:
@@ -571,10 +579,12 @@ def add_to_wishlist(request):
             message = "Product removed from wishlist."
         else:
             Wishlist.objects.create(user=request.user, product=product)
-            if request.POST.get("source") != "cart":
-                Cart.objects.filter(user=request.user, product=product).delete()
             in_wishlist = True
+            remove_cart_item = True
             message = "Product added to wishlist."
+
+    if remove_cart_item and request.POST.get("source") != "cart":
+        Cart.objects.filter(user=request.user, product=product).delete()
 
     if is_ajax:
         return JsonResponse(
