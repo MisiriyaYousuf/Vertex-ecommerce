@@ -565,7 +565,10 @@ def add_to_wishlist(request):
     remove_cart_item = False
 
     if requested_action == "add":
-        _, created = wishlist_items.get_or_create()
+        _, created = wishlist_items.get_or_create(
+            user=request.user,
+            product=product,
+        )
         in_wishlist = True
         remove_cart_item = created
         message = (
