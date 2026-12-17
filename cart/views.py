@@ -509,10 +509,20 @@ def remove_from_cart(request):
 
 
 @never_cache
-@login_required
 def add_to_wishlist(request):
 
     is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+    if not request.user.is_authenticated:
+        if is_ajax:
+            return JsonResponse(
+                {
+                    "success": False,
+                    "message": "Your session has expired. Please sign in and try again.",
+                },
+                status=401,
+            )
+        return redirect("users:signin")
 
     if request.method != "POST":
         if is_ajax:
